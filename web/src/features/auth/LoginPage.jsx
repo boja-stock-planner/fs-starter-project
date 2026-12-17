@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toApiError } from '../../shared/api/apiError.js';
 import { useLogin } from './authApi.js';
+
+const MILLISECONDS_PER_SECOND = 1000;
 
 export function LoginPage() {
   const [username, setUsername] = useState('');
@@ -10,6 +12,12 @@ export function LoginPage() {
   const login = useLogin();
   const navigate = useNavigate();
   const [search] = useSearchParams();
+  useEffect(() => {
+    if (problem?.code !== 'LOGIN_LOCKED' || problem.retryAfterSeconds === undefined) return;
+    const timer = setTimeout(() => setProblem(null), problem.retryAfterSeconds * MILLISECONDS_PER_SECOND);
+    return () => clearTimeout(timer);
+  }, [problem]);
+
   async function submitLogin(event) {
     event.preventDefault();
     setProblem(null);

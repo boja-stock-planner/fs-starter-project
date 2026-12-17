@@ -89,4 +89,18 @@ describe('halaman masuk', () => {
     ).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole('button', { name: 'Masuk' })).toBeDisabled());
   });
+  it('allows another attempt after the server retry time', async () => {
+    server.use(
+      http.post('/api/v1/auth/masuk', () => HttpResponse.json(
+        { error: { code: 'LOGIN_LOCKED', message: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' } },
+        { status: 429, headers: { 'Retry-After': '1' } },
+      )),
+    );
+    renderLogin();
+    submitLogin();
+    expect(await screen.findByText('Terlalu banyak percobaan. Coba lagi dalam 15 menit.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Masuk' })).toBeDisabled();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Masuk' })).toBeEnabled(), { timeout: 2500 });
+  });
+
 });

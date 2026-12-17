@@ -1,10 +1,11 @@
 {
   "name": "boja-stock-planner",
   "private": true,
-  "workspaces": ["api", "web"],
+  "workspaces": ["api", "web", "e2e"],
   "scripts": {
     "dev": "concurrently \"npm run dev -w api\" \"npm run dev -w web\"",
-    "check": "npm run check -w api && npm run check -w web"
+    "check": "npm run check -w api && npm run check -w web",
+    "test:e2e": "npm run test -w e2e"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

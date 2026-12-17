@@ -1,0 +1,3 @@
+id,waktu,halaman,pertanyaan,intent,skor,jawaban,sumber,status,latensi_ms
+4e6e0704-eb55-5517-af36-0d4b8757519d,2026-12-16T12:00:00+07:00,gudang,Bagaimana cara memasukkan hitungan rak?,cara_sop,,"Buka Isi gudang, masukkan hasil hitungan, lalu simpan.","[""panduan-demo""]",ok,0
+7b7dab92-d04b-5107-926a-66f1f18f6086,2026-12-16T12:00:00+07:00,perkiraan,Mengapa produk Jamu Serai Wangi belum punya perkiraan?,data_perkiraan,,Riwayat sintetis Jamu Serai Wangi masih pendek sehingga contoh perkiraan belum tersedia.,"[""forecast_contoh""]",ok,0

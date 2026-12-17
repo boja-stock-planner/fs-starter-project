@@ -1,0 +1,13 @@
+id,kode,nama,area,tipe,aktif
+1cb729f0-bbbc-5a66-9348-d96b800685a8,0001,Kedai Purnama,Bukittinggi,mitra,true
+d143ccf2-775b-53cd-b9d3-4a6b97367995,0002,Warung Lentera,Tanjungpinang,mitra,true
+78cf6f46-f374-5af1-af2f-09982c8ea59e,0003,Kafe Rimba,Dumai,kafe,true
+8367d0bf-3dc2-5eb8-9df7-ede9f47160b8,0004,Kedai Pelangi,Bengkulu,mitra,true
+890332f4-912a-5c8f-b6ae-9a21236549cd,0005,Warung Kenanga,Padang,mitra,true
+308ec005-248a-55f8-a86d-30d719e8cb8d,0006,Kafe Mentari,Palembang,kafe,true
+5bd51b62-f51d-5247-8177-423d4ab4f14f,0007,Kedai Lazuardi,Bukittinggi,mitra,true
+a36fdb02-d4da-5c42-805d-b9d089537e35,0008,Warung Telaga,Tanjungpinang,mitra,true
+2d9edc87-1575-5b27-9a41-a27397d5fda2,0009,Kafe Semburat,Dumai,kafe,true
+5ba78106-9a4a-5cf7-8e4e-433326953331,0010,Kedai Senandika,Bengkulu,mitra,true
+24d4f2ee-ebb5-56ec-bac4-8e9efe3e22fd,0011,Warung Padma,Padang,mitra,true
+e291aef3-6089-53bd-8175-79ab1a3f00c0,0012,Kafe Jelajah,Palembang,kafe,true

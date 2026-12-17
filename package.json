@@ -1,0 +1,12 @@
+{
+  "name": "boja-stock-planner",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w api\" \"npm run dev -w web\"",
+    "check": "npm run check -w api && npm run check -w web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

@@ -1,0 +1,2 @@
+CREATE DATABASE boja_dev;
+CREATE DATABASE boja_test;

@@ -1,0 +1,91 @@
+<title>Pilihan Gaya Boja</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+:root{--page:#e9ebe8;--ink:#161816;--sub:#55605a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#e9ebe8}}
+:root[data-theme="dark"]{--page:#e9ebe8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 Geist,system-ui,sans-serif;padding:40px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+header h1{font-size:32px;font-weight:500;margin:0 0 8px;letter-spacing:-.02em}
+header p{color:var(--sub);margin:0;max-width:64ch}
+.meta{display:flex;gap:12px 16px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+.meta h2{font-size:20px;font-weight:500;margin:0}.meta span{color:var(--sub);font-size:13.5px;max-width:70ch}
+.stage{border-radius:28px;padding:32px;background:var(--stage)}
+/* window */
+.win{background:var(--bg);color:var(--t1);border-radius:24px;border:1px solid var(--line);box-shadow:0 24px 60px -20px rgba(20,30,20,.25);overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--topbg);color:var(--topink)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.logo b{width:30px;height:30px;border-radius:9px;background:var(--mark);color:var(--markink);display:grid;place-items:center;font-size:12px}
+.pills{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--pillbg);margin:0 auto}
+.pills span{padding:7px 14px;border-radius:999px;font-size:13px;color:var(--pillink)}
+.pills span.on{background:var(--pillon);color:var(--pillonink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ask{border-radius:999px;padding:8px 14px;font-size:13px;background:var(--askbg);color:var(--askink);font-weight:500;white-space:nowrap}
+.hero{padding:24px 24px 8px;background:var(--topbg);color:var(--topink)}
+.hero .date{display:inline-flex;gap:8px;align-items:center;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--pillbg);color:var(--pillink)}
+.hero .date i{width:6px;height:6px;border-radius:50%;background:var(--live)}
+.hero h3{font:400 40px/1.08 var(--disp);letter-spacing:-.02em;margin:12px 0 6px}
+.hero p{margin:0 0 16px;color:var(--herosub);max-width:56ch}
+.body{padding:16px 24px 24px;display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:16px;background:var(--bodybg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.card h4{margin:0 0 2px;font-size:14px;font-weight:500}
+.card .s{color:var(--t3);font-size:12px}
+.big{font:500 34px/1.1 "Geist Mono",monospace;margin:12px 0 2px;letter-spacing:-.02em}
+.big small{font-size:14px;color:var(--t3)}
+.up{color:var(--good);font-size:12.5px}
+.insight{background:var(--insbg);color:var(--insink);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.insight .tag{align-self:flex-start;font-size:11.5px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14)}
+.insight h5{margin:0;font:400 26px/1.15 var(--disp);letter-spacing:-.01em}
+.insight p{margin:0;font-size:13px;opacity:.8}
+.insight .f{display:flex;gap:8px}.insight .f div{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:6px 10px;font-size:11.5px}
+.insight .f b{display:block;font:500 15px "Geist Mono",monospace}
+.insight .btn{align-self:flex-start;background:#fff;color:#111;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:500}
+.list{grid-column:span 2}
+.li{display:grid;grid-template-columns:1fr 120px 70px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.li:first-of-type{border-top:0}
+.chip{font-size:11.5px;padding:2px 8px;border-radius:6px;justify-self:start}
+.c-r{background:var(--rbg);color:var(--r)}.c-a{background:var(--abg);color:var(--a)}
+.bar{height:6px;border-radius:99px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--barfill);border-radius:99px}
+.li .n{text-align:right;font-family:"Geist Mono",monospace}
+.cta{background:var(--cta);color:var(--ctaink);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:500;float:right;margin-top:-4px}
+svg{display:block;width:100%;height:auto}
+@media (max-width:860px){.pills{display:none}.body{grid-template-columns:1fr}.list{grid-column:auto}.hero h3{font-size:30px}.stage{padding:12px}.li{grid-template-columns:1fr 70px 56px}}
+
+/* ---- options ---- */
+.o1{--stage:linear-gradient(#dfe6df,#eef1ed);--bg:#f6f8f5;--bodybg:#f6f8f5;--topbg:linear-gradient(160deg,#0f3b24 0%,#1d5a38 55%,#e9efe8 100%);--topink:#fff;--herosub:rgba(255,255,255,.78);--pillbg:rgba(255,255,255,.12);--pillink:rgba(255,255,255,.85);--pillon:#fff;--pillonink:#123;--askbg:#fff;--askink:#123d27;--mark:#c9a24a;--markink:#14301c;--live:#c9e37a;
+ --card:#fff;--line:rgba(20,40,25,.08);--t1:#151a16;--t3:#6b746e;--good:#1f8a4c;--insbg:linear-gradient(150deg,#16432a,#0d2a1a);--insink:#fff;--rbg:#fde8e6;--r:#b4362c;--abg:#fbf0d9;--a:#94600c;--track:#edf0ec;--barfill:#1d5a38;--cta:#123d27;--ctaink:#fff;--acc:#1d5a38;--gold:#c9a24a;--disp:Geist,sans-serif}
+.o2{--stage:#d9d6d0;--bg:#ecebe8;--bodybg:#ecebe8;--topbg:#ecebe8;--topink:#141414;--herosub:#6e6b66;--pillbg:#e2e0dc;--pillink:#6e6b66;--pillon:#fff;--pillonink:#141414;--askbg:#141414;--askink:#fff;--mark:#141414;--markink:#e6c068;--live:#2f8a52;
+ --card:#f4f3f1;--line:rgba(20,20,20,.07);--t1:#141414;--t3:#7a7670;--good:#2f8a52;--insbg:#141414;--insink:#f4efe4;--rbg:#f6dedb;--r:#a63a2f;--abg:#f3e7cf;--a:#8a5d12;--track:#dedcd8;--barfill:#141414;--cta:#141414;--ctaink:#fff;--acc:#141414;--gold:#b88a2c;--disp:Geist,sans-serif}
+.o3{--stage:linear-gradient(135deg,#2f9a5c,#14532d);--bg:#fbfdfb;--bodybg:#f3f8f4;--topbg:#fbfdfb;--topink:#132017;--herosub:#5d6b62;--pillbg:#eef4ef;--pillink:#5d6b62;--pillon:#fff;--pillonink:#132017;--askbg:#1f8a4c;--askink:#fff;--mark:#1f8a4c;--markink:#fff;--live:#1f8a4c;
+ --card:#fff;--line:rgba(20,50,30,.08);--t1:#132017;--t3:#6a776e;--good:#1f8a4c;--insbg:linear-gradient(160deg,#e7f4ea,#cfe9d6);--insink:#103a21;--rbg:#fde8e6;--r:#b4362c;--abg:#fbf0d9;--a:#94600c;--track:#e6efe8;--barfill:#1f8a4c;--cta:#1f8a4c;--ctaink:#fff;--acc:#1f8a4c;--gold:#b88a2c;--disp:Geist,sans-serif}
+.o3 .insight .tag{background:#fff}.o3 .insight .f div{border-color:rgba(16,58,33,.18)}.o3 .insight .btn{background:#1f8a4c;color:#fff}
+.o4{--stage:linear-gradient(180deg,#f4efe5,#e7e2d6);--bg:#fffdf9;--bodybg:#fffdf9;--topbg:#fffdf9;--topink:#1b1a16;--herosub:#6b665c;--pillbg:#f3efe7;--pillink:#6b665c;--pillon:#1b1a16;--pillonink:#fff;--askbg:#f3efe7;--askink:#1b1a16;--mark:#1e3a2a;--markink:#e0c27a;--live:#2f8a52;
+ --card:#fff;--line:rgba(30,25,15,.08);--t1:#1b1a16;--t3:#7b756a;--good:#2f7a4c;--insbg:radial-gradient(120% 120% at 100% 100%,#c49a4a 0%,#2a3d2f 45%,#16241b 100%);--insink:#fff;--rbg:#f8e3df;--r:#a8392d;--abg:#f6ead0;--a:#8a5d12;--track:#efebe3;--barfill:#1e3a2a;--cta:#1e3a2a;--ctaink:#fff;--acc:#1e3a2a;--gold:#b0852e;--disp:"Instrument Serif",serif}
+</style>
+<div class="wrap">
+<header><h1>Pilih gaya Boja Stock Planner</h1><p>Empat gaya terang yang diturunkan langsung dari referensi kamu, tetap pakai hijau tua dan emas logo Boja. Isi semua sama (potongan Beranda), yang beda hanya rasa visualnya.</p></header>
+<div id="list"></div>
+</div>
+<script>
+const O=[
+ ['o1','1 · Fluxa Forest','Header hijau tua Boja yang memudar ke putih, kartu putih melayang, kartu insight hijau gelap. Paling “wah” dan paling dekat ke Fluxa.'],
+ ['o2','2 · Planex Greige','Abu hangat lembut, tombol hitam, emas hanya di logo. Tenang, premium, hijau hanya untuk status. Mirip Planex + Retropay.'],
+ ['o3','3 · Midmind Clean','Putih bersih di atas latar hijau, aksen hijau segar, insight hijau muda. Paling ramah dan jelas. Mirip Midmind + Rekann.'],
+ ['o4','4 · Jamu Editorial','Krem hangat, judul huruf serif, kartu insight hijau tua dengan cahaya emas. Paling terasa “jamu premium” tapi tetap modern.'],
+];
+const chart=()=>{const v=[11235,22094,33580,11768,27190,24400],W=300,H=110,x=i=>6+i*(W-12)/5,y=n=>H-8-(H-20)*n/36000;
+ const p=v.map((n,i)=>[x(i),y(n)]);let d=`M${p[0]}`;for(let i=1;i<5;i++){const [a,b]=p[i-1],[c,e]=p[i],m=(a+c)/2;d+=` C${m},${b} ${m},${e} ${c},${e}`;}
+ return `<svg viewBox="0 0 ${W} ${H}"><path d="${d} L${x(4)},${H} L${x(0)},${H}Z" fill="var(--acc)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--acc)" stroke-width="2"/><path d="M${p[4]} L${p[5]}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${p[5][0]}" cy="${p[5][1]}" r="5" fill="var(--gold)" stroke="#fff" stroke-width="2"/></svg>`;};
+const win=()=>`<div class="win">
+<div class="top"><div class="logo"><b>BB</b>Stock Planner</div><div class="pills">${['Beranda','Perkiraan','Hitung produksi','Isi gudang','Pola pesanan'].map((n,i)=>`<span class="${i?'':'on'}">${n}</span>`).join('')}</div><span class="ask">✦ Tanya AI</span></div>
+<div class="hero"><span class="date"><i></i>Rabu, 16 Des · data s.d. 12 Des</span><h3>5 racikan perlu dibuat minggu ini</h3><p>Total ±6.000 sachet. Paling mendesak Original, isi gudang cukup ±5 hari lagi.</p></div>
+<div class="body">
+ <div class="card"><h4>Perkiraan 30 hari</h4><span class="s">semua racikan</span><div class="big">24.400 <small>sachet</small></div><span class="up">↗ 8% vs rata-rata 3 bulan</span>${chart()}</div>
+ <div class="card"><h4>Ritme produksi</h4><span class="s">disarankan dari data</span><div class="big">2× <small>sebulan</small></div><span class="s">±12.000 sachet per kali · 5 hari kemas</span><div style="display:flex;gap:4px;margin-top:18px">${Array.from({length:30},(_,i)=>`<i style="flex:1;height:28px;border-radius:4px;background:${(i>=1&&i<6)||(i>=16&&i<21)?'var(--acc)':'var(--track)'}"></i>`).join('')}</div><span class="s" style="display:block;margin-top:6px">Desember · hari produksi</span></div>
+ <div class="insight"><span class="tag">Temuan dari data</span><h5>Batam 1 menyumbang 38% sachet dan pesan tiap ±15 hari.</h5><p>Oktober turun 65% karena Jambi dan Batam 2 tidak pesan.</p><div class="f"><div><b>1.400</b>per nota</div><div><b>11–20 hr</b>jarak pesan</div></div><span class="btn">Lihat pola pesanan</span></div>
+ <div class="card list"><span class="cta">Hitung bahan & jadwal</span><h4>Perlu dibuat</h4><span class="s">urut dari yang harus mulai duluan</span><div style="margin-top:10px">
+ ${[['Original','Segera','r',85,'2.500'],['Areca Lanang','Perlu','a',60,'1.500'],['Sembukan','Perlu','a',40,'1.000'],['Saga','Perlu','a',20,'500']].map(([n,s,c,w,q])=>`<div class="li"><span>${n} <span class="chip c-${c}">${s}</span></span><span class="bar"><i style="width:${w}%"></i></span><span class="n">${q}</span></div>`).join('')}</div></div>
+ <div class="card"><h4>Tanya AI</h4><span class="s">menjelaskan angka di layar</span><p style="margin:12px 0 0;font-size:13px;background:var(--bodybg);border:1px solid var(--line);border-radius:12px;padding:10px">Original perlu 2.500 sachet: isi gudang 800 hanya cukup ±5 hari, perkiraan naik 50%.</p><span class="s" style="display:block;margin-top:8px">✦ Hasil AI, bisa saja keliru</span></div>
+</div></div>`;
+document.getElementById('list').innerHTML=O.map(([c,n,d])=>`<section class="${c}"><div class="meta"><h2>${n}</h2><span>${d}</span></div><div class="stage">${win()}</div></section>`).join('');
+</script>

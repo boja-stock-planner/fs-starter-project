@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: Boja Stock Planner API
+  version: 1.0.0
+paths:
+  /api/v1/health:
+    get:
+      summary: Status layanan
+      responses:
+        '200':
+          description: Layanan tersedia
+  /api/v1/auth/masuk:
+    post:
+      summary: Masuk sebagai admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+      responses:
+        '200': { description: Sesi dibuat }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/v1/auth/keluar:
+    post:
+      summary: Akhiri sesi
+      responses:
+        '204': { description: Sesi dihapus }
+  /api/v1/auth/saya:
+    get:
+      summary: Admin saat ini
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Admin aktif }
+        '401': { $ref: '#/components/responses/Error' }
+  /api/v1/pengaturan:
+    get:
+      summary: Baca angka dasar
+      security: [{ session: [] }]
+      responses:
+        '200': { description: Pengaturan saat ini }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      summary: Ubah sebagian angka dasar
+      security: [{ session: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nilai, alasan]
+              properties:
+                nilai: { type: object }
+                alasan: { type: string }
+      responses:
+        '200': { description: Pengaturan diperbarui }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: sid }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }
+            detail: { type: object }
+  responses:
+    Error:
+      description: Permintaan gagal
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

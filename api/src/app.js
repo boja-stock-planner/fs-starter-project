@@ -1,6 +1,7 @@
 import express from 'express';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import { apiDocs } from './shared/apiDocs.js';
 import { requireAuth } from './shared/requireAuth.js';
 import { pengaturanRoutes } from './modules/pengaturan/pengaturan.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -18,6 +19,7 @@ export function createApp({ config, db }) {
   app.use(requestId);
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
+  app.use('/api/docs', apiDocs());
   app.use('/api/v1/health', healthRoutes(config));
   app.use('/api/v1/auth', authRoutes(config));
   app.use('/api/v1/pengaturan', requireAuth(config), pengaturanRoutes(db));

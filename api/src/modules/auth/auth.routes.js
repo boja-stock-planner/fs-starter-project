@@ -6,8 +6,10 @@ import { validateLogin } from './auth.schema.js';
 import { createSession, SESSION_COOKIE_NAME, verifyCredentials } from './auth.service.js';
 
 const LOGIN_MAX_FAILURES = 5;
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
+const MINUTE_MS = 60000;
+const DAY_MS = 86400000;
+const LOGIN_WINDOW_MINUTES = 15;
+const LOGIN_WINDOW_MS = LOGIN_WINDOW_MINUTES * MINUTE_MS;
 
 export function authRoutes(config) {
   const router = Router();

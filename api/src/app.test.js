@@ -15,6 +15,16 @@ describe('HTTP application', () => {
     expect(response.headers['x-request-id']).toBeTruthy();
   });
 
+  it('serves API documentation without a session', async () => {
+    const app = createApp({ config });
+    const page = await request(app).get('/api/docs');
+    expect(page.status).toBe(200);
+    expect(page.headers['content-type']).toMatch(/html/);
+    const specification = await request(app).get('/api/docs/openapi.json');
+    expect(specification.status).toBe(200);
+    expect(Object.keys(specification.body.paths)).toEqual(expect.arrayContaining(['/api/v1/health', '/api/v1/auth/masuk', '/api/v1/pengaturan']));
+  });
+
   it('returns the standard not found error', async () => {
     const response = await request(createApp({ config })).get('/api/v1/tidak-ada');
     expect(response.status).toBe(404);

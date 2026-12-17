@@ -1,15 +1,19 @@
 import 'dotenv/config';
 import Joi from 'joi';
 
+const DEFAULT_PORT = 3000;
+const JWT_SECRET_MIN_LENGTH = 32;
+const DEFAULT_SESSION_TTL_DAYS = 7;
+
 const schema = Joi.object({
   NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
-  PORT: Joi.number().port().empty('').default(3000),
+  PORT: Joi.number().port().empty('').default(DEFAULT_PORT),
   DATABASE_URL: Joi.string().required(),
   ADMIN_USERNAME: Joi.string().required(),
   ADMIN_PASSWORD_HASH: Joi.string().required(),
-  JWT_SECRET: Joi.string().min(32).required(),
+  JWT_SECRET: Joi.string().min(JWT_SECRET_MIN_LENGTH).required(),
   SESSION_VERSION: Joi.number().integer().min(1).default(1),
-  SESSION_TTL_DAYS: Joi.number().integer().min(1).default(7),
+  SESSION_TTL_DAYS: Joi.number().integer().min(1).default(DEFAULT_SESSION_TTL_DAYS),
   DEMO_MODE: Joi.boolean().truthy('true').falsy('false').default(false),
 }).unknown();
 

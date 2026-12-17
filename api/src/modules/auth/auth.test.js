@@ -24,7 +24,7 @@ describe('admin authentication', () => {
       .post('/api/v1/auth/masuk')
       .send({ username: 'admin', password: 'sandi-benar' });
     expect(login.status).toBe(200);
-    expect(login.body).toEqual({ data: { username: 'admin' } });
+    expect(login.body).toEqual({ data: { id: 'admin', username: 'admin', role: 'admin' } });
     const cookie = login.headers['set-cookie'][0];
     expect(cookie).toMatch(/sid=/);
     expect(cookie).toMatch(/HttpOnly/i);
@@ -32,7 +32,7 @@ describe('admin authentication', () => {
     expect(cookie).toMatch(/Path=\//);
     const response = await request(app).get('/api/v1/auth/saya').set('Cookie', cookie);
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ data: { username: 'admin' } });
+    expect(response.body).toEqual({ data: { id: 'admin', username: 'admin', role: 'admin' } });
   });
 
   it('returns the same error for an incorrect username or password', async () => {
@@ -86,6 +86,20 @@ describe('admin authentication', () => {
       expect(response.body.error.message).toBe('Sesi berakhir, silakan masuk lagi.');
     }
     expect((await request(app).get('/api/v1/health')).status).toBe(200);
+  });
+
+  it('rejects a signed session for an unknown account', async () => {
+    const token = jwt.sign({ sub: 'tidak-dikenal', ver: config.sessionVersion }, config.jwtSecret);
+    const response = await request(app).get('/api/v1/auth/saya').set('Cookie', `sid=${token}`);
+    expect(response.status).toBe(401);
+  });
+
+  it('keeps the account id stable when the username changes', async () => {
+    const renamed = createApp({ config: { ...config, adminUsername: 'pemilik' } });
+    const login = await request(renamed).post('/api/v1/auth/masuk').send({ username: 'pemilik', password: 'sandi-benar' });
+    expect(login.body.data).toEqual({ id: 'admin', username: 'pemilik', role: 'admin' });
+    const response = await request(renamed).get('/api/v1/auth/saya').set('Cookie', login.headers['set-cookie'][0]);
+    expect(response.body.data).toEqual(login.body.data);
   });
 
   it('clears the cookie on logout', async () => {

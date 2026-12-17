@@ -35,3 +35,7 @@ Untuk semua tes dan aturan batas API, jalankan `npm run check -w api`. Jika kone
 FastAPI mengikuti kontrak [perkiraan §5.4](../docs/rencana-teknis.md#54-kontrak-fastapi-forecast), [klasifikasi dan jawaban §6.4](../docs/rencana-teknis.md#64-kontrak-fastapi-classify-dan-ask), dan [health A.14](../docs/rencana-teknis.md#a14-kontrak-fastapi-dipakai-express-didokumentasikan-di-docs-fastapi). Ubah `ML_MODE=http`, `ML_BASE_URL`, dan `ML_INTERNAL_KEY` di konfigurasi API. `GET /api/v1/health` memperlihatkan mode yang dipilih; ini belum memastikan FastAPI tersedia.
 
 Jalankan tes kontrak ke layanan yang siap: `ML_CONTRACT_URL=<url> ML_CONTRACT_KEY=<key> npm run test:contract -w api`. Tanpa kedua variabel tersebut, tes hanya memakai penyedia mock dan server lokal.
+
+## Nanti: banyak akun dan peran
+
+Data usaha tetap dipakai bersama. Saat perlu banyak akun: (1) buat migrasi tabel `akun` dengan id UUID, username unik, password_hash, role dan aktif; (2) ubah `akun.source.js` agar membaca tabel; (3) buat `requireRole(...roles)` saat ada peran kedua; (4) buat halaman kelola akun. Modul lain menggunakan `req.user` dan tidak perlu mengetahui penyimpanan akun.

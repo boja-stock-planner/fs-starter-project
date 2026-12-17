@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../shared/httpError.js';
 import { requireAuth } from '../../shared/requireAuth.js';
 import { validateLogin } from './auth.schema.js';
+import { findAkunById } from './akun.source.js';
 import { createSession, SESSION_COOKIE_NAME, verifyCredentials } from './auth.service.js';
 
 const LOGIN_MAX_FAILURES = 5;
@@ -25,19 +26,21 @@ export function authRoutes(config) {
   });
   router.post('/masuk', limitLogin, async (req, res) => {
     const credentials = validateLogin(req.body);
-    if (!(await verifyCredentials(config, credentials)))
+    const akun = await verifyCredentials(config, credentials);
+    if (!akun)
       throw new HttpError(401, 'UNAUTHORIZED', 'Username atau sandi salah.');
-    res.cookie(SESSION_COOKIE_NAME, createSession(config, credentials.username), {
+    res.cookie(SESSION_COOKIE_NAME, createSession(config, akun), {
       ...cookieOptions,
       maxAge: config.sessionTtlDays * DAY_MS,
     });
-    res.json({ data: { username: credentials.username } });
+    res.json({ data: { id: akun.id, username: akun.username, role: akun.role } });
   });
   router.post('/keluar', (req, res) =>
     res.clearCookie(SESSION_COOKIE_NAME, cookieOptions).status(204).end(),
   );
-  router.get('/saya', requireAuth(config), (req, res) =>
-    res.json({ data: { username: req.user.sub } }),
-  );
+  router.get('/saya', requireAuth(config), (req, res) => {
+    const akun = findAkunById(config, req.user.sub);
+    res.json({ data: { id: akun.id, username: akun.username, role: akun.role } });
+  });
   return router;
 }

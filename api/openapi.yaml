@@ -34,7 +34,7 @@ paths:
                 username: { type: string }
                 password: { type: string }
       responses:
-        '200': { description: Sesi dibuat }
+        '200': { description: Sesi dibuat dan identitas akun dikembalikan }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/Error' }
@@ -48,7 +48,7 @@ paths:
       summary: Admin saat ini
       security: [{ session: [] }]
       responses:
-        '200': { description: Admin aktif }
+        '200': { description: Akun aktif dengan id, username, dan role }
         '401': { $ref: '#/components/responses/Error' }
   /api/v1/pengaturan:
     get:

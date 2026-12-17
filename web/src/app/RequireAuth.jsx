@@ -1,10 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useCurrentAdmin } from '../features/auth/authApi.js';
+import { useCurrentAkun } from '../features/auth/authApi.js';
 import { toApiError } from '../shared/api/apiError.js';
 import { InlineError } from '../shared/ui/InlineError.jsx';
 
 export function RequireAuth() {
-  const { data: admin, error, isPending, refetch } = useCurrentAdmin();
+  const { data: admin, error, isPending, refetch } = useCurrentAkun();
   const location = useLocation();
 
   if (isPending) return <p>Memuat…</p>;

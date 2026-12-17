@@ -523,3 +523,16 @@ h1 {
     display: block;
   }
 }
+
+.drawer { position: fixed; z-index: 50; top: 0; right: 0; height: 100vh; width: min(560px, 100%); overflow: auto; padding: 24px; background: var(--bg); }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.data-cards { display: none; }
+.callout { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.callout-warning { color: var(--gold); }
+.callout-danger { color: var(--red); }
+@media (max-width: 1023px) {
+  .drawer { top: auto; bottom: 0; width: 100%; height: auto; max-height: 90vh; }
+  .data-table { display: none; }
+  .data-cards { display: grid; gap: 8px; }
+}

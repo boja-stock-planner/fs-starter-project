@@ -1,19 +1,13 @@
 import { Input } from './input.jsx';
+import { formatInputAngka } from '../format.js';
 import { useEffect, useId, useRef, useState } from 'react';
-
-const numberFormat = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 10 });
-function formatNumber(value) {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? numberFormat.format(value)
-    : (value ?? '');
-}
 
 export function NumberField({ label, unit, hint, isContoh, error, value, onChange }) {
   const id = useId();
   const focused = useRef(false);
-  const [draft, setDraft] = useState(() => formatNumber(value));
+  const [draft, setDraft] = useState(() => formatInputAngka(value));
   useEffect(() => {
-    if (!focused.current) setDraft(formatNumber(value));
+    if (!focused.current) setDraft(formatInputAngka(value));
   }, [value]);
   function changeNumber(event) {
     const next = event.target.value;
@@ -41,7 +35,7 @@ export function NumberField({ label, unit, hint, isContoh, error, value, onChang
           }}
           onBlur={() => {
             focused.current = false;
-            setDraft(formatNumber(value));
+            setDraft(formatInputAngka(value));
           }}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? `${id}-error` : undefined}

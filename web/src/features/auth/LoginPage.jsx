@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toApiError } from '../../shared/api/apiError.js';
 import { useLogin } from './authApi.js';
+import { usePageTitle } from '../../shared/usePageTitle.js';
 
 const MILLISECONDS_PER_SECOND = 1000;
 
 export function LoginPage() {
+  usePageTitle('Masuk');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState(null);

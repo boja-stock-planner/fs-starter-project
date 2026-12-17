@@ -1,3 +1,4 @@
+import { AppErrorBoundary } from './AppErrorBoundary.jsx';
 import { LogoutButton } from '../features/auth/LogoutButton.jsx';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Icon } from '../shared/ui/Icon.jsx';
@@ -59,7 +60,7 @@ export function AppShell() {
           </details>
         </header>
         <main id="page">
-          <Outlet />
+          <AppErrorBoundary key={location.pathname}><Outlet /></AppErrorBoundary>
         </main>
       </div>
       <nav id="bottomNav" aria-label="Menu utama seluler">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Tabs } from '../../shared/ui/Tabs.jsx';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
 import { AngkaDasarTab } from './AngkaDasarTab.jsx';
 
@@ -15,31 +16,7 @@ export function PengaturanPage() {
   return (
     <>
       <PageHeader eyebrow="Pengaturan" title="Angka dasar, resep, dan data" />
-      <div className="tabs" role="tablist" aria-label="Bagian pengaturan">
-        {TABS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <select
-        className="input tab-select"
-        aria-label="Bagian pengaturan"
-        value={tab}
-        onChange={(event) => setTab(event.target.value)}
-      >
-        {TABS.map(([key, label]) => (
-          <option key={key} value={key}>
-            {label}
-          </option>
-        ))}
-      </select>
+      <Tabs items={TABS} value={tab} onChange={setTab} label="Bagian pengaturan" />
       {tab === 'angka' ? <AngkaDasarTab /> : <p className="card">Bagian ini sedang dibangun.</p>}
     </>
   );

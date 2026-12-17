@@ -3,6 +3,7 @@ import { AppProviders } from './providers.jsx';
 import { RequireAuth } from './RequireAuth.jsx';
 import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { AppShell } from './AppShell.jsx';
+import { NotFoundPage } from './NotFoundPage.jsx';
 import { BerandaPage } from '../features/beranda/BerandaPage.jsx';
 import { PesananPage } from '../features/pesanan/PesananPage.jsx';
 import { ProduksiPage } from '../features/produksi/ProduksiPage.jsx';
@@ -32,6 +33,7 @@ export function AppRouter() {
               <Route path="/catatan" element={<CatatanPage />} />
               <Route path="/pengaturan" element={<PengaturanPage />} />
               <Route path="/cara" element={<CaraPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Route>
         </Routes>

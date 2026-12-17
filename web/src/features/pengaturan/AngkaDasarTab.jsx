@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { formatTanggalSingkat } from '../../shared/format.js';
 import { toApiError } from '../../shared/api/apiError.js';
 import { InlineError } from '../../shared/ui/InlineError.jsx';
 import { NumberField } from '../../shared/ui/NumberField.jsx';
@@ -23,11 +24,6 @@ const WEEKDAYS = [
   [SATURDAY, 'Sab'],
   [0, 'Min'],
 ];
-const dateFormat = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
 
 function readDraft(pengaturan) {
   try {
@@ -125,7 +121,7 @@ export function AngkaDasarTab() {
 
 function HariKerjaField({ draft, fields, toggleWeekday }) {
   const libur =
-    draft.libur.map((date) => dateFormat.format(new Date(`${date}T00:00:00Z`))).join(', ') || '—';
+    draft.libur.map((date) => formatTanggalSingkat(date)).join(', ') || '—';
   return (
         <div className="set-item">
           <span className="field-label">Hari kerja produksi</span>

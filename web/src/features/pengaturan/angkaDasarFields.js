@@ -1,0 +1,50 @@
+export const ANGKA_DASAR_FIELDS = [
+  {
+    key: 'gramPerSachet',
+    label: 'Berat isi per sachet',
+    unit: 'gram',
+    hint: 'Menghitung kebutuhan bubuk',
+  },
+  {
+    key: 'kemasPerHari',
+    label: 'Kemas per hari',
+    unit: 'sachet',
+    hint: 'Lama kemas di Hitung produksi',
+  },
+  {
+    key: 'gilingKgPerHari',
+    label: 'Giling per hari',
+    unit: 'kg bahan mentah',
+    hint: 'Lama giling di Hitung produksi',
+    flag: true,
+  },
+  {
+    key: 'susutGiling',
+    label: 'Susut saat giling',
+    unit: '%',
+    hint: 'Bahan mentah yang perlu disiapkan',
+    flag: true,
+  },
+  { key: 'kirimHari', label: 'Lama kirim ke Sumatera', unit: 'hari', hint: 'Tanggal sampai' },
+  {
+    key: 'masaSimpan',
+    label: 'Batas simpan sachet jadi',
+    unit: 'hari',
+    hint: 'Batas atas saran produksi dan tanda "Kebanyakan"',
+  },
+  {
+    key: 'jarakProduksi',
+    label: 'Jarak antar produksi',
+    unit: 'hari',
+    hint: 'Berapa yang perlu siap di gudang',
+    flag: true,
+  },
+  {
+    key: 'hariBikin',
+    label: 'Waktu bikin',
+    unit: 'hari',
+    hint: 'Tanggal "mulai paling lambat"',
+    flag: true,
+  },
+  { key: 'cadangan', label: 'Cadangan', unit: '%', hint: 'Jaga-jaga kalau pesanan lebih banyak' },
+];

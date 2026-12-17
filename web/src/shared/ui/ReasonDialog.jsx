@@ -10,7 +10,7 @@ import {
   DialogClose,
 } from './dialog.jsx';
 
-export function ReasonDialog({ open, title, description, onConfirm, onCancel }) {
+export function ReasonDialog({ open, title, description, onConfirm, onCancel, pending = false }) {
   const [alasan, setAlasan] = useState('');
   useEffect(() => {
     if (open) setAlasan('');
@@ -47,7 +47,7 @@ export function ReasonDialog({ open, title, description, onConfirm, onCancel }) 
                   Batal
                 </Button>
               </DialogClose>
-              <Button type="submit" disabled={!alasan.trim()}>
+              <Button type="submit" disabled={!alasan.trim() || pending}>
                 Konfirmasi
               </Button>
             </div>

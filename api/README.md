@@ -1,0 +1,31 @@
+# API
+
+API memakai Express dan PostgreSQL. Jalankan dari root repo sesuai README utama. Dokumentasi endpoint tersedia di `/api/docs`.
+
+## Menambah modul
+
+Gunakan `src/modules/pengaturan/` sebagai contoh:
+
+1. Tulis tes perilaku dan jalankan hingga gagal karena perilaku yang diminta belum ada.
+2. Buat route untuk request dan response, schema untuk validasi, rules untuk aturan murni, service untuk alur, dan repo untuk SQL.
+3. Hubungkan route di `src/app.js`. Lindungi endpoint admin dengan `requireAuth`.
+4. Jalankan `npm run check -w api` sampai lulus, lalu commit.
+
+Modul tidak mengimpor modul lain; kode bersama berada di `src/shared/`. Hanya `*.repo.js` dan `src/shared/db.js` boleh mengimpor `pg`. Aturan murni (`*.rules.js`) tidak mengimpor Express, PostgreSQL, atau Joi. Perubahan yang perlu catatan memakai `recordCatatan` dalam transaksi yang sama.
+
+Tambahkan endpoint baru ke `openapi.yaml`, termasuk body, response, dan error yang berlaku. Gunakan komponen error yang sudah ada.
+
+## Contoh dan menjalankan tes
+
+Tes aturan bisnis tidak memerlukan database. Contohnya, `pengaturan.rules.test.js` memeriksa bahwa nilai yang sama tidak dianggap berubah:
+
+```js
+expect(pickChangedPengaturan({ gilingKgPerHari: 30 }, { gilingKgPerHari: 30 }))
+  .toEqual({ sebelum: {}, sesudah: {} });
+```
+
+Jalankan kelompok ini dengan `npm test -w api -- src/modules/pengaturan/pengaturan.rules.test.js`.
+
+Tes endpoint di `pengaturan.test.js` memakai Supertest dan PostgreSQL `boja_test` sungguhan. Tes menyiapkan ulang skema dan mengisi data sintetis, jadi database itu harus khusus untuk tes. Jalankan dengan `npm test -w api -- src/modules/pengaturan/pengaturan.test.js` setelah Docker Compose berjalan.
+
+Untuk semua tes dan aturan batas API, jalankan `npm run check -w api`. Jika koneksi ditolak, periksa container PostgreSQL dan `TEST_DATABASE_URL`; nama database uji harus `boja_test`.

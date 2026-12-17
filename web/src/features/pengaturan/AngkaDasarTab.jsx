@@ -9,13 +9,18 @@ import { ANGKA_DASAR_FIELDS } from './angkaDasarFields.js';
 import { usePengaturan, useUpdatePengaturan } from './pengaturanApi.js';
 
 const DRAFT_KEY = 'boja-pengaturan-draft';
+const TUESDAY = 2;
+const WEDNESDAY = 3;
+const THURSDAY = 4;
+const FRIDAY = 5;
+const SATURDAY = 6;
 const WEEKDAYS = [
   [1, 'Sen'],
-  [2, 'Sel'],
-  [3, 'Rab'],
-  [4, 'Kam'],
-  [5, 'Jum'],
-  [6, 'Sab'],
+  [TUESDAY, 'Sel'],
+  [WEDNESDAY, 'Rab'],
+  [THURSDAY, 'Kam'],
+  [FRIDAY, 'Jum'],
+  [SATURDAY, 'Sab'],
   [0, 'Min'],
 ];
 const dateFormat = new Intl.DateTimeFormat('id-ID', {

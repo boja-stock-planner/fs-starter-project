@@ -47,6 +47,13 @@ describe('seed demo', () => {
     expect(produksi[0].jumlah).toBe(0);
   });
 
+  it('rolls back the seed when a scenario fails', async () => {
+    await db.query("UPDATE produk SET nama = 'Sebelum skenario' WHERE id = 'AL'");
+    await expect(seedDemo(db, seedDir, async () => { throw new Error('Skenario gagal'); })).rejects.toThrow('Skenario gagal');
+    const { rows } = await db.query("SELECT nama FROM produk WHERE id = 'AL'");
+    expect(rows[0].nama).toBe('Sebelum skenario');
+  });
+
   it('can be run twice without duplicating rows', async () => {
     await seedDemo(db, seedDir);
     const { rows } = await db.query('SELECT count(*)::int AS jumlah FROM pesanan_baris');

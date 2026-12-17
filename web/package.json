@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "make:feature": "node scripts/make/makeFeature.js",
+    "make:component": "node scripts/make/makeComponent.js",
     "dev": "vite",
     "build": "vite build",
     "test": "vitest run",

@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "make:module": "node scripts/make/makeModule.js",
+    "make:migration": "node scripts/make/makeMigration.js",
+    "make:seeder": "node scripts/make/makeSeeder.js",
     "test": "vitest run --no-file-parallelism",
     "test:contract": "vitest run src/shared/mlClient/mlClient.contract.test.js",
     "dev": "node --watch src/server.js",

@@ -69,4 +69,15 @@ describe('HTTP application', () => {
       .send({ text: 'x'.repeat(110000) });
     expect(response.status).toBe(413);
   });
+  it('limits excessive API requests per IP', async () => {
+    const app = createApp({ config });
+    for (let count = 0; count < 300; count++) {
+      expect((await request(app).get('/api/v1/health')).status).toBe(200);
+    }
+    const response = await request(app).get('/api/v1/health');
+    expect(response.status).toBe(429);
+    expect(response.body.error).toMatchObject({ code: 'RATE_LIMITED', message: 'Terlalu cepat, tunggu sebentar.' });
+    expect(response.headers['retry-after']).toBeTruthy();
+  });
+
 });

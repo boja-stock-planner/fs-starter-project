@@ -32,3 +32,4 @@
 
 @theme inline { --color-brand: var(--brand); --color-background: var(--bg); --color-foreground: var(--ink); --color-surface: var(--surface); }
 :root { --background: var(--bg); --foreground: var(--ink); --primary: var(--brand); --primary-foreground: var(--brand-ink); --card: var(--surface); --border: var(--line); --button-primary: #123d27; --button-primary-hover: #17492f; --band-dot: #c9e37a; }
+:root { --dialog-overlay: rgba(0,0,0,.55); }

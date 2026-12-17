@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Toaster, toast } from 'sonner';
+import { Toaster, toast } from '../shared/ui/Toaster.jsx';
 import { onUnauthorized } from '../shared/api/httpClient.js';
 
 function SessionRedirect() {

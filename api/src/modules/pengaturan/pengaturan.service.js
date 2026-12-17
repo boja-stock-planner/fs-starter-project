@@ -9,7 +9,14 @@ export async function savePengaturan(pool, patch, oleh) {
     const { sebelum, sesudah } = pickChangedPengaturan(before, patch.nilai);
     if (Object.keys(sesudah).length) {
       await updatePengaturan(tx, sesudah);
-      await recordCatatan(tx, { bagian: 'Pengaturan', aksi: 'Angka dasar diubah', sebelum, sesudah, alasan: patch.alasan, oleh });
+      await recordCatatan(tx, {
+        bagian: 'Pengaturan',
+        aksi: 'Angka dasar diubah',
+        sebelum,
+        sesudah,
+        alasan: patch.alasan,
+        oleh,
+      });
     }
     return { ...before, ...sesudah };
   });

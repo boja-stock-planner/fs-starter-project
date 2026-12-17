@@ -4,7 +4,25 @@ import { resolve } from 'node:path';
 import { createPool, withTransaction } from '../src/shared/db.js';
 import { readSeedCsv } from './seedDemo.csv.js';
 
-const SEED_TABLES = ['produk', 'pemesan', 'bahan', 'pengaturan', 'resep_bahan', 'unggahan', 'hitung_rak', 'produksi', 'forecast_run', 'pesanan', 'hitung_rak_baris', 'produksi_baris', 'forecast', 'pesanan_baris', 'pembayaran', 'catatan', 'ai_riwayat'];
+const SEED_TABLES = [
+  'produk',
+  'pemesan',
+  'bahan',
+  'pengaturan',
+  'resep_bahan',
+  'unggahan',
+  'hitung_rak',
+  'produksi',
+  'forecast_run',
+  'pesanan',
+  'hitung_rak_baris',
+  'produksi_baris',
+  'forecast',
+  'pesanan_baris',
+  'pembayaran',
+  'catatan',
+  'ai_riwayat',
+];
 
 export async function seedDemo(pool, seedDir) {
   const records = await Promise.all(SEED_TABLES.map((table) => readSeedCsv(seedDir, table)));
@@ -16,13 +34,18 @@ export async function seedDemo(pool, seedDir) {
       const rows = records[index];
       for (const row of rows) {
         const columns = Object.keys(row);
-        const values = columns.map((column) => row[column] === '' ? null : row[column]);
+        const values = columns.map((column) => (row[column] === '' ? null : row[column]));
         const placeholders = columns.map((column, position) => `$${position + 1}`);
-        await tx.query(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders.join(', ')})`, values);
+        await tx.query(
+          `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders.join(', ')})`,
+          values,
+        );
       }
       counts[table] = rows.length;
     }
-    await tx.query("SELECT setval(pg_get_serial_sequence('catatan', 'id'), COALESCE((SELECT max(id) FROM catatan), 1), EXISTS (SELECT 1 FROM catatan))");
+    await tx.query(
+      "SELECT setval(pg_get_serial_sequence('catatan', 'id'), COALESCE((SELECT max(id) FROM catatan), 1), EXISTS (SELECT 1 FROM catatan))",
+    );
     return counts;
   });
 }
@@ -30,7 +53,12 @@ export async function seedDemo(pool, seedDir) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const pool = createPool(process.env.DATABASE_URL);
   try {
-    console.log(await seedDemo(pool, fileURLToPath(new URL('../../ds/output/sintetis/seed_web', import.meta.url))));
+    console.log(
+      await seedDemo(
+        pool,
+        fileURLToPath(new URL('../../ds/output/sintetis/seed_web', import.meta.url)),
+      ),
+    );
   } finally {
     await pool.end();
   }

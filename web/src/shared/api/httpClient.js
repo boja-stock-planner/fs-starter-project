@@ -6,16 +6,26 @@ let hasNotified = false;
 
 export function onUnauthorized(handler) {
   unauthorizedHandler = handler;
-  return () => { if (unauthorizedHandler === handler) unauthorizedHandler = undefined; };
+  return () => {
+    if (unauthorizedHandler === handler) unauthorizedHandler = undefined;
+  };
 }
 
-httpClient.interceptors.response.use((response) => {
-  if (['/auth/masuk', '/auth/saya'].includes(response.config.url)) hasNotified = false;
-  return response;
-}, (error) => {
-  if (error.response?.status === 401 && error.config?.url !== '/auth/masuk' && !hasNotified && unauthorizedHandler) {
-    hasNotified = true;
-    unauthorizedHandler();
-  }
-  return Promise.reject(error);
-});
+httpClient.interceptors.response.use(
+  (response) => {
+    if (['/auth/masuk', '/auth/saya'].includes(response.config.url)) hasNotified = false;
+    return response;
+  },
+  (error) => {
+    if (
+      error.response?.status === 401 &&
+      error.config?.url !== '/auth/masuk' &&
+      !hasNotified &&
+      unauthorizedHandler
+    ) {
+      hasNotified = true;
+      unauthorizedHandler();
+    }
+    return Promise.reject(error);
+  },
+);

@@ -16,8 +16,52 @@ export function LoginPage() {
     try {
       await login.mutateAsync({ username, password });
       const next = search.get('lanjut');
-      navigate(next?.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/', { replace: true });
-    } catch (error) { setProblem(toApiError(error)); }
+      navigate(
+        next?.startsWith('/') && !next.startsWith('//') && !next.includes('\\') ? next : '/',
+        { replace: true },
+      );
+    } catch (error) {
+      setProblem(toApiError(error));
+    }
   }
-  return <main className="login-page"><form className="card login-form" onSubmit={submitLogin}><h1>Masuk</h1><label>Nama pengguna<input className="input" autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} required /></label><label>Kata sandi<input className="input" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>{problem && <p role="alert" className="form-error">{problem.message}</p>}<button className="button-primary" type="submit" disabled={login.isPending || problem?.code === 'LOGIN_LOCKED'}>{login.isPending ? 'Memproses…' : 'Masuk'}</button></form></main>;
+  return (
+    <main className="login-page">
+      <form className="card login-form" onSubmit={submitLogin}>
+        <h1>Masuk</h1>
+        <label>
+          Nama pengguna
+          <input
+            className="input"
+            autoComplete="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Kata sandi
+          <input
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            required
+          />
+        </label>
+        {problem && (
+          <p role="alert" className="form-error">
+            {problem.message}
+          </p>
+        )}
+        <button
+          className="button-primary"
+          type="submit"
+          disabled={login.isPending || problem?.code === 'LOGIN_LOCKED'}
+        >
+          {login.isPending ? 'Memproses…' : 'Masuk'}
+        </button>
+      </form>
+    </main>
+  );
 }

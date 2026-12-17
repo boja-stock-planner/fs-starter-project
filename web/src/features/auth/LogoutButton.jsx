@@ -10,7 +10,18 @@ export function LogoutButton() {
     try {
       await logout.mutateAsync();
       navigate('/masuk', { replace: true });
-    } catch (error) { toast.error(toApiError(error).message); }
+    } catch (error) {
+      toast.error(toApiError(error).message);
+    }
   }
-  return <button className="logout-button" type="button" disabled={logout.isPending} onClick={logoutAdmin}>Keluar</button>;
+  return (
+    <button
+      className="logout-button"
+      type="button"
+      disabled={logout.isPending}
+      onClick={logoutAdmin}
+    >
+      Keluar
+    </button>
+  );
 }

@@ -7,7 +7,13 @@ const migrationsDir = fileURLToPath(new URL('../migrations', import.meta.url));
 
 export async function resetTestDatabase() {
   const databaseUrl = loadTestDatabaseUrl();
-  const options = { databaseUrl, dir: migrationsDir, migrationsTable: 'pgmigrations', ignorePattern: '.*\\.test\\.js', log: () => {} };
+  const options = {
+    databaseUrl,
+    dir: migrationsDir,
+    migrationsTable: 'pgmigrations',
+    ignorePattern: '.*\\.test\\.js',
+    log: () => {},
+  };
   await runner({ ...options, direction: 'down', count: Infinity });
   await runner({ ...options, direction: 'up' });
   return createPool(databaseUrl);

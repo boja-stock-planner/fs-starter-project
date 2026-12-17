@@ -15,16 +15,27 @@ import { PengaturanPage } from '../features/pengaturan/PengaturanPage.jsx';
 import { CaraPage } from '../features/cara/CaraPage.jsx';
 
 export function AppRouter() {
-  return <BrowserRouter><AppProviders><Routes><Route path="/masuk" element={<LoginPage />} /><Route element={<RequireAuth />}><Route element={<AppShell />}>
-        <Route path="/" element={<BerandaPage />} />
-        <Route path="/pesanan" element={<PesananPage />} />
-        <Route path="/produksi" element={<ProduksiPage />} />
-        <Route path="/gudang" element={<GudangPage />} />
-        <Route path="/laporan" element={<LaporanPage />} />
-        <Route path="/perkiraan" element={<PerkiraanPage />} />
-        <Route path="/hitung" element={<HitungPage />} />
-        <Route path="/catatan" element={<CatatanPage />} />
-        <Route path="/pengaturan" element={<PengaturanPage />} />
-        <Route path="/cara" element={<CaraPage />} />
-  </Route></Route></Routes></AppProviders></BrowserRouter>;
+  return (
+    <BrowserRouter>
+      <AppProviders>
+        <Routes>
+          <Route path="/masuk" element={<LoginPage />} />
+          <Route element={<RequireAuth />}>
+            <Route element={<AppShell />}>
+              <Route path="/" element={<BerandaPage />} />
+              <Route path="/pesanan" element={<PesananPage />} />
+              <Route path="/produksi" element={<ProduksiPage />} />
+              <Route path="/gudang" element={<GudangPage />} />
+              <Route path="/laporan" element={<LaporanPage />} />
+              <Route path="/perkiraan" element={<PerkiraanPage />} />
+              <Route path="/hitung" element={<HitungPage />} />
+              <Route path="/catatan" element={<CatatanPage />} />
+              <Route path="/pengaturan" element={<PengaturanPage />} />
+              <Route path="/cara" element={<CaraPage />} />
+            </Route>
+          </Route>
+        </Routes>
+      </AppProviders>
+    </BrowserRouter>
+  );
 }

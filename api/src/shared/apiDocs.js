@@ -8,7 +8,9 @@ const specification = parse(readFileSync(new URL('../../openapi.yaml', import.me
 export function apiDocs() {
   const router = Router();
   router.get('/openapi.json', (req, res) => res.json(specification));
-  const html = swaggerUi.generateHTML(specification).replace('<head>', '<head><base href="/api/docs/">');
+  const html = swaggerUi
+    .generateHTML(specification)
+    .replace('<head>', '<head><base href="/api/docs/">');
   router.get('/', (req, res) => res.type('html').send(html));
   router.use('/', swaggerUi.serve, swaggerUi.setup(specification));
   return router;

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.js';
 
-const env = { DATABASE_URL: 'postgres://boja:boja@localhost:5433/boja_test', ADMIN_USERNAME: 'admin', ADMIN_PASSWORD_HASH: 'hash', JWT_SECRET: 'x'.repeat(32) };
+const env = {
+  DATABASE_URL: 'postgres://boja:boja@localhost:5433/boja_test',
+  ADMIN_USERNAME: 'admin',
+  ADMIN_PASSWORD_HASH: 'hash',
+  JWT_SECRET: 'x'.repeat(32),
+};
 
 describe('loadConfig', () => {
   it('loads a frozen configuration with defaults', () => {

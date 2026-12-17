@@ -126,7 +126,7 @@ erDiagram
   hitung_rak_baris { uuid hitung_rak_id FK; text produk_id FK; int catatan_sistem; int hitungan; text alasan }
   pengaturan { text kunci PK; jsonb nilai }
   forecast_run { uuid id PK; timestamptz waktu; text model "holt|ma3|ridge"; jsonb metrik; date data_sampai }
-  forecast { uuid run_id FK; text produk_id FK; date periode_mulai; int perkiraan; int bawah; int atas; int mae }
+  forecast { uuid run_id FK; text produk_id FK; date periode_mulai; int perkiraan "null jika data kurang"; int bawah "null jika data kurang"; int atas "null jika data kurang"; int mae; text status "ok|data_kurang" }
   unggahan { uuid id PK; timestamptz waktu; text nama_file; int baris_ok; int baris_gagal; jsonb galat }
   catatan { bigserial id PK; timestamptz waktu; text bagian; text aksi; text objek_id; jsonb sebelum; jsonb sesudah; text alasan; text oleh }
   kalender_kejadian { uuid id PK; text nama; text jenis "ramadan|idulfitri|libur_nasional|..."; date mulai; date selesai; text area "semua|<area>"; text sumber }

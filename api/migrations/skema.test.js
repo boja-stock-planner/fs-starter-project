@@ -1,9 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { seedDemo } from '../scripts/seedDemo.js';
 import { resetTestDatabase } from '../test/dbTestSetup.js';
 
 let db;
 beforeAll(async () => {
   db = await resetTestDatabase();
+  await seedDemo(db, fileURLToPath(new URL('../../ds/output/sintetis/seed_web', import.meta.url)));
 });
 afterAll(async () => {
   await db?.end();
@@ -38,14 +41,23 @@ describe('skema awal', () => {
       expect(tables).not.toContain(table);
   });
 
+  it('requires a product name', async () => {
+    await expect(db.query("INSERT INTO produk (id) VALUES ('ZZ')")).rejects.toMatchObject({ code: '23502' });
+  });
+
+  it('stores insufficient forecast data with a status and empty numbers', async () => {
+    const { rows } = await db.query("INSERT INTO forecast (run_id, produk_id, periode_mulai, status) SELECT id, 'FA', CURRENT_DATE, 'data_kurang' FROM forecast_run LIMIT 1 RETURNING perkiraan, bawah, atas, status");
+    expect(rows[0]).toEqual({ perkiraan: null, bawah: null, atas: null, status: 'data_kurang' });
+  });
+
   it('accepts the seed forecast model', async () => {
     await expect(
-      db.query("INSERT INTO forecast_run (model) VALUES ('mock')"),
+      db.query("UPDATE forecast_run SET model = 'mock'"),
     ).resolves.toBeDefined();
   });
 
   it('prevents updates and deletes of catatan', async () => {
-    const { rows } = await db.query("INSERT INTO catatan (bagian) VALUES ('Uji') RETURNING id");
+    const { rows } = await db.query("SELECT id FROM catatan LIMIT 1");
     await expect(
       db.query('UPDATE catatan SET bagian = $1 WHERE id = $2', ['Lain', rows[0].id]),
     ).rejects.toThrow('catatan bersifat append-only');
@@ -55,13 +67,14 @@ describe('skema awal', () => {
   });
 
   it.each([
-    ["INSERT INTO produk (id, jenis) VALUES ('invalid', $1)", 'sachet'],
-    ['INSERT INTO pesanan (status_kirim) VALUES ($1)', 'baru'],
-    ['INSERT INTO pesanan (status_bayar) VALUES ($1)', 'belum'],
-    ['INSERT INTO produksi (status) VALUES ($1)', 'direncanakan'],
-    ['INSERT INTO ai_riwayat (status) VALUES ($1)', 'ok'],
-    ['INSERT INTO pesanan_baris (unit) VALUES ($1)', 'pcs'],
-  ])('rejects invalid enum values for %s', async (query, valid) => {
+    ['produk', 'jenis', 'sachet'],
+    ['pesanan', 'status_kirim', 'baru'],
+    ['pesanan', 'status_bayar', 'belum'],
+    ['produksi', 'status', 'direncanakan'],
+    ['ai_riwayat', 'status', 'ok'],
+    ['pesanan_baris', 'unit', 'pcs'],
+  ])('rejects invalid enum values for %s.%s', async (table, column, valid) => {
+    const query = `UPDATE ${table} SET ${column} = $1`;
     await expect(db.query(query, ['liter'])).rejects.toMatchObject({ code: '23514' });
     await expect(db.query(query, [valid])).resolves.toBeDefined();
   });

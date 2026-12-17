@@ -17,3 +17,9 @@ export function loadConfig(env = process.env) {
   if (error) throw new Error(error.details.map((issue) => issue.path.join('.')).join(', '));
   return Object.freeze({ nodeEnv: settings.NODE_ENV, isProduction: settings.NODE_ENV === 'production', port: settings.PORT, databaseUrl: settings.DATABASE_URL, adminUsername: settings.ADMIN_USERNAME, adminPasswordHash: settings.ADMIN_PASSWORD_HASH, jwtSecret: settings.JWT_SECRET, sessionVersion: settings.SESSION_VERSION, sessionTtlDays: settings.SESSION_TTL_DAYS, demoMode: settings.DEMO_MODE });
 }
+
+export function loadTestDatabaseUrl() {
+  const databaseUrl = process.env.TEST_DATABASE_URL || 'postgres://boja:boja@localhost:5433/boja_test';
+  if (new URL(databaseUrl).pathname !== '/boja_test') throw new Error('TEST_DATABASE_URL must point to boja_test');
+  return databaseUrl;
+}

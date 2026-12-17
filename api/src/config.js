@@ -1,0 +1,19 @@
+import Joi from 'joi';
+
+const schema = Joi.object({
+  NODE_ENV: Joi.string().valid('development', 'test', 'production').default('development'),
+  PORT: Joi.number().port().empty('').default(3000),
+  DATABASE_URL: Joi.string().required(),
+  ADMIN_USERNAME: Joi.string().required(),
+  ADMIN_PASSWORD_HASH: Joi.string().required(),
+  JWT_SECRET: Joi.string().min(32).required(),
+  SESSION_VERSION: Joi.number().integer().min(1).default(1),
+  SESSION_TTL_DAYS: Joi.number().integer().min(1).default(7),
+  DEMO_MODE: Joi.boolean().truthy('true').falsy('false').default(false),
+}).unknown();
+
+export function loadConfig(env = process.env) {
+  const { value: settings, error } = schema.validate(env, { abortEarly: false });
+  if (error) throw new Error(error.details.map((issue) => issue.path.join('.')).join(', '));
+  return Object.freeze({ nodeEnv: settings.NODE_ENV, isProduction: settings.NODE_ENV === 'production', port: settings.PORT, databaseUrl: settings.DATABASE_URL, adminUsername: settings.ADMIN_USERNAME, adminPasswordHash: settings.ADMIN_PASSWORD_HASH, jwtSecret: settings.JWT_SECRET, sessionVersion: settings.SESSION_VERSION, sessionTtlDays: settings.SESSION_TTL_DAYS, demoMode: settings.DEMO_MODE });
+}

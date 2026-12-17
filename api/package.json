@@ -1,0 +1,8 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run", "dev": "node --watch src/server.js" },
+  "dependencies": { "cookie-parser": "^1.4.7", "express": "^5.1.0", "helmet": "^8.1.0", "joi": "^17.13.3", "pg": "^8.16.0" },
+  "devDependencies": { "supertest": "^7.1.0", "vitest": "^3.2.0" }
+}

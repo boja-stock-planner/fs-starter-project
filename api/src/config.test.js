@@ -1,0 +1,16 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from './config.js';
+
+const env = { DATABASE_URL: 'postgres://boja:boja@localhost:5433/boja_test', ADMIN_USERNAME: 'admin', ADMIN_PASSWORD_HASH: 'hash', JWT_SECRET: 'x'.repeat(32) };
+
+describe('loadConfig', () => {
+  it('loads a frozen configuration with defaults', () => {
+    const config = loadConfig({ ...env, PORT: '' });
+    expect(Object.isFrozen(config)).toBe(true);
+    expect(config).toMatchObject({ port: 3000, sessionTtlDays: 7, sessionVersion: 1 });
+  });
+
+  it('reports invalid environment names', () => {
+    expect(() => loadConfig({ ...env, JWT_SECRET: 'short' })).toThrow('JWT_SECRET');
+  });
+});

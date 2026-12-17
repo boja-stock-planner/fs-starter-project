@@ -1,7 +1,10 @@
-export async function findPengaturan(db, lock = false) {
-  const { rows } = await db.query(
-    `SELECT kunci, nilai FROM pengaturan ORDER BY kunci${lock ? ' FOR UPDATE' : ''}`,
-  );
+export async function findPengaturan(db) {
+  const { rows } = await db.query('SELECT kunci, nilai FROM pengaturan ORDER BY kunci');
+  return Object.fromEntries(rows.map(({ kunci, nilai }) => [kunci, nilai]));
+}
+
+export async function findPengaturanAndLock(tx) {
+  const { rows } = await tx.query('SELECT kunci, nilai FROM pengaturan ORDER BY kunci FOR UPDATE');
   return Object.fromEntries(rows.map(({ kunci, nilai }) => [kunci, nilai]));
 }
 

@@ -1,7 +1,7 @@
-import pg from 'pg';
+import postgres from 'pg';
 
 export function createPool(databaseUrl) {
-  return new pg.Pool({ connectionString: databaseUrl });
+  return new postgres.Pool({ connectionString: databaseUrl });
 }
 
 export async function withTransaction(pool, work) {

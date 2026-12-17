@@ -34,6 +34,13 @@ export function LoginPage() {
   }
   return (
     <main className="login-page">
+      <LoginForm username={username} password={password} setUsername={setUsername} setPassword={setPassword} problem={problem} login={login} submitLogin={submitLogin} />
+    </main>
+  );
+}
+
+function LoginForm({ username, password, setUsername, setPassword, problem, login, submitLogin }) {
+  return (
       <form className="card login-form" onSubmit={submitLogin}>
         <h1>Masuk</h1>
         <label>
@@ -70,6 +77,5 @@ export function LoginPage() {
           {login.isPending ? 'Memproses…' : 'Masuk'}
         </button>
       </form>
-    </main>
   );
 }

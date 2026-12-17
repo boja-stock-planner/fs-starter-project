@@ -16,14 +16,14 @@ export const ANGKA_DASAR_FIELDS = [
     label: 'Giling per hari',
     unit: 'kg bahan mentah',
     hint: 'Lama giling di Hitung produksi',
-    flag: true,
+    isContoh: true,
   },
   {
     key: 'susutGiling',
     label: 'Susut saat giling',
     unit: '%',
     hint: 'Bahan mentah yang perlu disiapkan',
-    flag: true,
+    isContoh: true,
   },
   { key: 'kirimHari', label: 'Lama kirim ke Sumatera', unit: 'hari', hint: 'Tanggal sampai' },
   {
@@ -37,14 +37,14 @@ export const ANGKA_DASAR_FIELDS = [
     label: 'Jarak antar produksi',
     unit: 'hari',
     hint: 'Berapa yang perlu siap di gudang',
-    flag: true,
+    isContoh: true,
   },
   {
     key: 'hariBikin',
     label: 'Waktu bikin',
     unit: 'hari',
     hint: 'Tanggal "mulai paling lambat"',
-    flag: true,
+    isContoh: true,
   },
   { key: 'cadangan', label: 'Cadangan', unit: '%', hint: 'Jaga-jaga kalau pesanan lebih banyak' },
 ];

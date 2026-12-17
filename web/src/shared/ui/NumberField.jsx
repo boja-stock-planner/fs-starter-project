@@ -8,7 +8,7 @@ function formatNumber(value) {
     : (value ?? '');
 }
 
-export function NumberField({ label, unit, hint, flag, error, value, onChange }) {
+export function NumberField({ label, unit, hint, isContoh, error, value, onChange }) {
   const id = useId();
   const focused = useRef(false);
   const [draft, setDraft] = useState(() => formatNumber(value));
@@ -26,7 +26,7 @@ export function NumberField({ label, unit, hint, flag, error, value, onChange })
     <div className="set-item">
       <label className="field-label" htmlFor={id}>
         {label}
-        {flag && <span className="flag">contoh</span>}
+        {isContoh && <span className="flag">contoh</span>}
       </label>
       <div className="unit">
         <Input

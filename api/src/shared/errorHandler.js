@@ -1,9 +1,9 @@
 import { HttpError, validationError } from './httpError.js';
 
-export function errorHandler(error, req, res, next) {
+export function errorHandler(error, req, res, next) { // eslint-disable-line max-params -- Express mengenali middleware error dari empat parameter.
   if (res.headersSent) return next(error);
   if (error.type === 'entity.parse.failed')
-    error = validationError({ body: 'Format JSON tidak valid.' });
+    return errorHandler(validationError({ body: 'Format JSON tidak valid.' }), req, res, next);
   if (error.type === 'entity.too.large')
     return res
       .status(413)

@@ -60,7 +60,6 @@ function AngkaDasarForm({ pengaturan }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const update = useUpdatePengaturan();
   const changes = findChanges(pengaturan, draft);
-
   useEffect(() => {
     saveDraft(changes);
   }, [draft, pengaturan]);
@@ -71,11 +70,7 @@ function AngkaDasarForm({ pengaturan }) {
   }
 
   function toggleWeekday(day) {
-    const days = draft.hariKerja;
-    changeField(
-      'hariKerja',
-      days.includes(day) ? days.filter((entry) => entry !== day) : [...days, day],
-    );
+    changeField('hariKerja', toggleDay(draft.hariKerja, day));
   }
 
   async function confirmChanges(alasan) {
@@ -94,42 +89,13 @@ function AngkaDasarForm({ pengaturan }) {
     }
   }
 
-  const libur =
-    draft.libur.map((date) => dateFormat.format(new Date(`${date}T00:00:00Z`))).join(', ') || '—';
   return (
     <section className="card">
       <p className="settings-intro">
         Ubah angka di sini dan semua halaman ikut berubah. Tanda{' '}
         <span className="flag">contoh</span> = belum dicek ke rumah produksi.
       </p>
-      <div className="settings-grid">
-        {ANGKA_DASAR_FIELDS.map(({ key, ...field }) => (
-          <NumberField
-            key={key}
-            {...field}
-            value={draft[key]}
-            error={fields[key]}
-            onChange={(value) => changeField(key, value)}
-          />
-        ))}
-        <div className="set-item">
-          <span className="field-label">Hari kerja produksi</span>
-          <div className="weekday-choice">
-            {WEEKDAYS.map(([day, label]) => (
-              <button
-                key={day}
-                type="button"
-                aria-pressed={draft.hariKerja.includes(day)}
-                onClick={() => toggleWeekday(day)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          {fields.hariKerja && <p className="field-error">{fields.hariKerja}</p>}
-          <p className="field-hint">Libur: {libur}</p>
-        </div>
-      </div>
+      <AngkaDasarFields draft={draft} fields={fields} changeField={changeField} toggleWeekday={toggleWeekday} />
       <button
         className="button-primary settings-save"
         type="button"
@@ -155,4 +121,49 @@ export function AngkaDasarTab() {
   if (isPending) return <Skeleton />;
   if (error) return <InlineError message={toApiError(error).message} onRetry={refetch} />;
   return <AngkaDasarForm pengaturan={pengaturan} />;
+}
+
+function HariKerjaField({ draft, fields, toggleWeekday }) {
+  const libur =
+    draft.libur.map((date) => dateFormat.format(new Date(`${date}T00:00:00Z`))).join(', ') || '—';
+  return (
+        <div className="set-item">
+          <span className="field-label">Hari kerja produksi</span>
+          <div className="weekday-choice">
+            {WEEKDAYS.map(([day, label]) => (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={draft.hariKerja.includes(day)}
+                onClick={() => toggleWeekday(day)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {fields.hariKerja && <p className="field-error">{fields.hariKerja}</p>}
+          <p className="field-hint">Libur: {libur}</p>
+        </div>
+  );
+}
+
+function AngkaDasarFields({ draft, fields, changeField, toggleWeekday }) {
+  return (
+      <div className="settings-grid">
+        {ANGKA_DASAR_FIELDS.map(({ key, ...field }) => (
+          <NumberField
+            key={key}
+            {...field}
+            value={draft[key]}
+            error={fields[key]}
+            onChange={(value) => changeField(key, value)}
+          />
+        ))}
+        <HariKerjaField draft={draft} fields={fields} toggleWeekday={toggleWeekday} />
+      </div>
+  );
+}
+
+function toggleDay(days, day) {
+  return days.includes(day) ? days.filter((entry) => entry !== day) : [...days, day];
 }

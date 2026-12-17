@@ -9,9 +9,12 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-query": "^5.108.8",
+    "axios": "^1.22.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0",
+    "sonner": "^2.0.8",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
@@ -20,6 +23,7 @@
     "@testing-library/user-event": "^14.0.0",
     "@vitejs/plugin-react": "^4.0.0",
     "jsdom": "^26.0.0",
+    "msw": "^2.15.0",
     "vite": "^6.0.0",
     "vitest": "^3.0.0"
   }

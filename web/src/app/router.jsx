@@ -1,4 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AppProviders } from './providers.jsx';
+import { RequireAuth } from './RequireAuth.jsx';
+import { LoginPage } from '../features/auth/LoginPage.jsx';
 import { AppShell } from './AppShell.jsx';
 import { BerandaPage } from '../features/beranda/BerandaPage.jsx';
 import { PesananPage } from '../features/pesanan/PesananPage.jsx';
@@ -12,7 +15,7 @@ import { PengaturanPage } from '../features/pengaturan/PengaturanPage.jsx';
 import { CaraPage } from '../features/cara/CaraPage.jsx';
 
 export function AppRouter() {
-  return <BrowserRouter><Routes><Route element={<AppShell />}>
+  return <BrowserRouter><AppProviders><Routes><Route path="/masuk" element={<LoginPage />} /><Route element={<RequireAuth />}><Route element={<AppShell />}>
         <Route path="/" element={<BerandaPage />} />
         <Route path="/pesanan" element={<PesananPage />} />
         <Route path="/produksi" element={<ProduksiPage />} />
@@ -23,5 +26,5 @@ export function AppRouter() {
         <Route path="/catatan" element={<CatatanPage />} />
         <Route path="/pengaturan" element={<PengaturanPage />} />
         <Route path="/cara" element={<CaraPage />} />
-  </Route></Routes></BrowserRouter>;
+  </Route></Route></Routes></AppProviders></BrowserRouter>;
 }

@@ -12,7 +12,12 @@ describe('loadConfig', () => {
   it('loads a frozen configuration with defaults', () => {
     const config = loadConfig({ ...env, PORT: '' });
     expect(Object.isFrozen(config)).toBe(true);
-    expect(config).toMatchObject({ port: 3000, sessionTtlDays: 7, sessionVersion: 1 });
+    expect(config).toMatchObject({ port: 3000, sessionTtlDays: 7, sessionVersion: 1, mlMode: 'mock' });
+  });
+
+  it('validates ML service configuration', () => {
+    expect(() => loadConfig({ ...env, ML_MODE: 'http' })).toThrow('ML_BASE_URL');
+    expect(() => loadConfig({ ...env, ML_MODE: 'lain' })).toThrow('ML_MODE');
   });
 
   it('reports invalid environment names', () => {

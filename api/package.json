@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run --no-file-parallelism",
+    "test:contract": "vitest run src/shared/mlClient/mlClient.contract.test.js",
     "dev": "node --watch src/server.js",
     "migrate": "node scripts/migrate.js",
     "migrate:down": "node scripts/migrate.js down",

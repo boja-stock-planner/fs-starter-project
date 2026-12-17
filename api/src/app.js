@@ -15,8 +15,9 @@ const JSON_BODY_LIMIT = '100kb';
 const API_MAX_REQUESTS = 300;
 const API_WINDOW_MS = 300000;
 
-export function createApp({ config, db }) {
+export function createApp({ config, db, mlClient }) {
   const app = express();
+  app.locals.mlClient = mlClient;
   app.use(helmet());
   app.set('trust proxy', 1);
   app.use(requestId);

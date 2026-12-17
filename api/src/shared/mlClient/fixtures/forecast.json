@@ -1,0 +1,133 @@
+{
+  "model": "mock",
+  "data_sampai": "2026-12-16",
+  "metrik": {
+    "mae": null,
+    "wape": null,
+    "pembanding": []
+  },
+  "hasil": [
+    {
+      "produk_id": "AL",
+      "perkiraan": 4821,
+      "bawah": 3857,
+      "atas": 5785,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "BE",
+      "perkiraan": 1446,
+      "bawah": 1157,
+      "atas": 1735,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "CI",
+      "perkiraan": 1768,
+      "bawah": 1414,
+      "atas": 2122,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "DU",
+      "perkiraan": 3857,
+      "bawah": 3086,
+      "atas": 4628,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "EL",
+      "perkiraan": 964,
+      "bawah": 771,
+      "atas": 1157,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "FA",
+      "perkiraan": null,
+      "status": "data_kurang"
+    },
+    {
+      "produk_id": "JA",
+      "perkiraan": 1500,
+      "bawah": 1200,
+      "atas": 1800,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "KA",
+      "perkiraan": 964,
+      "bawah": 771,
+      "atas": 1157,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "LA",
+      "perkiraan": 64,
+      "bawah": 51,
+      "atas": 77,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "MA",
+      "perkiraan": 579,
+      "bawah": 463,
+      "atas": 695,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "PA",
+      "perkiraan": 321,
+      "bawah": 257,
+      "atas": 385,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "QA",
+      "perkiraan": 846,
+      "bawah": 677,
+      "atas": 1015,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "RA",
+      "perkiraan": 1875,
+      "bawah": 1500,
+      "atas": 2250,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    },
+    {
+      "produk_id": "SA",
+      "perkiraan": 1607,
+      "bawah": 1286,
+      "atas": 1928,
+      "mae": null,
+      "tren": "datar",
+      "status": "ok"
+    }
+  ]
+}

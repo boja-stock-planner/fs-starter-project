@@ -9,6 +9,17 @@ paths:
       responses:
         '200':
           description: Layanan tersedia
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status: { type: string, example: ok }
+                      demoMode: { type: boolean }
+                      mlMode: { type: string, enum: [mock, http] }
   /api/v1/auth/masuk:
     post:
       summary: Masuk sebagai admin

@@ -5,13 +5,13 @@ import { errorHandler } from './shared/errorHandler.js';
 import { requestId } from './shared/requestId.js';
 import { createApp } from './app.js';
 
-const config = { demoMode: false };
+const config = { demoMode: false, mlMode: 'mock' };
 
 describe('HTTP application', () => {
   it('reports health with a request id', async () => {
     const response = await request(createApp({ config })).get('/api/v1/health');
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ data: { status: 'ok', demoMode: false } });
+    expect(response.body).toEqual({ data: { status: 'ok', demoMode: false, mlMode: 'mock' } });
     expect(response.headers['x-request-id']).toBeTruthy();
   });
 

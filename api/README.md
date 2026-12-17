@@ -29,3 +29,9 @@ Jalankan kelompok ini dengan `npm test -w api -- src/modules/pengaturan/pengatur
 Tes endpoint di `pengaturan.test.js` memakai Supertest dan PostgreSQL `boja_test` sungguhan. Tes menyiapkan ulang skema dan mengisi data sintetis, jadi database itu harus khusus untuk tes. Jalankan dengan `npm test -w api -- src/modules/pengaturan/pengaturan.test.js` setelah Docker Compose berjalan.
 
 Untuk semua tes dan aturan batas API, jalankan `npm run check -w api`. Jika koneksi ditolak, periksa container PostgreSQL dan `TEST_DATABASE_URL`; nama database uji harus `boja_test`.
+
+## Menyambungkan layanan DS/AE
+
+FastAPI mengikuti kontrak [perkiraan §5.4](../docs/rencana-teknis.md#54-kontrak-fastapi-forecast), [klasifikasi dan jawaban §6.4](../docs/rencana-teknis.md#64-kontrak-fastapi-classify-dan-ask), dan [health A.14](../docs/rencana-teknis.md#a14-kontrak-fastapi-dipakai-express-didokumentasikan-di-docs-fastapi). Ubah `ML_MODE=http`, `ML_BASE_URL`, dan `ML_INTERNAL_KEY` di konfigurasi API. `GET /api/v1/health` memperlihatkan mode yang dipilih; ini belum memastikan FastAPI tersedia.
+
+Jalankan tes kontrak ke layanan yang siap: `ML_CONTRACT_URL=<url> ML_CONTRACT_KEY=<key> npm run test:contract -w api`. Tanpa kedua variabel tersebut, tes hanya memakai penyedia mock dan server lokal.

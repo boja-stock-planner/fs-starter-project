@@ -2,6 +2,8 @@ import 'dotenv/config';
 import Joi from 'joi';
 
 const DEFAULT_PORT = 3000;
+const DEFAULT_ML_TIMEOUT_MS = 20000;
+const ML_INTERNAL_KEY_MIN_LENGTH = 32;
 const JWT_SECRET_MIN_LENGTH = 32;
 const DEFAULT_SESSION_TTL_DAYS = 7;
 
@@ -14,6 +16,10 @@ const schema = Joi.object({
   JWT_SECRET: Joi.string().min(JWT_SECRET_MIN_LENGTH).required(),
   SESSION_VERSION: Joi.number().integer().min(1).default(1),
   SESSION_TTL_DAYS: Joi.number().integer().min(1).default(DEFAULT_SESSION_TTL_DAYS),
+  ML_MODE: Joi.string().valid('mock', 'http').default('mock'),
+  ML_BASE_URL: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().uri({ scheme: ['http', 'https'] }).required(), otherwise: Joi.string().empty('') }),
+  ML_INTERNAL_KEY: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().min(ML_INTERNAL_KEY_MIN_LENGTH).required(), otherwise: Joi.string().empty('') }),
+  ML_TIMEOUT_MS: Joi.number().integer().min(1).default(DEFAULT_ML_TIMEOUT_MS),
   DEMO_MODE: Joi.boolean().truthy('true').falsy('false').default(false),
 }).unknown();
 
@@ -31,6 +37,10 @@ export function loadConfig(env = process.env) {
     sessionVersion: settings.SESSION_VERSION,
     sessionTtlDays: settings.SESSION_TTL_DAYS,
     demoMode: settings.DEMO_MODE,
+    mlMode: settings.ML_MODE,
+    mlBaseUrl: settings.ML_BASE_URL,
+    mlInternalKey: settings.ML_INTERNAL_KEY,
+    mlTimeoutMs: settings.ML_TIMEOUT_MS,
   });
 }
 
@@ -40,4 +50,8 @@ export function loadTestDatabaseUrl() {
   if (new URL(databaseUrl).pathname !== '/boja_test')
     throw new Error('TEST_DATABASE_URL must point to boja_test');
   return databaseUrl;
+}
+
+export function loadMlContractConfig() {
+  return { mlBaseUrl: process.env.ML_CONTRACT_URL, mlInternalKey: process.env.ML_CONTRACT_KEY };
 }

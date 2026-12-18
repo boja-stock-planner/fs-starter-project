@@ -17,12 +17,6 @@ beforeAll(async () => {
 });
 
 const endpoints = [
-  ['get', '/produk', null],
-  ['post', '/produk', { id: 'AL', nama: 'Rempah Pagi', jenis: 'sachet', harga: 2000 }],
-  ['patch', '/produk/AL', { harga: 2500, alasan: 'Harga baru' }],
-  ['get', '/pemesan', null],
-  ['get', '/produk/AL/resep', null],
-  ['put', '/produk/AL/resep', { bahan: [{ bahanId: 'bahan', jumlah: 1.6 }], alasan: 'Perubahan' }],
   ['post', '/unggahan', 'upload'],
   ['get', '/gudang', null],
   ['post', '/gudang/hitung-rak', { baris: [{ produkId: 'AL', hitungan: 800, alasan: 'Hitung ulang' }] }],

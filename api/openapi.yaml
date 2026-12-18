@@ -111,6 +111,10 @@ paths:
   /api/v1/produk:
     get:
       summary: Daftar produk
+      parameters:
+        - name: jenis
+          in: query
+          schema: { type: string, enum: [sachet, kiloan] }
       security:
         - session: []
       responses:
@@ -194,10 +198,12 @@ paths:
                 data: *a3
         "400": *a1
         "401": *a1
+        "404": *a1
         "501": *a2
   /api/v1/pemesan:
     get:
       summary: Daftar pemesan
+      description: tujuanOngkirId bernilai null selama tujuan ongkir belum dikelola.
       security:
         - session: []
       responses:
@@ -212,11 +218,92 @@ paths:
                     nama: Kedai Purnama
                     area: Palembang
                     tipe: mitra
-                    tujuanOngkirId: 31555
+                    tujuanOngkirId: null
                     aktif: true
         "400": *a1
         "401": *a1
         "501": *a2
+    post:
+      summary: Tambah pemesan
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kode, nama, area, tipe]
+              properties:
+                kode: { type: string, minLength: 1 }
+                nama: { type: string, minLength: 1 }
+                area: { type: string, minLength: 1 }
+                tipe: { type: string, enum: [mitra, kafe] }
+      responses:
+        "201":
+          description: Pemesan dibuat
+          content:
+            application/json:
+              example:
+                data: { id: "…uuid", kode: D010, nama: Warung Senja, area: Palembang, tipe: kafe, aktif: true, tujuanOngkirId: null }
+        "400": *a1
+        "401": *a1
+        "409": *a1
+  /api/v1/pemesan/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      summary: Ubah pemesan
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [alasan]
+              minProperties: 2
+              properties:
+                nama: { type: string, minLength: 1 }
+                area: { type: string, minLength: 1 }
+                tipe: { type: string, enum: [mitra, kafe] }
+                aktif: { type: boolean }
+                alasan: { type: string, minLength: 1 }
+      responses:
+        "200":
+          description: Pemesan diperbarui
+          content:
+            application/json:
+              example:
+                data: { id: "…uuid", kode: D010, nama: Warung Senja, area: Prabumulih, tipe: kafe, aktif: true, tujuanOngkirId: null }
+        "400": *a1
+        "401": *a1
+        "404": *a1
+  /api/v1/bahan:
+    get:
+      summary: Daftar bahan
+      security:
+        - session: []
+      parameters:
+        - name: cara
+          in: query
+          schema: { type: string, enum: [giling, luar] }
+      responses:
+        "200":
+          description: Daftar bahan
+          content:
+            application/json:
+              example:
+                data:
+                  - { id: "…uuid", nama: Jahe, cara: giling }
+        "400": *a1
+        "401": *a1
   /api/v1/produk/{id}/resep:
     parameters:
       - *a4
@@ -246,6 +333,7 @@ paths:
                   totalLuar: 1
         "400": *a1
         "401": *a1
+        "404": *a1
         "501": *a2
     put:
       summary: Ubah resep
@@ -274,6 +362,7 @@ paths:
                 data: *a5
         "400": *a1
         "401": *a1
+        "404": *a1
         "501": *a2
   /api/v1/unggahan:
     post:

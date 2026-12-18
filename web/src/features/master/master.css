@@ -1,0 +1,61 @@
+.master-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.master-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.master-table-wrap {
+  overflow-x: auto;
+}
+.master-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.master-table th,
+.master-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.master-table th {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.master-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.master-form label {
+  display: grid;
+  gap: 4px;
+}
+.master-recipe-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(70px, 1fr) minmax(120px, 1fr) auto;
+  gap: 8px;
+  margin: 8px 0;
+}
+.master-recipe-row input,
+.master-recipe-row select {
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .master-grid {
+    grid-template-columns: 1fr;
+  }
+  .master-recipe-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.master-grid + section {
+  margin-top: 16px;
+}

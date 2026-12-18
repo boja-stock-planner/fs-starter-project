@@ -1,7 +1,60 @@
 import Joi from 'joi';
-const MIN_FIELDS_WITH_REASON = 2;
+import { validationError } from '../../shared/httpError.js';
 
-export const produkQuery = Joi.object({ jenis: Joi.string().valid('sachet', 'kiloan') });
-export const produkBaru = Joi.object({ id: Joi.string().required(), nama: Joi.string().required(), jenis: Joi.string().valid('sachet', 'kiloan').required(), harga: Joi.number().min(0).required() });
-export const produkPerubahan = Joi.object({ nama: Joi.string(), harga: Joi.number().min(0), aktif: Joi.boolean(), alasan: Joi.string().required() }).min(MIN_FIELDS_WITH_REASON);
-export const resepPerubahan = Joi.object({ bahan: Joi.array().items(Joi.object({ bahanId: Joi.string(), nama: Joi.string(), cara: Joi.string(), jumlah: Joi.number().positive().required() }).or('bahanId', 'nama')).required(), alasan: Joi.string().required() });
+const MIN_FIELDS_WITH_REASON = 2;
+const alasan = Joi.string().trim().required();
+const jenis = Joi.string().valid('sachet', 'kiloan');
+const tipe = Joi.string().valid('mitra', 'kafe');
+const text = Joi.string().trim();
+export const emptyMasterQuery = Joi.object({});
+export const pemesanId = Joi.object({ id: Joi.string().guid().required() });
+export const produkQuery = Joi.object({ jenis });
+export const bahanQuery = Joi.object({ cara: Joi.string().valid('giling', 'luar') });
+export const produkBaru = Joi.object({
+  id: text.required(),
+  nama: text.required(),
+  jenis: jenis.required(),
+  harga: Joi.number().integer().min(0).required(),
+});
+export const produkPerubahan = Joi.object({
+  nama: text,
+  harga: Joi.number().integer().min(0),
+  aktif: Joi.boolean(),
+  alasan,
+}).min(MIN_FIELDS_WITH_REASON);
+export const pemesanBaru = Joi.object({
+  kode: text.required(),
+  nama: text.required(),
+  area: text.required(),
+  tipe: tipe.required(),
+});
+export const pemesanPerubahan = Joi.object({
+  nama: text,
+  area: text,
+  tipe,
+  aktif: Joi.boolean(),
+  alasan,
+}).min(MIN_FIELDS_WITH_REASON);
+export const resepPerubahan = Joi.object({
+  bahan: Joi.array()
+    .items(
+      Joi.object({
+        bahanId: Joi.string().guid(),
+        nama: text,
+        cara: Joi.string().valid('giling', 'luar'),
+        jumlah: Joi.number().positive().required(),
+      })
+        .xor('bahanId', 'nama')
+        .and('nama', 'cara'),
+    )
+    .required(),
+  alasan,
+});
+export function validate(schema, input) {
+  const { value, error } = schema.validate(input, { abortEarly: false, convert: false });
+  if (error)
+    throw validationError(
+      Object.fromEntries(error.details.map((issue) => [issue.path[0] || 'body', 'Periksa isian.'])),
+    );
+  return value;
+}

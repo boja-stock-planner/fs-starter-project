@@ -1,0 +1,32 @@
+.unggah-drop {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px;
+  margin: 16px 0;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  text-align: center;
+}
+.unggah-file-label {
+  position: relative;
+}
+.unggah-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.unggah-file-label:focus-within {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+.unggah-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.unggah-summary {
+  margin-top: 16px;
+}

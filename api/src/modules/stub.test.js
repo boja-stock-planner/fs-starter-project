@@ -17,7 +17,6 @@ beforeAll(async () => {
 });
 
 const endpoints = [
-  ['post', '/unggahan', 'upload'],
   ['get', '/gudang', null],
   ['post', '/gudang/hitung-rak', { baris: [{ produkId: 'AL', hitungan: 800, alasan: 'Hitung ulang' }] }],
   ['get', '/perkiraan', null],
@@ -33,7 +32,6 @@ const endpoints = [
 function sendRequest(method, path, { body, auth }) {
   let call = request(app)[method](`/api/v1${path}`);
   if (auth) call = call.set('Cookie', cookie);
-  if (body === 'upload') return call.attach('file', Buffer.from('contoh'), 'contoh.csv');
   if (body) return call.send(body);
   return call;
 }

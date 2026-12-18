@@ -11,8 +11,19 @@
 - RAGU: nama bahan tidak dijamin unik oleh skema. Editor menolak menyimpan pilihan yang ambigu agar tidak memilih ID secara sembarang.
 - Pemeriksaan: `npm run check` hijau dengan PostgreSQL tes terisolasi; tab daftar dan resep diperiksa pada 375 px dan 1280 px dalam tema terang dan gelap.
 
+## M2 — selesai
+
+- Unggah CSV dan XLSX menyediakan pratinjau, validasi per baris, penyimpanan transaksional, riwayat, penanganan duplikat, serta pembaruan perkiraan setelah penyimpanan. Ukuran unggahan dibatasi 5 MiB dan ekspansi XLSX 50 MiB.
+- Kontrak OpenAPI diperbarui untuk riwayat unggahan yang diminta checklist, batas ekspansi XLSX, dan status pembaruan perkiraan sinkron (`selesai` atau `gagal`). Penyimpanan tetap berhasil bila layanan perkiraan gagal.
+- Pemeriksaan: `npm run check` hijau dengan PostgreSQL tes terisolasi. CSV sintetis berisi 2.413 baris berhasil diimpor; tampilan diperiksa pada 375 px dan 1280 px dalam tema terang dan gelap.
+- RAGU: data historis tanpa status diisi `baru` dan `belum`, dengan diskon dan ongkir nol serta kurir kosong; sumber tidak menentukan nilai awal.
+- RAGU: skema mewajibkan nomor nota unik, sedangkan spesifikasi menyebut kunci gabungan. Nota dengan nomor sama tetapi identitas berbeda dicatat sebagai konflik, tanpa menimpa data.
+- RAGU: tanggal teks diterima dalam format ISO dan tanggal Excel diterima sebagai tanggal; nama master yang ambigu ditolak. Sumber tidak menentukan format lain atau cara memilih nama ganda.
+- RAGU: mode yang tidak dikirim dianggap `simpan`; seluruh baris tidak valid menghasilkan 422 dengan rincian dan tanpa riwayat unggahan. Batas ekspansi XLSX dipilih untuk membatasi arsip berbahaya.
+- RAGU: periode perkiraan dimulai sehari setelah data terakhir dan dihitung sinkron; mockup tidak merinci alur pratinjau dan penyimpanan.
+
 ## Ringkasan
 
-- Task selesai: M1.
-- Task yang belum dimulai: M2–M9.
-- RAGU: formulir tambah/ubah pada mockup, pencatatan saat membuat master, `tujuanOngkirId`, dan nama bahan ganda sebagaimana dijelaskan pada M1.
+- Task selesai: M1, M2.
+- Task yang belum dimulai: M4, M3, M5, M6, M7, M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, serta periode dan alur pembaruan perkiraan, sebagaimana dirinci pada masing-masing task.

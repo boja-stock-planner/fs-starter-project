@@ -31,13 +31,16 @@
     "multer": "^2.5.0",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.16.0",
+    "read-excel-file": "^9.3.29",
     "swagger-ui-express": "^5.0.1",
+    "unzipper-esm": "^0.13.3",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
     "eslint-plugin-n": "^18.6.0",
+    "fflate": "^0.8.4",
     "supertest": "^7.1.0",
     "vitest": "^5.1.2"
   }

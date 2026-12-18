@@ -1,0 +1,1 @@
+export const FORECAST_HORIZON_HARI = 30;

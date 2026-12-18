@@ -365,8 +365,27 @@ paths:
         "404": *a1
         "501": *a2
   /api/v1/unggahan:
+    get:
+      summary: Riwayat unggahan
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Daftar unggahan dan kesalahan per baris
+          content:
+            application/json:
+              example:
+                data:
+                  - { id: "…uuid", waktu: "2026-12-16T09:00:00Z", namaFile: pesanan.csv, barisOk: 1, barisGagal: 0, galat: [] }
+        "400": *a1
+        "401": *a1
     post:
       summary: Unggah riwayat pesanan
+      description: |
+        Pratinjau tidak menyimpan data. Simpan mencatat baris yang sah dalam transaksi dan menunggu pembaruan perkiraan; jika pembaruan gagal, unggahan tetap tersimpan.
+        Arsip XLSX dibatasi 50 MiB setelah diekstrak untuk mencegah dekompresi berlebihan. Mode yang tidak diisi berarti simpan.
+        Pratinjau mengembalikan unggahanId null dan status perkiraan belum_diperbarui. Simpan mengembalikan status selesai atau gagal; runId tersedia saat selesai.
+        Untuk CSV, sheet bernilai null. Saran produk yang belum diketahui bernilai null.
       security:
         - session: []
       responses:
@@ -395,7 +414,8 @@ paths:
                     - baris: 120
                       pesan: Apron bukan produk, dilewati.
                   perkiraan:
-                    status: diproses
+                    status: selesai
+                    runId: "…uuid"
         "400": *a1
         "401": *a1
         "413": *a1

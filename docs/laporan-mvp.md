@@ -22,8 +22,17 @@
 - RAGU: mode yang tidak dikirim dianggap `simpan`; seluruh baris tidak valid menghasilkan 422 dengan rincian dan tanpa riwayat unggahan. Batas ekspansi XLSX dipilih untuk membatasi arsip berbahaya.
 - RAGU: periode perkiraan dimulai sehari setelah data terakhir dan dihitung sinkron; mockup tidak merinci alur pratinjau dan penyimpanan.
 
+## M4 — selesai
+
+- View `v_isi_gudang` menghitung hitungan rak terbaru per produk dikurangi pesanan terkirim sesudahnya. API menyediakan stok, riwayat, dan hitung rak transaksional; selisih mewajibkan alasan dan dicatat. Halaman menampilkan keadaan belum dihitung, hitungan, kecukupan, dan isian alasan.
+- Kontrak OpenAPI ditambah untuk GET riwayat hitung rak karena checklist memintanya tetapi kontrak belum memuatnya.
+- RAGU: skema hanya memiliki tanggal pesanan, bukan waktu pengiriman; pengurangan memakai tanggal pesanan sesudah hari hitung. Produksi selesai belum ditambahkan sesuai batas MVP.
+- RAGU: kolom `catatan_sistem` wajib diisi walaupun hitung pertama belum mempunyai angka sistem; nilai nol dipakai sebagai catatan awal dan tidak dianggap selisih.
+- RAGU: produk tanpa hitung sebelumnya belum memiliki angka isi; perkiraan harian yang tidak tersedia atau nol menghasilkan kecukupan kosong. Produk atau baris duplikat yang tidak sah ditolak.
+- Pemeriksaan: tes mencakup hitung pertama dan nol, nilai negatif, produk tidak dikenal, alasan selisih, dan pengurangan kiriman. `npm run check` hijau dengan PostgreSQL tes terisolasi.
+
 ## Ringkasan
 
-- Task selesai: M1, M2.
-- Task yang belum dimulai: M4, M3, M5, M6, M7, M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, serta periode dan alur pembaruan perkiraan, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4.
+- Task yang belum dimulai: M3, M5, M6, M7, M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, dan kecukupan tanpa perkiraan, sebagaimana dirinci pada masing-masing task.

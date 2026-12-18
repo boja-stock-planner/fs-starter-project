@@ -469,6 +469,14 @@ paths:
         "401": *a1
         "501": *a2
   /api/v1/gudang/hitung-rak:
+    get:
+      summary: Baca riwayat hitung rak
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Riwayat hitung rak beserta barisnya
+        "401": *a1
     post:
       summary: Simpan hitung rak
       security:

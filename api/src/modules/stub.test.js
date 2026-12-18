@@ -1,74 +1,71 @@
-import { beforeAll, describe, expect, it } from "vitest";
-import bcrypt from "bcrypt";
-import request from "supertest";
-import { createApp } from "../app.js";
+import { beforeAll, describe, expect, it } from 'vitest';
+import bcrypt from 'bcrypt';
+import request from 'supertest';
+import { createApp } from '../app.js';
 
 const config = {
-  nodeEnv: "test",
+  nodeEnv: 'test',
   demoMode: false,
-  mlMode: "mock",
-  adminUsername: "admin",
-  jwtSecret: "x".repeat(32),
+  mlMode: 'mock',
+  adminUsername: 'admin',
+  jwtSecret: 'x'.repeat(32),
   sessionVersion: 1,
   sessionTtlDays: 7,
 };
 let app;
 let cookie;
 beforeAll(async () => {
-  config.adminPasswordHash = await bcrypt.hash("sandi", 4);
+  config.adminPasswordHash = await bcrypt.hash('sandi', 4);
   app = createApp({ config });
   const login = await request(app)
-    .post("/api/v1/auth/masuk")
-    .send({ username: "admin", password: "sandi" });
-  cookie = login.headers["set-cookie"][0];
+    .post('/api/v1/auth/masuk')
+    .send({ username: 'admin', password: 'sandi' });
+  cookie = login.headers['set-cookie'][0];
 });
 
 const endpoints = [
-  ["get", "/perkiraan", null],
-  ["get", "/perkiraan/AL", null],
-  ["post", "/perkiraan/refresh", null],
-  ["get", "/saran-produksi", null],
+  ['get', '/saran-produksi', null],
   [
-    "post",
-    "/hitung-produksi",
+    'post',
+    '/hitung-produksi',
     {
-      mulai: "2026-12-17",
-      sachet: [{ produkId: "AL", qty: 3000 }],
+      mulai: '2026-12-17',
+      sachet: [{ produkId: 'AL', qty: 3000 }],
       kiloan: [],
     },
   ],
-  ["get", "/laporan/ringkasan", null],
-  ["get", "/laporan/pola-pemesan", null],
+  ['get', '/laporan/ringkasan', null],
+  ['get', '/laporan/pola-pemesan', null],
   [
-    "post",
-    "/ai/tanya",
-    { pertanyaan: "Apa yang perlu dibuat?", halaman: "beranda" },
+    'post',
+    '/ai/tanya',
+    { pertanyaan: 'Apa yang perlu dibuat?', halaman: 'beranda' },
   ],
 ];
 
 function sendRequest(method, path, { body, auth }) {
   let call = request(app)[method](`/api/v1${path}`);
-  if (auth) call = call.set("Cookie", cookie);
+  if (auth) call = call.set('Cookie', cookie);
   if (body) return call.send(body);
   return call;
 }
 
-describe.each(endpoints)("%s %s", (method, path, body) => {
-  it("requires a session", async () => {
+describe.each(endpoints)('%s %s', (method, path, body) => {
+  it('requires a session', async () => {
     expect(
       (await sendRequest(method, path, { body, auth: false })).status,
     ).toBe(401);
   });
-  it("returns the standard stub response for valid requests", async () => {
+  it('returns the standard stub response for valid requests', async () => {
     const response = await sendRequest(method, path, { body, auth: true });
     expect(response.status).toBe(501);
     expect(response.body).toEqual({
-      error: { code: "NOT_IMPLEMENTED", message: "Fitur ini belum dibuat." },
+      error: { code: 'NOT_IMPLEMENTED', message: 'Fitur ini belum dibuat.' },
     });
   });
-  it("rejects malformed requests", async () => {
-    let call = request(app)[method](`/api/v1${path}`).set("Cookie", cookie);
-    if (method === "get" || body === null) call = call.query({ invalid: "1" });
+  it('rejects malformed requests', async () => {
+    let call = request(app)[method](`/api/v1${path}`).set('Cookie', cookie);
+    if (method === 'get' || body === null) call = call.query({ invalid: '1' });
     else call = call.send({ invalid: true });
     expect((await call).status).toBe(400);
   });

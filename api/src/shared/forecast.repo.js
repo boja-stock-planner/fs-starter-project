@@ -17,7 +17,7 @@ export async function insertForecastRun(tx, forecast) {
 export async function insertForecast(tx, runId, forecast) {
   for (const baris of forecast.hasil) {
     await tx.query(
-      'INSERT INTO forecast (run_id, produk_id, periode_mulai, perkiraan, bawah, atas, mae, status) VALUES ($1, $2, $3::date + 1, $4, $5, $6, $7, $8)',
+      'INSERT INTO forecast (run_id, produk_id, periode_mulai, perkiraan, bawah, atas, mae, status, tren) VALUES ($1, $2, $3::date + 1, $4, $5, $6, $7, $8, $9::jsonb)',
       [
         runId,
         baris.produkId,
@@ -27,6 +27,7 @@ export async function insertForecast(tx, runId, forecast) {
         baris.atas ?? null,
         baris.mae ?? null,
         baris.status,
+        JSON.stringify(baris.tren ?? null),
       ],
     );
   }

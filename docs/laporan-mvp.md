@@ -31,8 +31,16 @@
 - RAGU: produk tanpa hitung sebelumnya belum memiliki angka isi; perkiraan harian yang tidak tersedia atau nol menghasilkan kecukupan kosong. Produk atau baris duplikat yang tidak sah ditolak.
 - Pemeriksaan: tes mencakup hitung pertama dan nol, nilai negatif, produk tidak dikenal, alasan selisih, dan pengurangan kiriman. `npm run check` hijau dengan PostgreSQL tes terisolasi.
 
+## M3 — selesai
+
+- API membaca run perkiraan terakhir dan riwayat produk dari database, memperbarui run melalui klien ML, dan mempertahankan run lama jika layanan gagal. Respons kosong ditolak sebelum penyimpanan; tren dari layanan disimpan dalam migrasi baru.
+- Halaman Perkiraan dan tab Kualitas memakai data tersimpan; label contoh tampil saat model `mock`. Pemeriksaan mencakup `ML_UNAVAILABLE`, hasil lama, detail, hasil kosong, dan refresh mock. `npm run check` hijau dengan PostgreSQL tes terisolasi.
+- RAGU: skema awal tidak menyimpan penjelasan, nilai uji historis, atau persentase tren per produk. Ketiganya dibiarkan kosong bila tidak tersedia; tren teks dari layanan ditampilkan dengan label yang tersedia di mockup, tanpa mengarang persentase.
+- RAGU: kontrak dan checklist tidak merinci keadaan tanpa run, sehingga respons memakai run dan total `null` serta daftar kosong. Status basi memakai tanggal pesanan terbaru dibanding tanggal data model.
+- RAGU: tab kualitas tidak memiliki data metrik penggolong dalam kontrak perkiraan, sehingga angka penggolong contoh dari mockup tidak ditampilkan sebagai hasil nyata.
+
 ## Ringkasan
 
-- Task selesai: M1, M2, M4.
-- Task yang belum dimulai: M3, M5, M6, M7, M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, dan kecukupan tanpa perkiraan, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4, M3.
+- Task yang belum dimulai: M5, M6, M7, M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, serta keadaan tanpa run, sebagaimana dirinci pada masing-masing task.

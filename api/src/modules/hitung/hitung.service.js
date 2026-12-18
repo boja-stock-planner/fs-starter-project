@@ -1,3 +1,4 @@
+import { getTodayWib } from '../../shared/tanggalWib.js';
 import { calculateJadwal, calculateKebutuhanBahan } from './hitung.rules.js';
 import { calculateMaterials } from './hitung.materials.js';
 import { validatePlan } from './hitung.validate.js';
@@ -18,7 +19,7 @@ function createPlanText(request, productMap, jadwal) {
     ),
   ].join('\n');
 }
-function buildPlan(request, { productMap, recipes, settings }) {
+function buildPlan(request, { productMap, recipes, settings, now }) {
   const materials = calculateMaterials({
     sachet: request.sachet,
     kiloan: request.kiloan,
@@ -32,7 +33,7 @@ function buildPlan(request, { productMap, recipes, settings }) {
     bubukKg: materials.bubukKg,
     pengaturan: settings,
   });
-  const mulai = request.mulai ?? new Date().toISOString().split('T')[0];
+  const mulai = request.mulai ?? getTodayWib(now);
   const jadwal = calculateJadwal({
     mulai,
     hariGiling,
@@ -54,7 +55,7 @@ function buildPlan(request, { productMap, recipes, settings }) {
     teksWa: createPlanText(request, productMap, jadwal),
   };
 }
-export async function calculatePlan(db, request) {
+export async function calculatePlan(db, request, now = new Date()) {
   const ids = [
     ...new Set(
       [...request.sachet, ...request.kiloan].map((row) => row.produkId),
@@ -67,5 +68,5 @@ export async function calculatePlan(db, request) {
   ]);
   const productMap = new Map(products.map((product) => [product.id, product]));
   validatePlan(request, { productMap, recipes, settings });
-  return buildPlan(request, { productMap, recipes, settings });
+  return buildPlan(request, { productMap, recipes, settings, now });
 }

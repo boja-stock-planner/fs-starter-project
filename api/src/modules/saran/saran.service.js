@@ -1,3 +1,4 @@
+import { getTodayWib } from '../../shared/tanggalWib.js';
 import { calculateSaran } from './saran.rules.js';
 import { findSaranInputs, findSettings } from './saran.repo.js';
 const DAY_MS = 86400000;
@@ -12,12 +13,11 @@ function explainSaran(row, saran, settings) {
     `Dikurangi isi gudang ${format(row.isi)} dan produksi ${format(row.dalamProses)} → ${format(saran.perlu)}`,
   ];
 }
-export async function readSaran(db) {
+export async function readSaran(db, now = new Date()) {
   const [rows, settings] = await Promise.all([
     findSaranInputs(db),
     findSettings(db),
   ]);
-  const now = new Date();
   const produk = rows
     .map((row) => buildSaran(row, settings, now))
     .sort((first, second) =>
@@ -28,7 +28,7 @@ export async function readSaran(db) {
   const count = produk.filter((row) => row.perlu > 0).length;
   return {
     data: {
-      tanggal: now.toISOString().split('T')[0],
+      tanggal: getTodayWib(now),
       ringkasan: `${count} racikan perlu dibuat`,
       produk,
     },
@@ -61,9 +61,7 @@ function buildSaran(row, settings, now) {
     mulaiPalingLambat:
       saran.mulaiDalamHari == null
         ? null
-        : new Date(now.getTime() + saran.mulaiDalamHari * DAY_MS)
-            .toISOString()
-            .split('T')[0],
+        : getTodayWib(new Date(now.getTime() + saran.mulaiDalamHari * DAY_MS)),
     alasan: {
       perkiraan: row.perkiraan30,
       tren: row.tren,

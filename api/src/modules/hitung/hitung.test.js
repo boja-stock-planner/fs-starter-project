@@ -5,6 +5,7 @@ import request from 'supertest';
 import { resetTestDatabase } from '../../../test/dbTestSetup.js';
 import { seedDemo } from '../../../scripts/seedDemo.js';
 import { createApp } from '../../app.js';
+import { calculatePlan } from './hitung.service.js';
 const config = {
   adminUsername: 'admin',
   jwtSecret: 'test-secret-with-at-least-32-characters',
@@ -34,6 +35,14 @@ afterAll(async () => {
 const calculate = (body) =>
   request(app).post('/api/v1/hitung-produksi').set('Cookie', cookie).send(body);
 describe('hitung', () => {
+  it('defaults the start date to Jakarta today at 01:00 WIB', async () => {
+    const plan = await calculatePlan(
+      db,
+      { sachet: [{ produkId: 'AL', qty: 1500 }], kiloan: [] },
+      new Date('2026-12-31T18:00:00Z'),
+    );
+    expect(plan.jadwal.mulai).toBe('2027-01-01');
+  });
   it('calculates ingredients and schedule from recipes and current settings', async () => {
     const body = {
       mulai: '2026-12-17',

@@ -5,6 +5,7 @@ import request from 'supertest';
 import { resetTestDatabase } from '../../../test/dbTestSetup.js';
 import { seedDemo } from '../../../scripts/seedDemo.js';
 import { createApp } from '../../app.js';
+import { readSaran } from './saran.service.js';
 const config = {
   adminUsername: 'admin',
   jwtSecret: 'test-secret-with-at-least-32-characters',
@@ -32,6 +33,16 @@ afterAll(async () => {
   await db?.end();
 });
 describe('saran', () => {
+  it('uses the Jakarta date for today and the production deadline at 01:00 WIB', async () => {
+    const response = await readSaran(db, new Date('2026-12-31T18:00:00Z'));
+    expect(response.data.tanggal).toBe('2027-01-01');
+    const product = response.data.produk.find(
+      (row) => row.mulaiDalamHari != null,
+    );
+    const expected = new Date('2027-01-01T00:00:00Z');
+    expected.setUTCDate(expected.getUTCDate() + product.mulaiDalamHari);
+    expect(product.mulaiPalingLambat).toBe(expected.toISOString().slice(0, 10));
+  });
   it('uses recorded stock and returns explanatory calculation steps', async () => {
     const response = await request(app)
       .get('/api/v1/saran-produksi')

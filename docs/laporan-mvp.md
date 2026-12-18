@@ -64,8 +64,15 @@
 - RAGU: omzet bulanan dihitung dari nilai baris pesanan; saldo belum lunas memakai nilai nota penuh termasuk ongkir/diskon, karena pembayaran tidak dibagi per jenis barang. Jika tidak ada pembayaran sama sekali, indikator belum lunas kosong.
 - RAGU: bulan terakhir dalam filter dipakai sebagai bulan pembanding; bulan tanpa transaksi dianggap nol. Perkiraan pola mengikuti ambang jumlah nota dan rentang jarak pada mockup; kurang dari tiga nota ditandai belum ada pola.
 
+## M8 — selesai
+
+- Endpoint Tanya AI mengklasifikasikan pertanyaan, mengambil konteks terbatas tanpa resep, memanggil klien AI, dan menyimpan jawaban maupun kegagalan beserta pelaku sesi. Migrasi menambah kolom pelaku; batas 20 permintaan per menit diterapkan.
+- Panel menyediakan contoh, keadaan menulis, sumber, label hasil AI, pesan gagal, dan coba lagi. Tes mencakup kuota, timeout, penolakan di luar konteks, batas permintaan, pencatatan gagal, dan pengecualian resep. `npm run check` hijau dengan PostgreSQL tes terisolasi.
+- RAGU: karena kontrak konteks tidak menyediakan hasil hitung produksi aktif, konteks produksi berisi stok dan perkiraan yang tersedia; resep dan takaran tidak dikirim. Jawaban dengan angka yang tidak ditemukan dalam konteks atau pertanyaan diturunkan ke jawaban contoh.
+- RAGU: pertanyaan yang ditolak karena terlalu panjang atau dibatasi laju dicatat maksimal 500 karakter; kolom pelaku pada riwayat lama dibiarkan kosong karena identitasnya tidak tersedia.
+
 ## Ringkasan
 
-- Task selesai: M1, M2, M4, M3, M5, M6, M7.
-- Task yang belum dimulai: M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, kemungkinan pesanan sebelum M7, klasifikasi kemasan, tanggal mulai bawaan, peringatan dibanding saran, nilai nota dan pembayaran pada filter jenis, bulan pembanding, dan batas riwayat pola, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4, M3, M5, M6, M7, M8.
+- Task yang belum dimulai: M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, kemungkinan pesanan sebelum M7, klasifikasi kemasan, tanggal mulai bawaan, peringatan dibanding saran, nilai nota dan pembayaran pada filter jenis, bulan pembanding, batas riwayat pola, keterbatasan konteks AI dan jawaban contoh, serta pencatatan pertanyaan ditolak, sebagaimana dirinci pada masing-masing task.

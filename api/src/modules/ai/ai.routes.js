@@ -1,9 +1,48 @@
 import { Router } from 'express';
-import { stubBody } from '../../shared/stub.js';
-import { pertanyaanSchema } from './ai.schema.js';
-
-export function aiRoutes() {
+import { rateLimit } from 'express-rate-limit';
+import { HttpError } from '../../shared/httpError.js';
+import { validateQuestion } from './ai.schema.js';
+import { askAi, recordFailedAi } from './ai.service.js';
+const AI_REQUEST_LIMIT = 20;
+const AI_WINDOW_MS = 60000;
+const MAX_LOGGED_TEXT = 500;
+function rejectedQuestion(req) {
+  return {
+    pertanyaan: String(req.body?.pertanyaan ?? '').slice(0, MAX_LOGGED_TEXT),
+    halaman: String(req.body?.halaman ?? '').slice(0, MAX_LOGGED_TEXT),
+    oleh: req.user.sub,
+  };
+}
+export function aiRoutes(db) {
   const router = Router();
-  router.post('/tanya', stubBody(pertanyaanSchema));
+  const limitAi = rateLimit({
+    windowMs: AI_WINDOW_MS,
+    limit: AI_REQUEST_LIMIT,
+    handler: async (req, res, next) => {
+      try {
+        await recordFailedAi(db, rejectedQuestion(req));
+        next(
+          new HttpError(429, 'RATE_LIMITED', 'Terlalu cepat, tunggu sebentar.'),
+        );
+      } catch (error) {
+        next(error);
+      }
+    },
+  });
+  router.post('/tanya', limitAi, async (req, res) => {
+    let question;
+    try {
+      question = validateQuestion(req.body);
+    } catch (error) {
+      await recordFailedAi(db, rejectedQuestion(req));
+      throw error;
+    }
+    res.json({
+      data: await askAi(db, req.app.locals.mlClient, {
+        ...question,
+        oleh: req.user.sub,
+      }),
+    });
+  });
   return router;
 }

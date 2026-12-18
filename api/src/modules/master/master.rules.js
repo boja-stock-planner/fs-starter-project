@@ -3,7 +3,7 @@ export function formatResep(produk, bahan) {
   let totalLuar = 0;
   for (const baris of bahan) {
     if (baris.cara === 'giling') totalGiling += baris.jumlah;
-    else totalLuar += baris.jumlah;
+    if (baris.cara === 'luar') totalLuar += baris.jumlah;
   }
   return {
     produkId: produk.id,

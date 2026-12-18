@@ -9,7 +9,7 @@ const text = Joi.string().trim();
 export const emptyMasterQuery = Joi.object({});
 export const pemesanId = Joi.object({ id: Joi.string().guid().required() });
 export const produkQuery = Joi.object({ jenis });
-export const bahanQuery = Joi.object({ cara: Joi.string().valid('giling', 'luar') });
+export const bahanQuery = Joi.object({ cara: Joi.string().valid('giling', 'luar', 'kemasan') });
 export const produkBaru = Joi.object({
   id: text.required(),
   nama: text.required(),
@@ -41,7 +41,7 @@ export const resepPerubahan = Joi.object({
       Joi.object({
         bahanId: Joi.string().guid(),
         nama: text,
-        cara: Joi.string().valid('giling', 'luar'),
+        cara: Joi.string().valid('giling', 'luar', 'kemasan'),
         jumlah: Joi.number().positive().required(),
       })
         .xor('bahanId', 'nama')

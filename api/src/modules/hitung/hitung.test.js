@@ -35,6 +35,22 @@ afterAll(async () => {
 const calculate = (body) =>
   request(app).post('/api/v1/hitung-produksi').set('Cookie', cookie).send(body);
 describe('hitung', () => {
+  it('uses the seeded packaging category and exposes it to recipe editing', async () => {
+    const { rows } = await db.query(
+      "SELECT cara FROM bahan WHERE nama = 'Kemasan sachet'",
+    );
+    expect(rows[0].cara).toBe('kemasan');
+    const response = await request(app)
+      .get('/api/v1/bahan?cara=kemasan')
+      .set('Cookie', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toContainEqual(
+      expect.objectContaining({ nama: 'Kemasan sachet', cara: 'kemasan' }),
+    );
+    const saved = await request(app).put('/api/v1/produk/AL/resep').set('Cookie', cookie).send({ bahan: [{ nama: 'Kantong teh', cara: 'kemasan', jumlah: 1 }], alasan: 'Kemasan baru' });
+    expect(saved.status).toBe(200);
+    expect(saved.body.data).toMatchObject({ totalLuar: 0, bahan: [expect.objectContaining({ nama: 'Kantong teh', cara: 'kemasan' })] });
+  });
   it('defaults the start date to Jakarta today at 01:00 WIB', async () => {
     const plan = await calculatePlan(
       db,

@@ -19,7 +19,7 @@ UTF-8; header adalah nama kolom; kosong tanpa kutip = NULL, bukan nol; tanggal I
 |---|---|---:|
 | `produk.csv` | `id` kode produk, `nama`, `jenis`, `harga` Rp/pcs atau Rp/kg, `aktif` | 23 |
 | `pemesan.csv` | `id` UUID, `kode` teks, `nama`, `area`, `tipe`, `aktif` | 12 |
-| `bahan.csv` | `id` UUID, nama bahan jamu umum, `cara` giling/luar | 22 |
+| `bahan.csv` | `id` UUID, nama bahan jamu umum, `cara` giling/luar/kemasan | 22 |
 | `resep_bahan.csv` | FK `produk_id`, `bahan_id`, `jumlah` positif; g/pcs untuk sachet, kg/kg untuk kiloan, 1 untuk kemasan per sachet | 72 |
 | `unggahan.csv` | ID, waktu, nama file fiktif, jumlah baris berhasil/gagal, galat JSON | 1 |
 | `pesanan.csv` | UUID, `no`, FK `pemesan_id` dan `unggahan_id`, tanggal, status, diskon/ongkir Rp, kurir dan revisi | 238 |

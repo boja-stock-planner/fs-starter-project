@@ -12,7 +12,7 @@ export function calculateMaterials({
     for (const recipe of recipes.filter(
       (entry) => entry.produkId === row.produkId,
     )) {
-      const isPackaging = recipe.nama.toLowerCase().includes('kemasan');
+      const isPackaging = recipe.cara === 'kemasan';
       const key = `${recipe.cara}:${recipe.nama}`;
       const previous = materials.get(key) ?? {
         nama: recipe.nama,

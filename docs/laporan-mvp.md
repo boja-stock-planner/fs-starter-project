@@ -53,7 +53,7 @@
 - Perhitungan memakai resep, susut dan kapasitas dari Pengaturan, menghitung bahan, kemasan, hari kerja, libur, dan teks WhatsApp. Halaman menerima perubahan rencana, memperbarui hasil, serta menyediakan salin manual jika clipboard gagal.
 - OpenAPI ditambah field `teksWa` karena checklist dan rencana teknis mewajibkannya tetapi contoh kontrak belum mencantumkan field tersebut.
 - Seluruh kasus yang sesuai pada `uji_rumus.json` untuk saran dan bahan lulus tanpa mengubah fixture. Tes mencakup perubahan kapasitas, libur, resep kosong, produk salah, dan gabungan sachet/kiloan. `npm run check` hijau dengan PostgreSQL tes terisolasi.
-- RAGU: skema bahan hanya memiliki cara `giling`/`luar`, tanpa penanda kemasan; nama yang mengandung `kemasan` diperlakukan sebagai jumlah kemasan, bukan kilogram. Produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
+- Klasifikasi kemasan diperbaiki: bahan memakai `cara = kemasan` sebagai jumlah kemasan; produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
 - RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
 
 ## M7 — selesai
@@ -110,7 +110,6 @@
 - RAGU: jika perkiraan nol, stok positif diberi status `lebih` dan stok nol `aman`; rumus membagi dengan nol dan tidak menentukan keadaan ini.
 - RAGU: tanggal mulai dihitung dalam tanggal UTC karena sumber tidak menetapkan zona waktu perhitungan. Ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong.
 - RAGU: pada M5 endpoint pola pesanan belum tersedia; Beranda sudah dihubungkan pada M7.
-- RAGU: skema bahan hanya memiliki cara `giling`/`luar`, tanpa penanda kemasan; nama yang mengandung `kemasan` diperlakukan sebagai jumlah kemasan, bukan kilogram. Produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
 - RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
 - RAGU: omzet bulanan dihitung dari nilai baris pesanan; saldo belum lunas memakai nilai nota penuh termasuk ongkir/diskon, karena pembayaran tidak dibagi per jenis barang. Jika tidak ada pembayaran sama sekali, indikator belum lunas kosong.
 - RAGU: bulan terakhir dalam filter dipakai sebagai bulan pembanding; bulan tanpa transaksi dianggap nol. Perkiraan pola mengikuti ambang jumlah nota dan rentang jarak pada mockup; kurang dari tiga nota ditandai belum ada pola.

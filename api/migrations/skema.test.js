@@ -68,6 +68,7 @@ describe('skema awal', () => {
 
   it.each([
     ['produk', 'jenis', 'sachet'],
+    ['bahan', 'cara', 'kemasan'],
     ['pesanan', 'status_kirim', 'baru'],
     ['pesanan', 'status_bayar', 'belum'],
     ['produksi', 'status', 'direncanakan'],

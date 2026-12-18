@@ -29,6 +29,7 @@ function RecipeRow({ entry, pilihan, onChange, onRemove }) {
       >
         <option value="giling">Digiling</option>
         <option value="luar">Luar kantong</option>
+        <option value="kemasan">Kemasan</option>
       </select>
       <button className="button" type="button" aria-label="Hapus baris" onClick={onRemove}>
         Hapus

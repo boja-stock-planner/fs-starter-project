@@ -293,7 +293,7 @@ paths:
       parameters:
         - name: cara
           in: query
-          schema: { type: string, enum: [giling, luar] }
+          schema: { type: string, enum: [giling, luar, kemasan] }
       responses:
         "200":
           description: Daftar bahan

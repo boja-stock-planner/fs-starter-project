@@ -39,8 +39,17 @@
 - RAGU: kontrak dan checklist tidak merinci keadaan tanpa run, sehingga respons memakai run dan total `null` serta daftar kosong. Status basi memakai tanggal pesanan terbaru dibanding tanggal data model.
 - RAGU: tab kualitas tidak memiliki data metrik penggolong dalam kontrak perkiraan, sehingga angka penggolong contoh dari mockup tidak ditampilkan sebagai hasil nyata.
 
+## M5 — selesai
+
+- Rumus saran §3.1 digunakan untuk stok, perkiraan, batas masa simpan, produksi berjalan, dan pembulatan 500. API membaca view stok dan run terakhir serta mengembalikan langkah perhitungan; Beranda menampilkan saran dan tombol Kenapa yang memakai langkah respons.
+- Enam kasus saran pada `uji_rumus.json` dan kasus tanpa perkiraan lulus tanpa perubahan fixture. Contoh 3.000/1.000 menghasilkan 1.500. Tes API mencakup rak belum dihitung; `npm run check` hijau dengan PostgreSQL tes terisolasi.
+- RAGU: jika perkiraan nol, stok positif diberi status `lebih` dan stok nol `aman`; rumus membagi dengan nol dan tidak menentukan keadaan ini.
+- RAGU: tanggal mulai dihitung dalam tanggal UTC karena sumber tidak menetapkan zona waktu perhitungan. Ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong.
+- RAGU: Beranda belum menampilkan data kemungkinan pesanan karena endpoint pola pesanan merupakan M7; panel menampilkan penjelasan dari mockup tanpa mengarang daftar.
+- Pemeriksaan ulang sempat gagal karena tes arsip XLSX M2 melewati timeout 5 detik ketika mesin terbebani; pengulangan `npm run check` berikutnya hijau tanpa perubahan modul M2.
+
 ## Ringkasan
 
-- Task selesai: M1, M2, M4, M3.
-- Task yang belum dimulai: M5, M6, M7, M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, serta keadaan tanpa run, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4, M3, M5.
+- Task yang belum dimulai: M6, M7, M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, dan kemungkinan pesanan yang menunggu M7, sebagaimana dirinci pada masing-masing task.

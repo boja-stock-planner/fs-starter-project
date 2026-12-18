@@ -24,7 +24,6 @@ beforeAll(async () => {
 });
 
 const endpoints = [
-  ['get', '/saran-produksi', null],
   [
     'post',
     '/hitung-produksi',

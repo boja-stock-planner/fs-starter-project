@@ -2,6 +2,8 @@
 
 Boja Factory perlu mengetahui racikan yang harus dibuat lagi, jumlahnya, dan bahan yang dibutuhkan. Aplikasi ini membantu admin membaca riwayat pesanan dan stok agar keputusan produksi lebih mudah dibuat.
 
+Baru bergabung atau belum pernah mengerjakan proyek ini? Mulai dari [panduan kerja tim FS](docs/panduan-tim-fs.md).
+
 ## Struktur proyek
 
 - `api/`: API Express dan migrasi PostgreSQL.

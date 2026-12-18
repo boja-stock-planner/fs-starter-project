@@ -821,6 +821,7 @@ Katalog error lengkap:
 | 502 | `EXT_API_ERROR` | API ongkir/resi error | "Tarif kurir sedang tidak bisa diambil. Isi ongkir manual." | Tampilkan input manual |
 | 503 | `ML_UNAVAILABLE` | FastAPI mati/tidur | "Server perkiraan sedang menyala, coba 1 menit lagi." | Pakai data terakhir |
 | 504 | `ML_TIMEOUT` / `AI_TIMEOUT` | > 20 dtk | "Jawaban terlalu lama." | Kartu "Coba lagi" |
+| 501 | `NOT_IMPLEMENTED` | Fitur masih dalam pengerjaan | "Fitur ini belum dibuat." | Tampilkan keadaan belum tersedia |
 | 500 | `INTERNAL` | Bug | "Ada kesalahan di server. Data tidak berubah." | Toast + log `requestId` |
 
 Setiap response membawa header `X-Request-Id`; error 500 juga menaruhnya di `error.detail.requestId` agar mudah dicari di log Render.

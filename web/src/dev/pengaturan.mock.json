@@ -1,0 +1,23 @@
+{
+  "gramPerSachet": 5,
+  "kemasPerHari": 2500,
+  "gilingKgPerHari": 30,
+  "susutGiling": 10,
+  "kirimHari": 14,
+  "masaSimpan": 30,
+  "cadangan": 10,
+  "jarakProduksi": 15,
+  "hariBikin": 4,
+  "hariKerja": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "libur": [
+    "2026-12-25",
+    "2027-01-01"
+  ]
+}

@@ -18,6 +18,8 @@ describe('loadConfig', () => {
   it('validates ML service configuration', () => {
     expect(() => loadConfig({ ...env, ML_MODE: 'http' })).toThrow('ML_BASE_URL');
     expect(() => loadConfig({ ...env, ML_MODE: 'lain' })).toThrow('ML_MODE');
+    expect(loadConfig(env).mlMockSkenario).toBe('normal');
+    expect(() => loadConfig({ ...env, ML_MOCK_SKENARIO: 'lain' })).toThrow('ML_MOCK_SKENARIO');
   });
 
   it('reports invalid environment names', () => {

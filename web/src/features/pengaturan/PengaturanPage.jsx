@@ -11,13 +11,13 @@ const TABS = [
   ['kualitas', 'Kualitas perkiraan'],
 ];
 
-export function PengaturanPage() {
+export function PengaturanPage({ tabsContent = {} }) {
   const [tab, setTab] = useState('angka');
   return (
     <>
       <PageHeader eyebrow="Pengaturan" title="Angka dasar, resep, dan data" />
       <Tabs items={TABS} value={tab} onChange={setTab} label="Bagian pengaturan" />
-      {tab === 'angka' ? <AngkaDasarTab /> : <p className="card">Bagian ini sedang dibangun.</p>}
+      {tab === 'angka' ? <AngkaDasarTab /> : tabsContent[tab] || <p className="card">Bagian ini sedang dibangun.</p>}
     </>
   );
 }

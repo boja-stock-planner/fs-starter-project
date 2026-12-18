@@ -6,8 +6,9 @@
     "make:feature": "node scripts/make/makeFeature.js",
     "make:component": "node scripts/make/makeComponent.js",
     "dev": "vite",
+    "dev:mock": "VITE_MOCK=true vite",
     "build": "vite build",
-    "test": "vitest run",
+    "test": "vitest run --no-file-parallelism",
     "lint": "eslint src",
     "lint:boundaries": "depcruise --config .dependency-cruiser.cjs src",
     "check": "npm run lint && npm run lint:boundaries && npm test"

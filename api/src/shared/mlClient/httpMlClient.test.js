@@ -24,8 +24,8 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
-function client(url = baseUrl) {
-  return createHttpMlClient({ mlBaseUrl: url, mlInternalKey: KEY, mlTimeoutMs: 100 });
+function client(url = baseUrl, timeoutMs = 5000) {
+  return createHttpMlClient({ mlBaseUrl: url, mlInternalKey: KEY, mlTimeoutMs: timeoutMs });
 }
 
 describe('HTTP ML client', () => {
@@ -47,8 +47,8 @@ describe('HTTP ML client', () => {
   it('maps unavailable service and timeouts', async () => {
     await expect(client('http://127.0.0.1:1').checkHealth()).rejects.toMatchObject({ status: 503, code: 'ML_UNAVAILABLE' });
     delayMs = 200;
-    await expect(client().requestForecast({ orders: [], horizonHari: 30 })).rejects.toMatchObject({ status: 504, code: 'ML_TIMEOUT' });
-    await expect(client().askQuestion({ intent: 'data_produksi' })).rejects.toMatchObject({ status: 504, code: 'AI_TIMEOUT' });
+    await expect(client(baseUrl, 100).requestForecast({ orders: [], horizonHari: 30 })).rejects.toMatchObject({ status: 504, code: 'ML_TIMEOUT' });
+    await expect(client(baseUrl, 100).askQuestion({ intent: 'data_produksi' })).rejects.toMatchObject({ status: 504, code: 'AI_TIMEOUT' });
     delayMs = 0;
   });
 });

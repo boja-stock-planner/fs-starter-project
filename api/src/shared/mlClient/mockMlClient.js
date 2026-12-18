@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { mlResponseError, mlTimeout, mlUnavailable } from './mlErrors.js';
 
 const MOCK_INTENT_SKOR = 0.5;
 const forecast = JSON.parse(readFileSync(new URL('./fixtures/forecast.json', import.meta.url), 'utf8'));
@@ -38,11 +39,23 @@ function askQuestion({ intent }) {
   };
 }
 
-export function createMockMlClient() {
+async function simulateSkenario(config, isAsk) {
+  if (config.mlMockSkenario === 'mati') throw mlUnavailable();
+  if (config.mlMockSkenario === 'kuota-habis' && isAsk) throw mlResponseError(429, 'AI_QUOTA');
+  if (config.mlMockSkenario === 'lambat') {
+    await new Promise((resolve) => setTimeout(resolve, config.mlTimeoutMs));
+    throw mlTimeout(isAsk);
+  }
+}
+
+export function createMockMlClient(config = {}) {
   return {
-    async checkHealth() { return { isReady: true, modelForecast: 'mock', modelIntent: 'mock-keyword' }; },
-    async requestForecast() { return requestForecast(); },
-    async classifyQuestion(text) { return classifyQuestion(text); },
-    async askQuestion(question) { return askQuestion(question); },
+    async checkHealth() {
+      await simulateSkenario(config, false);
+      return { isReady: true, modelForecast: 'mock', modelIntent: 'mock-keyword' };
+    },
+    async requestForecast() { await simulateSkenario(config, false); return requestForecast(); },
+    async classifyQuestion(text) { await simulateSkenario(config, false); return classifyQuestion(text); },
+    async askQuestion(question) { await simulateSkenario(config, true); return askQuestion(question); },
   };
 }

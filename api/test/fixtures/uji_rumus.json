@@ -1,0 +1,101 @@
+{
+  "pengaturan": {
+    "gramPerSachet": 5,
+    "kemasPerHari": 2500,
+    "gilingKgPerHari": 30,
+    "susutGiling": 10,
+    "kirimHari": 14,
+    "masaSimpan": 30,
+    "cadangan": 10,
+    "jarakProduksi": 15,
+    "hariBikin": 4,
+    "hariKerja": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "libur": []
+  },
+  "kasus": [
+    {
+      "nama": "acuan rencana",
+      "perkiraan30": 3000,
+      "isi": 1000,
+      "dalamProses": 0,
+      "harapan": {
+        "perHari": 100,
+        "target": 2090,
+        "perlu": 1500,
+        "status": "perlu"
+      }
+    },
+    {
+      "nama": "stok kosong",
+      "perkiraan30": 3000,
+      "isi": 0,
+      "dalamProses": 0,
+      "harapan": {
+        "perHari": 100,
+        "target": 2090,
+        "perlu": 2500,
+        "status": "segera"
+      }
+    },
+    {
+      "nama": "stok berlebih",
+      "perkiraan30": 1400,
+      "isi": 3100,
+      "dalamProses": 0,
+      "harapan": {
+        "perlu": 0,
+        "status": "lebih"
+      }
+    },
+    {
+      "nama": "belum hitung rak",
+      "perkiraan30": 3000,
+      "isi": null,
+      "dalamProses": 0,
+      "harapan": {
+        "perlu": null,
+        "status": "belum-hitung"
+      }
+    },
+    {
+      "nama": "produksi berjalan",
+      "perkiraan30": 3000,
+      "isi": 1000,
+      "dalamProses": 600,
+      "harapan": {
+        "perHari": 100,
+        "target": 2090,
+        "perlu": 500,
+        "status": "perlu"
+      }
+    },
+    {
+      "nama": "stok cukup",
+      "perkiraan30": 3000,
+      "isi": 2200,
+      "dalamProses": 0,
+      "harapan": {
+        "perlu": 0,
+        "status": "aman"
+      }
+    },
+    {
+      "nama": "hitung bahan contoh",
+      "jumlah_sachet": 1500,
+      "porsiGiling": 1,
+      "harapan": {
+        "bubukKg": 7.5,
+        "mentahKg": 8.3333333333,
+        "hariGiling": 1,
+        "hariKemas": 1
+      }
+    }
+  ]
+}

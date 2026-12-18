@@ -536,3 +536,5 @@ h1 {
   .data-table { display: none; }
   .data-cards { display: grid; gap: 8px; }
 }
+
+.mock-banner { padding: 6px; text-align: center; color: var(--brand-text); background: var(--brand-soft); }

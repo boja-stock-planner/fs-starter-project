@@ -7,7 +7,7 @@ paths:
     get:
       summary: Status layanan
       responses:
-        '200':
+        "200":
           description: Layanan tersedia
           content:
             application/json:
@@ -17,9 +17,16 @@ paths:
                   data:
                     type: object
                     properties:
-                      status: { type: string, example: ok }
-                      demoMode: { type: boolean }
-                      mlMode: { type: string, enum: [mock, http] }
+                      status:
+                        type: string
+                        example: ok
+                      demoMode:
+                        type: boolean
+                      mlMode:
+                        type: string
+                        enum:
+                          - mock
+                          - http
   /api/v1/auth/masuk:
     post:
       summary: Masuk sebagai admin
@@ -29,71 +36,683 @@ paths:
           application/json:
             schema:
               type: object
-              required: [username, password]
+              required:
+                - username
+                - password
               properties:
-                username: { type: string }
-                password: { type: string }
+                username:
+                  type: string
+                password:
+                  type: string
       responses:
-        '200': { description: Sesi dibuat dan identitas akun dikembalikan }
-        '400': { $ref: '#/components/responses/Error' }
-        '401': { $ref: '#/components/responses/Error' }
-        '429': { $ref: '#/components/responses/Error' }
+        "200":
+          description: Sesi dibuat dan identitas akun dikembalikan
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
   /api/v1/auth/keluar:
     post:
       summary: Akhiri sesi
       responses:
-        '204': { description: Sesi dihapus }
+        "204":
+          description: Sesi dihapus
   /api/v1/auth/saya:
     get:
       summary: Admin saat ini
-      security: [{ session: [] }]
+      security:
+        - session: []
       responses:
-        '200': { description: Akun aktif dengan id, username, dan role }
-        '401': { $ref: '#/components/responses/Error' }
+        "200":
+          description: Akun aktif dengan id
+          username: null
+          dan role: null
+        "401":
+          $ref: "#/components/responses/Error"
   /api/v1/pengaturan:
     get:
       summary: Baca angka dasar
-      security: [{ session: [] }]
+      security:
+        - session: []
       responses:
-        '200': { description: Pengaturan saat ini }
-        '401': { $ref: '#/components/responses/Error' }
+        "200":
+          description: Pengaturan saat ini
+        "401":
+          $ref: "#/components/responses/Error"
     patch:
       summary: Ubah sebagian angka dasar
-      security: [{ session: [] }]
+      security:
+        - session: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [nilai, alasan]
+              required:
+                - nilai
+                - alasan
               properties:
-                nilai: { type: object }
-                alasan: { type: string }
+                nilai:
+                  type: object
+                alasan:
+                  type: string
       responses:
-        '200': { description: Pengaturan diperbarui }
-        '400': { $ref: '#/components/responses/Error' }
-        '401': { $ref: '#/components/responses/Error' }
-        '500': { $ref: '#/components/responses/Error' }
+        "200":
+          description: Pengaturan diperbarui
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+  /api/v1/produk:
+    get:
+      summary: Daftar produk
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  - &a3
+                    id: AL
+                    nama: Rempah Pagi
+                    jenis: sachet
+                    harga: 2000
+                    aktif: true
+        "400": &a1
+          $ref: "#/components/responses/Error"
+        "401": *a1
+        "501": &a2
+          description: Fitur ini belum dibuat.
+          content:
+            application/json:
+              example:
+                error:
+                  code: NOT_IMPLEMENTED
+                  message: Fitur ini belum dibuat.
+    post:
+      summary: Tambah produk
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              id: RP
+              nama: Raga Prima
+              jenis: sachet
+              harga: 3500
+      responses:
+        "201":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  id: RP
+        "400": *a1
+        "401": *a1
+        "409": *a1
+        "501": *a2
+  /api/v1/produk/{id}:
+    parameters:
+      - &a4
+        name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: Ubah produk
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              harga: 2500
+              alasan: Harga baru Januari
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data: *a3
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/pemesan:
+    get:
+      summary: Daftar pemesan
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  - id: …uuid
+                    kode: "2052"
+                    nama: Kedai Purnama
+                    area: Palembang
+                    tipe: mitra
+                    tujuanOngkirId: 31555
+                    aktif: true
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/produk/{id}/resep:
+    parameters:
+      - *a4
+    get:
+      summary: Baca resep
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data: &a5
+                  produkId: AL
+                  satuan: gram/sachet
+                  bahan:
+                    - bahanId: …
+                      nama: Pinang
+                      jumlah: 1.6
+                      cara: giling
+                    - bahanId: …
+                      nama: Kayu manis
+                      jumlah: 1
+                      cara: luar
+                  totalGiling: 4
+                  totalLuar: 1
+        "400": *a1
+        "401": *a1
+        "501": *a2
+    put:
+      summary: Ubah resep
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              bahan:
+                - bahanId: …
+                  jumlah: 1.6
+                - nama: Bahan baru
+                  cara: giling
+                  jumlah: 0.4
+              alasan: Ganti komposisi
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data: *a5
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/unggahan:
+    post:
+      summary: Unggah riwayat pesanan
+      security:
+        - session: []
+      responses:
+        "201":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  unggahanId: …
+                  namaFile: CashFlow.xlsx
+                  sheet: Dtl_Pesanan
+                  rentang:
+                    dari: 2026-06-16
+                    sampai: 2026-11-26
+                  barisOk: 312
+                  barisDilewati: 7
+                  notaBaru: 29
+                  notaSudahAda: 0
+                  produkTakDikenal:
+                    - teks: Racikan Utama Sagaa
+                      baris:
+                        - 44
+                      saran: SA
+                  peringatan:
+                    - baris: 120
+                      pesan: Apron bukan produk, dilewati.
+                  perkiraan:
+                    status: diproses
+        "400": *a1
+        "401": *a1
+        "413": *a1
+        "422": *a1
+        "501": *a2
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      parameters:
+        - name: mode
+          in: query
+          schema:
+            type: string
+            enum:
+              - pratinjau
+              - simpan
+  /api/v1/gudang:
+    get:
+      summary: Baca isi gudang
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  hitungTerakhir: 2026-12-14T16:10:00+07:00
+                  sudahPernahDihitung: true
+                  produk:
+                    - produkId: AL
+                      nama: Rempah Pagi
+                      isi: 800
+                      perHari: 150
+                      cukupHari: 5.3
+                      rincian:
+                        hitungRak: 800
+                        produksiSelesai: 0
+                        dikirim: 0
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/gudang/hitung-rak:
+    post:
+      summary: Simpan hitung rak
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              baris:
+                - produkId: AL
+                  hitungan: 800
+                  alasan: 2 dus dibawa ke kafe
+                - produkId: AL
+                  hitungan: 1200
+      responses:
+        "201":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  hitungRakId: …
+                  selisih:
+                    - produkId: AL
+                      catatanSistem: 950
+                      hitungan: 800
+                      selisih: -150
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/perkiraan:
+    get:
+      summary: Baca perkiraan terbaru
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  run:
+                    id: …
+                    model: holt
+                    waktu: 2026-12-13T02:00:00Z
+                    dataSampai: 2026-12-12
+                    wape: 0.21
+                  total:
+                    perkiraan: 25000
+                    bawah: 19300
+                    atas: 32600
+                  produk:
+                    - produkId: AL
+                      nama: Rempah Pagi
+                      perkiraan: 4500
+                      bawah: 3000
+                      atas: 6000
+                      mae: 1300
+                      tren:
+                        arah: naik
+                        persen: 50
+                        label: naik dari biasanya
+                      status: ok
+                    - produkId: RP
+                      nama: Raga Prima
+                      perkiraan: null
+                      status: data_kurang
+                      pesan: Baru ada pesanan 1 bulan.
+                meta:
+                  basi: false
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/perkiraan/{id}:
+    parameters:
+      - *a4
+    get:
+      summary: Detail perkiraan
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  produkId: AL
+                  perkiraan: 4500
+                  bawah: 3000
+                  atas: 6000
+                  mae: 1300
+                  riwayat:
+                    - bulan: 2026-07
+                      sachet: 540
+                    - bulan: 2026-08
+                      sachet: 1500
+                  uji:
+                    bulan: 2026-11
+                    diperkirakan: 3200
+                    kenyataan: 6000
+                  alasan:
+                    - Rata-rata 3 bulan terakhir 4.000 sachet
+                    - November naik tajam (6.000)
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/perkiraan/refresh:
+    post:
+      summary: Perbarui perkiraan
+      security:
+        - session: []
+      responses:
+        "202":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  runId: …
+                  status: selesai
+                  model: holt
+        "400": *a1
+        "401": *a1
+        "501": *a2
+        "503": *a1
+  /api/v1/saran-produksi:
+    get:
+      summary: Baca saran produksi
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  tanggal: 2026-12-16
+                  ringkasan: 3 racikan perlu dibuat, Rempah Pagi paling mendesak (mulai paling
+                    lambat Jum, 18 Des).
+                  produk:
+                    - produkId: AL
+                      nama: Rempah Pagi
+                      status: segera
+                      isi: 800
+                      perHari: 150
+                      cukupHari: 5.3
+                      dalamProses: 0
+                      target: 3135
+                      batasSimpan: 4500
+                      perlu: 2500
+                      mulaiPalingLambat: 2026-12-17
+                      alasan:
+                        perkiraan: 4500
+                        tren: naik dari biasanya
+                        langkah:
+                          - Perkiraan 30 hari 4.500 → ±150/hari
+                          - Target aman 150 × (15 + 4) × 1,10 = 3.135
+                          - Dikurangi isi gudang 800 → 2.335, dibulatkan ke 500
+                            → 2.500
+                meta:
+                  perkiraanRun: 2026-12-13
+                  hitungRakTerakhir: 2026-12-14
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/hitung-produksi:
+    post:
+      summary: Hitung kebutuhan produksi
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              mulai: 2026-12-17
+              sachet:
+                - produkId: AL
+                  qty: 3000
+                - produkId: AL
+                  qty: 1500
+              kiloan:
+                - produkId: KJ
+                  kg: 4
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  totalSachet: 4500
+                  bubukKg: 22
+                  mentahKg: 24.4
+                  giling:
+                    - nama: Jahe merah
+                      bubukKg: 6
+                      mentahKg: 6.7
+                  luar:
+                    - nama: Kayu secang
+                      kg: 3
+                  kemasan:
+                    - nama: Sachet
+                      jumlah: 4500
+                  jadwal:
+                    hariGiling: 1
+                    hariKemas: 2
+                    mulai: 2026-12-17
+                    selesai: 2026-12-19
+                    sampaiTujuan: 2027-01-02
+                  peringatan:
+                    - Rempah Pagi 3.000 melebihi saran (2.500); isi gudang bisa
+                      melewati masa simpan.
+        "400": *a1
+        "401": *a1
+        "409": *a1
+        "501": *a2
+  /api/v1/laporan/ringkasan:
+    get:
+      summary: Ringkasan laporan
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  kartu:
+                    omzetBulanIni: 46500000
+                    omzetBanding:
+                      rata4Bulan: 52000000
+                      persen: -11
+                    belumLunas:
+                      nominal: 9800000
+                      notaTertua: 2026-11-21
+                    uangDiGudang: 43000000
+                    pemesanTerbesar:
+                      nama: Kedai Purnama
+                      porsi: 0.41
+                  perBulan:
+                    - bulan: 2026-07
+                      sachet: 11235
+                      omzet: 39000000
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/laporan/pola-pemesan:
+    get:
+      summary: Pola pemesan
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  - pemesanId: …
+                    nama: Warung Lentera
+                    jumlahNota: 6
+                    jarakMin: 18
+                    jarakMaks: 33
+                    jarakRata: 25
+                    terakhir: 2026-11-21
+                    berikutnya: 2026-12-16
+                    rataSachet: 4200
+                    pola: teratur
+                  - nama: Dumai
+                    jumlahNota: 1
+                    pola: belum_ada
+        "400": *a1
+        "401": *a1
+        "501": *a2
+  /api/v1/ai/tanya:
+    post:
+      summary: Tanya AI
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+            example:
+              pertanyaan: Kenapa Rempah Pagi harus dibuat 2.500?
+              halaman: beranda
+      responses:
+        "200":
+          description: Respons setelah fitur selesai
+          content:
+            application/json:
+              example:
+                data:
+                  id: …
+                  intent: data_produksi
+                  skor: 0.93
+                  status: ok
+                  jawaban: |-
+                    Rempah Pagi perlu dibuat **2.500 sachet** karena:
+                    • Perkiraan 30 hari ±4.500 (naik dari biasanya)…
+                  sumber:
+                    - saran-produksi
+                    - pengaturan
+                  latensiMs: 2140
+        "400": *a1
+        "401": *a1
+        "429": *a1
+        "501": *a2
+        "504": *a1
 components:
   securitySchemes:
-    session: { type: apiKey, in: cookie, name: sid }
+    session:
+      type: apiKey
+      in: cookie
+      name: sid
   schemas:
     Error:
       type: object
-      required: [error]
+      required:
+        - error
       properties:
         error:
           type: object
-          required: [code, message]
+          required:
+            - code
+            - message
           properties:
-            code: { type: string }
-            message: { type: string }
-            fields: { type: object, additionalProperties: { type: string } }
-            detail: { type: object }
+            code:
+              type: string
+            message:
+              type: string
+            fields:
+              type: object
+              additionalProperties:
+                type: string
+            detail:
+              type: object
   responses:
     Error:
       description: Permintaan gagal
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+          schema:
+            $ref: "#/components/schemas/Error"

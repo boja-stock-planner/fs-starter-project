@@ -1,5 +1,21 @@
 import { pengaturanRoutes } from './pengaturan/pengaturan.routes.js';
+import { masterRoutes } from './master/master.routes.js';
+import { unggahRoutes } from './unggah/unggah.routes.js';
+import { gudangRoutes } from './gudang/gudang.routes.js';
+import { perkiraanRoutes } from './perkiraan/perkiraan.routes.js';
+import { saranRoutes } from './saran/saran.routes.js';
+import { hitungRoutes } from './hitung/hitung.routes.js';
+import { laporanRoutes } from './laporan/laporan.routes.js';
+import { aiRoutes } from './ai/ai.routes.js';
 
 export const apiModules = [
   { path: '/pengaturan', createRoutes: pengaturanRoutes },
+  { path: '/', createRoutes: masterRoutes },
+  { path: '/unggahan', createRoutes: unggahRoutes },
+  { path: '/gudang', createRoutes: gudangRoutes },
+  { path: '/perkiraan', createRoutes: perkiraanRoutes },
+  { path: '/saran-produksi', createRoutes: saranRoutes },
+  { path: '/hitung-produksi', createRoutes: hitungRoutes },
+  { path: '/laporan', createRoutes: laporanRoutes },
+  { path: '/ai', createRoutes: aiRoutes },
 ];

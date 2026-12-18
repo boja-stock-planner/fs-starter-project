@@ -1,3 +1,4 @@
+import { TanyaAiPanel } from '../features/tanya-ai/TanyaAiPanel.jsx';
 import { AppErrorBoundary } from './AppErrorBoundary.jsx';
 import { LogoutButton } from '../features/auth/LogoutButton.jsx';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -48,6 +49,7 @@ export function AppShell() {
               <NavigationLink key={entry.path} entry={entry} />
             ))}
           </nav>
+          <TanyaAiPanel />
           <ThemeToggle />
           <details className="account-menu">
             <summary aria-label="Menu akun">A</summary>

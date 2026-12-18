@@ -18,6 +18,14 @@ describe('router', () => {
     expect(await screen.findByText('Halaman ini tidak ada.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ke Beranda' })).toHaveAttribute('href', '/');
   });
+  it('shows the component gallery in development', async () => {
+    server.use(http.get('/api/v1/auth/saya', () => HttpResponse.json({ data: { id: 'admin', username: 'admin', role: 'admin' } })));
+    window.history.pushState({}, '', '/dev/komponen');
+    render(<AppRouter />);
+    expect(await screen.findByRole('heading', { name: 'Galeri komponen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ganti tema gelap atau terang' })).toBeInTheDocument();
+  });
+
   it('shows an error and reload action while the menu remains', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     function Broken() { throw new Error('broken'); }

@@ -695,6 +695,7 @@ paths:
                     mulai: 2026-12-17
                     selesai: 2026-12-19
                     sampaiTujuan: 2027-01-02
+                  teksWa: "*Rencana produksi 17–19 Des*\n• Rempah Pagi 3.000"
                   peringatan:
                     - Rempah Pagi 3.000 melebihi saran (2.500); isi gudang bisa
                       melewati masa simpan.

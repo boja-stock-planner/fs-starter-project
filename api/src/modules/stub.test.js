@@ -24,15 +24,6 @@ beforeAll(async () => {
 });
 
 const endpoints = [
-  [
-    'post',
-    '/hitung-produksi',
-    {
-      mulai: '2026-12-17',
-      sachet: [{ produkId: 'AL', qty: 3000 }],
-      kiloan: [],
-    },
-  ],
   ['get', '/laporan/ringkasan', null],
   ['get', '/laporan/pola-pemesan', null],
   [

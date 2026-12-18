@@ -48,8 +48,16 @@
 - RAGU: Beranda belum menampilkan data kemungkinan pesanan karena endpoint pola pesanan merupakan M7; panel menampilkan penjelasan dari mockup tanpa mengarang daftar.
 - Pemeriksaan ulang sempat gagal karena tes arsip XLSX M2 melewati timeout 5 detik ketika mesin terbebani; pengulangan `npm run check` berikutnya hijau tanpa perubahan modul M2.
 
+## M6 — selesai
+
+- Perhitungan memakai resep, susut dan kapasitas dari Pengaturan, menghitung bahan, kemasan, hari kerja, libur, dan teks WhatsApp. Halaman menerima perubahan rencana, memperbarui hasil, serta menyediakan salin manual jika clipboard gagal.
+- OpenAPI ditambah field `teksWa` karena checklist dan rencana teknis mewajibkannya tetapi contoh kontrak belum mencantumkan field tersebut.
+- Seluruh kasus yang sesuai pada `uji_rumus.json` untuk saran dan bahan lulus tanpa mengubah fixture. Tes mencakup perubahan kapasitas, libur, resep kosong, produk salah, dan gabungan sachet/kiloan. `npm run check` hijau dengan PostgreSQL tes terisolasi.
+- RAGU: skema bahan hanya memiliki cara `giling`/`luar`, tanpa penanda kemasan; nama yang mengandung `kemasan` diperlakukan sebagai jumlah kemasan, bukan kilogram. Produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
+- RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
+
 ## Ringkasan
 
-- Task selesai: M1, M2, M4, M3, M5.
-- Task yang belum dimulai: M6, M7, M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, dan kemungkinan pesanan yang menunggu M7, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4, M3, M5, M6.
+- Task yang belum dimulai: M7, M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, kemungkinan pesanan yang menunggu M7, klasifikasi kemasan, tanggal mulai bawaan, dan peringatan dibanding saran, sebagaimana dirinci pada masing-masing task.

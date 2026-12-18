@@ -1,10 +1,55 @@
-import { describe, it } from 'vitest';
-
-describe('laporan', () => {
-  it.todo("Buat `GET /laporan/ringkasan?dari=...&sampai=...&jenis=...`: hitung indikator dan ringkasan bulanan dari data sintetis sesuai filter.");
-  it.todo("Buat `GET /laporan/pola-pemesan`: kembalikan jumlah nota, jarak pesan, dan perkiraan waktu pesan berikutnya; tandai riwayat yang kurang.");
-  it.todo("Periksa total terhadap transaksi sintetis, filter tanggal, pemesan tanpa pola, dan kondisi data pembayaran belum tersedia.");
-  it.todo("Buat `/laporan` dengan filter rentang tanggal, pilihan sachet/kiloan, indikator, dan grafik bulanan serta pola pemesan.");
-  it.todo("Tampilkan kemungkinan pemesan berikutnya di Beranda menggunakan endpoint pola pemesan; jelaskan bahwa waktunya perkiraan.");
-  it.todo("Sediakan pesan data kosong dan gagal, serta pastikan grafik dan filter dapat digunakan di HP.");
+import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
+import { MemoryRouter } from 'react-router-dom';
+import { AppProviders } from '../../app/providers.jsx';
+import { server } from '../../test/server.js';
+import { LaporanPage } from './LaporanPage.jsx';
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+});
+afterAll(() => server.close());
+it('changes the monthly data when kind or date filters change', async () => {
+  const filters = [];
+  server.use(
+    http.get('/api/v1/laporan/ringkasan', ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      filters.push({ jenis: query.get('jenis'), dari: query.get('dari') });
+      return HttpResponse.json({
+        data: {
+          kartu: { pemesanTerbesar: null },
+          perBulan: [{ bulan: '2026-01', sachet: 100, ['kg']: 5, omzet: 1000 }],
+        },
+      });
+    }),
+    http.get('/api/v1/laporan/pola-pemesan', () =>
+      HttpResponse.json({ data: [] }),
+    ),
+  );
+  render(
+    <MemoryRouter>
+      <AppProviders>
+        <LaporanPage />
+      </AppProviders>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText('2026-01')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Kiloan' }));
+  await waitFor(() =>
+    expect(filters.some((filter) => filter.jenis === 'kiloan')).toBe(true),
+  );
+  fireEvent.change(screen.getByLabelText('Dari tanggal'), {
+    target: { value: '2026-01-01' },
+  });
+  await waitFor(() =>
+    expect(filters.some((filter) => filter.dari === '2026-01-01')).toBe(true),
+  );
 });

@@ -46,3 +46,35 @@ it('shows advice and displays the server explanation on demand', async () => {
     screen.getByRole('link', { name: 'Hitung bahan & jadwal' }),
   ).toHaveAttribute('href', '/hitung');
 });
+
+it('shows upcoming order estimates from customer patterns', async () => {
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+  server.use(
+    http.get('/api/v1/saran-produksi', () =>
+      HttpResponse.json({
+        data: { ringkasan: '0 racikan perlu dibuat', produk: [] },
+        meta: {},
+      }),
+    ),
+    http.get('/api/v1/laporan/pola-pemesan', () =>
+      HttpResponse.json({
+        data: [
+          {
+            pemesanId: '1',
+            nama: 'Jambi',
+            berikutnya: tomorrow,
+            pola: 'teratur',
+          },
+        ],
+      }),
+    ),
+  );
+  render(
+    <MemoryRouter>
+      <AppProviders>
+        <BerandaPage />
+      </AppProviders>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText(/Jambi/)).toBeInTheDocument();
+});

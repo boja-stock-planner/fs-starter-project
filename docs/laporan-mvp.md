@@ -45,7 +45,7 @@
 - Enam kasus saran pada `uji_rumus.json` dan kasus tanpa perkiraan lulus tanpa perubahan fixture. Contoh 3.000/1.000 menghasilkan 1.500. Tes API mencakup rak belum dihitung; `npm run check` hijau dengan PostgreSQL tes terisolasi.
 - RAGU: jika perkiraan nol, stok positif diberi status `lebih` dan stok nol `aman`; rumus membagi dengan nol dan tidak menentukan keadaan ini.
 - RAGU: tanggal mulai dihitung dalam tanggal UTC karena sumber tidak menetapkan zona waktu perhitungan. Ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong.
-- RAGU: Beranda belum menampilkan data kemungkinan pesanan karena endpoint pola pesanan merupakan M7; panel menampilkan penjelasan dari mockup tanpa mengarang daftar.
+- RAGU: pada M5 endpoint pola pesanan belum tersedia; Beranda sudah dihubungkan pada M7.
 - Pemeriksaan ulang sempat gagal karena tes arsip XLSX M2 melewati timeout 5 detik ketika mesin terbebani; pengulangan `npm run check` berikutnya hijau tanpa perubahan modul M2.
 
 ## M6 — selesai
@@ -56,8 +56,16 @@
 - RAGU: skema bahan hanya memiliki cara `giling`/`luar`, tanpa penanda kemasan; nama yang mengandung `kemasan` diperlakukan sebagai jumlah kemasan, bukan kilogram. Produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
 - RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
 
+## M7 — selesai
+
+- Laporan menyediakan filter tanggal dan jenis, total bulanan, indikator, riwayat dan jarak pesan. Beranda menampilkan perkiraan pesanan berikutnya dari endpoint pola; satuan sachet dan kiloan tetap terpisah.
+- OpenAPI menjelaskan field `kg` untuk jenis kiloan dan menambahkan tanggal `riwayat` pada pola agar titik riwayat dapat ditampilkan.
+- Seluruh bulan pada `bulanan_per_racikan.csv` dibandingkan dengan data sintetis ter-seed untuk sachet dan kiloan, tanpa mengubah data. `npm run check` hijau dengan PostgreSQL tes terisolasi setelah satu pengulangan karena timeout tes XLSX saat mesin terbebani.
+- RAGU: omzet bulanan dihitung dari nilai baris pesanan; saldo belum lunas memakai nilai nota penuh termasuk ongkir/diskon, karena pembayaran tidak dibagi per jenis barang. Jika tidak ada pembayaran sama sekali, indikator belum lunas kosong.
+- RAGU: bulan terakhir dalam filter dipakai sebagai bulan pembanding; bulan tanpa transaksi dianggap nol. Perkiraan pola mengikuti ambang jumlah nota dan rentang jarak pada mockup; kurang dari tiga nota ditandai belum ada pola.
+
 ## Ringkasan
 
-- Task selesai: M1, M2, M4, M3, M5, M6.
-- Task yang belum dimulai: M7, M8, M9.
-- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, kemungkinan pesanan yang menunggu M7, klasifikasi kemasan, tanggal mulai bawaan, dan peringatan dibanding saran, sebagaimana dirinci pada masing-masing task.
+- Task selesai: M1, M2, M4, M3, M5, M6, M7.
+- Task yang belum dimulai: M8, M9.
+- RAGU: formulir tambah/ubah, pencatatan saat membuat master, `tujuanOngkirId`, nama bahan ganda, nilai awal status historis, kunci nota, format tanggal dan nama master ambigu, mode unggahan, penanganan semua baris tidak valid, batas ekspansi XLSX, periode dan alur pembaruan perkiraan, tanggal kirim, catatan sistem awal, kecukupan tanpa perkiraan, detail dan metrik perkiraan yang belum tersedia, keadaan tanpa run, perkiraan nol, zona waktu tanggal mulai, kemungkinan pesanan sebelum M7, klasifikasi kemasan, tanggal mulai bawaan, peringatan dibanding saran, nilai nota dan pembayaran pada filter jenis, bulan pembanding, dan batas riwayat pola, sebagaimana dirinci pada masing-masing task.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BERANDA_COPY } from './beranda.copy.js';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
-import { useBeranda } from './berandaApi.js';
+import { useBeranda, useUpcomingOrders } from './berandaApi.js';
 const format = (number) => new Intl.NumberFormat('id-ID').format(number);
 function WhyPanel({ row, close }) {
   if (!row) return null;
@@ -55,10 +55,32 @@ function PlanList({ produk, open }) {
   );
 }
 function UpcomingOrders() {
+  const pola = useUpcomingOrders();
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const HARI_KE_DEPAN = 14;
+  const DAY_MS = 86400000;
+  const upcoming = (pola.data ?? []).filter((row) => {
+    const date = new Date(`${row.berikutnya}T00:00:00Z`);
+    return (
+      row.berikutnya &&
+      date >= today &&
+      date.getTime() <= today.getTime() + HARI_KE_DEPAN * DAY_MS
+    );
+  });
   return (
     <section className="card">
       <h2>Kemungkinan pesan 14 hari ke depan</h2>
       <p>Dari jarak pesan sebelumnya. Perkiraan, bukan janji.</p>
+      {pola.isError && <p role="alert">Periksa isian.</p>}
+      {upcoming.map((row) => (
+        <p key={row.pemesanId}>
+          {row.nama} · {row.berikutnya}
+        </p>
+      ))}
+      {pola.data && !upcoming.length && (
+        <p>Tidak ada pemesan teratur yang jatuh tempo.</p>
+      )}
     </section>
   );
 }

@@ -6,3 +6,10 @@ export function useBeranda() {
     queryFn: async () => (await httpClient.get('/saran-produksi')).data,
   });
 }
+export function useUpcomingOrders() {
+  return useQuery({
+    queryKey: ['pola-pemesan'],
+    queryFn: async () =>
+      (await httpClient.get('/laporan/pola-pemesan')).data.data,
+  });
+}

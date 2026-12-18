@@ -706,6 +706,7 @@ paths:
   /api/v1/laporan/ringkasan:
     get:
       summary: Ringkasan laporan
+      description: Baris perBulan berisi sachet untuk jenis sachet atau kg untuk jenis kiloan.
       security:
         - session: []
       responses:
@@ -749,6 +750,7 @@ paths:
                   - pemesanId: …
                     nama: Warung Lentera
                     jumlahNota: 6
+                    riwayat: [2026-10-02, 2026-10-27, 2026-11-21]
                     jarakMin: 18
                     jarakMaks: 33
                     jarakRata: 25

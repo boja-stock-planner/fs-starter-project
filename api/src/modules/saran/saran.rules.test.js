@@ -12,7 +12,7 @@ const kasusSaran = fixture.kasus.filter(
   (kasus) => kasus.perkiraan30 !== undefined,
 );
 
-describe('rumus saran (hapus .skip saat mulai mengerjakan)', () => {
+describe('rumus saran', () => {
   it.each(kasusSaran)('$nama', (kasus) => {
     const saran = calculateSaran({
       perkiraan30: kasus.perkiraan30,

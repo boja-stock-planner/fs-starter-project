@@ -12,7 +12,7 @@ const contoh = fixture.kasus.find(
   (kasus) => kasus.nama === 'hitung bahan contoh',
 );
 
-describe('rumus hitung bahan (hapus .skip saat mulai mengerjakan)', () => {
+describe('rumus hitung bahan', () => {
   it('menghitung contoh bahan dan hari kerja', () => {
     const kebutuhan = calculateKebutuhanBahan({
       jumlahSachet: contoh.jumlah_sachet,

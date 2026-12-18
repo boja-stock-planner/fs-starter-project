@@ -44,7 +44,7 @@
 - Rumus saran §3.1 digunakan untuk stok, perkiraan, batas masa simpan, produksi berjalan, dan pembulatan 500. API membaca view stok dan run terakhir serta mengembalikan langkah perhitungan; Beranda menampilkan saran dan tombol Kenapa yang memakai langkah respons.
 - Enam kasus saran pada `uji_rumus.json` dan kasus tanpa perkiraan lulus tanpa perubahan fixture. Contoh 3.000/1.000 menghasilkan 1.500. Tes API mencakup rak belum dihitung; `npm run check` hijau dengan PostgreSQL tes terisolasi.
 - RAGU: jika perkiraan nol, stok positif diberi status `lebih` dan stok nol `aman`; rumus membagi dengan nol dan tidak menentukan keadaan ini.
-- RAGU: tanggal mulai dihitung dalam tanggal UTC karena sumber tidak menetapkan zona waktu perhitungan. Ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong.
+- RAGU: ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong. Tanggal menggunakan zona Asia/Jakarta.
 - RAGU: pada M5 endpoint pola pesanan belum tersedia; Beranda sudah dihubungkan pada M7.
 - Pemeriksaan ulang sempat gagal karena tes arsip XLSX M2 melewati timeout 5 detik ketika mesin terbebani; pengulangan `npm run check` berikutnya hijau tanpa perubahan modul M2.
 
@@ -54,7 +54,7 @@
 - OpenAPI ditambah field `teksWa` karena checklist dan rencana teknis mewajibkannya tetapi contoh kontrak belum mencantumkan field tersebut.
 - Seluruh kasus yang sesuai pada `uji_rumus.json` untuk saran dan bahan lulus tanpa mengubah fixture. Tes mencakup perubahan kapasitas, libur, resep kosong, produk salah, dan gabungan sachet/kiloan. `npm run check` hijau dengan PostgreSQL tes terisolasi.
 - Klasifikasi kemasan diperbaiki: bahan memakai `cara = kemasan` sebagai jumlah kemasan; produk kiloan ditambahkan sebagai bubuk sesuai rumus §3.1.
-- RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
+- RAGU: perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut. Tanggal mulai bawaan menggunakan zona Asia/Jakarta; peringatan kelipatan 500 dan hari libur tersedia.
 
 ## M7 — selesai
 
@@ -108,9 +108,9 @@
 - RAGU: kontrak dan checklist tidak merinci keadaan tanpa run, sehingga respons memakai run dan total `null` serta daftar kosong. Status basi memakai tanggal pesanan terbaru dibanding tanggal data model.
 - RAGU: tab kualitas tidak memiliki data metrik penggolong dalam kontrak perkiraan, sehingga angka penggolong contoh dari mockup tidak ditampilkan sebagai hasil nyata.
 - RAGU: jika perkiraan nol, stok positif diberi status `lebih` dan stok nol `aman`; rumus membagi dengan nol dan tidak menentukan keadaan ini.
-- RAGU: tanggal mulai dihitung dalam tanggal UTC karena sumber tidak menetapkan zona waktu perhitungan. Ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong.
+- RAGU: ketika stok atau perkiraan tidak tersedia, jumlah saran tetap kosong. Tanggal menggunakan zona Asia/Jakarta.
 - RAGU: pada M5 endpoint pola pesanan belum tersedia; Beranda sudah dihubungkan pada M7.
-- RAGU: tanggal mulai yang tidak dikirim memakai tanggal UTC hari ini. Peringatan kelipatan 500 dan hari libur tersedia; perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut.
+- RAGU: perbandingan terhadap saran belum ditampilkan karena tidak ada sumber aturan bersama lintas modul untuk peringatan tersebut. Tanggal mulai bawaan menggunakan zona Asia/Jakarta; peringatan kelipatan 500 dan hari libur tersedia.
 - RAGU: omzet bulanan dihitung dari nilai baris pesanan; saldo belum lunas memakai nilai nota penuh termasuk ongkir/diskon, karena pembayaran tidak dibagi per jenis barang. Jika tidak ada pembayaran sama sekali, indikator belum lunas kosong.
 - RAGU: bulan terakhir dalam filter dipakai sebagai bulan pembanding; bulan tanpa transaksi dianggap nol. Perkiraan pola mengikuti ambang jumlah nota dan rentang jarak pada mockup; kurang dari tiga nota ditandai belum ada pola.
 - RAGU: karena kontrak konteks tidak menyediakan hasil hitung produksi aktif, konteks produksi berisi stok dan perkiraan yang tersedia; resep dan takaran tidak dikirim. Jawaban dengan angka yang tidak ditemukan dalam konteks atau pertanyaan diturunkan ke jawaban contoh.

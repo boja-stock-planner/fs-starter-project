@@ -1,17 +1,22 @@
 import { getTodayWib } from '../../shared/tanggalWib.js';
+import { explainSaran, formatRingkasan } from './saran.copy.js';
 import { calculateSaran } from './saran.rules.js';
 import { findSaranInputs, findSettings } from './saran.repo.js';
 const DAY_MS = 86400000;
-const PERSEN = 100;
-const format = (number) =>
-  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(number);
-function explainSaran(row, saran, settings) {
-  if (saran.perlu == null) return [];
-  return [
-    `Perkiraan 30 hari ${format(row.perkiraan30)} → ±${format(saran.perHari)}/hari`,
-    `Target aman min(${format(saran.perHari)} × (${settings.jarakProduksi} + ${settings.hariBikin}) × ${format(1 + settings.cadangan / PERSEN)}, ${format(saran.batasSimpan ?? 0)}) = ${format(saran.target)}`,
-    `Dikurangi isi gudang ${format(row.isi)} dan produksi ${format(row.dalamProses)} → ${format(saran.perlu)}`,
-  ];
+function compareDeadline(first, second) {
+  if (!first.mulaiPalingLambat) return second.mulaiPalingLambat ? 1 : 0;
+  if (!second.mulaiPalingLambat) return -1;
+  return first.mulaiPalingLambat.localeCompare(second.mulaiPalingLambat);
+}
+
+function findLatestCount(rows) {
+  let latest = null;
+  for (const row of rows) {
+    if (row.hitungWaktu && (!latest || row.hitungWaktu > latest)) {
+      latest = row.hitungWaktu;
+    }
+  }
+  return latest;
 }
 export async function readSaran(db, now = new Date()) {
   const [rows, settings] = await Promise.all([
@@ -20,27 +25,17 @@ export async function readSaran(db, now = new Date()) {
   ]);
   const produk = rows
     .map((row) => buildSaran(row, settings, now))
-    .sort((first, second) =>
-      (first.mulaiPalingLambat ?? '9999').localeCompare(
-        second.mulaiPalingLambat ?? '9999',
-      ),
-    );
+    .sort(compareDeadline);
   const count = produk.filter((row) => row.perlu > 0).length;
   return {
     data: {
       tanggal: getTodayWib(now),
-      ringkasan: `${count} racikan perlu dibuat`,
+      ringkasan: formatRingkasan(count),
       produk,
     },
     meta: {
       perkiraanRun: rows[0]?.forecastWaktu ?? null,
-      hitungRakTerakhir: rows.reduce(
-        (latest, row) =>
-          row.hitungWaktu && (!latest || row.hitungWaktu > latest)
-            ? row.hitungWaktu
-            : latest,
-        null,
-      ),
+      hitungRakTerakhir: findLatestCount(rows),
     },
   };
 }

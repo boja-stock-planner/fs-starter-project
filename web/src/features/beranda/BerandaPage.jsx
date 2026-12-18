@@ -46,7 +46,7 @@ function PlanList({ produk, open }) {
           <p>{describeStatus(row)}</p>
           {row.alasan.langkah.length > 0 && (
             <button type="button" onClick={() => open(row)}>
-              Kenapa?
+              {BERANDA_COPY.why}
             </button>
           )}
         </div>

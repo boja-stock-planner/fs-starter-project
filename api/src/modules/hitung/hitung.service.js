@@ -1,3 +1,4 @@
+import { formatPeringatanKelipatan, PERINGATAN_HARI_LIBUR } from './hitung.copy.js';
 import { getTodayWib } from '../../shared/tanggalWib.js';
 import { calculateJadwal, calculateKebutuhanBahan } from './hitung.rules.js';
 import { calculateMaterials } from './hitung.materials.js';
@@ -44,9 +45,9 @@ function buildPlan(request, { productMap, recipes, settings, now }) {
     .filter((row) => row.qty % KELIPATAN_SACHET)
     .map(
       (row) =>
-        `${productMap.get(row.produkId).nama}: ${row.qty} bukan kelipatan 500.`,
+        formatPeringatanKelipatan(productMap.get(row.produkId).nama, row.qty, KELIPATAN_SACHET),
     );
-  if (jadwal.mulai !== mulai) peringatan.push('Mulai di hari libur (digeser).');
+  if (jadwal.mulai !== mulai) peringatan.push(PERINGATAN_HARI_LIBUR);
   return {
     totalSachet,
     ...materials,

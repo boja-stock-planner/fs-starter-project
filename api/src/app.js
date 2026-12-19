@@ -11,6 +11,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import { requestId } from './shared/requestId.js';
 import { HttpError, notFound } from './shared/httpError.js';
 import { errorHandler } from './shared/errorHandler.js';
+import { createOngkirClient } from './modules/ongkir/ongkirClient.js';
 
 const JSON_BODY_LIMIT = '100kb';
 const API_MAX_REQUESTS = 300;
@@ -39,6 +40,7 @@ function registerPublicRoutes(app, config) {
 export function createApp({ config, db, mlClient, logger = createAppLogger(config.nodeEnv) }) {
   const app = express();
   app.locals.mlClient = mlClient;
+  app.locals.ongkirClient = createOngkirClient(config);
   app.use(helmet());
   app.set('trust proxy', 1);
   app.use(requestId);

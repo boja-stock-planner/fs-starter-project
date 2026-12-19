@@ -65,3 +65,12 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Pemeriksaan: `npm run test:e2e` lulus 8 tes, termasuk audit kedua tema dan navigasi keyboard. Pemeriksaan kode alur utama tidak menemukan aksi `onClick` pada elemen noninteraktif.
 - Temuan manual yang belum diperiksa: RAGU: perilaku dengan pembaca layar dan perangkat sentuh fisik belum diuji; pengujian dilakukan di Chromium dengan viewport 375 px.
 - Pemeriksaan: `npm run check` lulus (API 226 tes; web 87 tes, 3 todo yang sudah ada).
+
+## B1 — Tujuan ongkir pemesan
+
+- Menambahkan migrasi ID/nama tujuan pemesan dan `asalOngkirId`, pencarian tujuan lewat `ongkirClient`, serta input pencarian pada form pemesan dan angka dasar. Perubahan pengaturan dan pemesan tetap dicatat dengan alasan.
+- Mode HTTP dengan `ONGKIR_API_KEY` kosong menonaktifkan pencarian; pemesan tetap dapat disimpan tanpa tujuan. Mode mock memakai data sintetis dan tidak memanggil penyedia. Pengujian API, web, dan browser mencakup kondisi kunci kosong, pilihan tujuan/asal, validasi pasangan ID/nama, dan catatan perubahan.
+- Keputusan: ID lokasi disimpan sebagai teks, dan ID serta nama tujuan harus dikirim berpasangan. Asal memiliki input ID dan pencarian lokasi. Endpoint nyata mengikuti [dokumentasi pencarian lokasi RajaOngkir](https://rajaongkir.com/docs/shipping-cost/endpoint-rajaongkir-for-search-base/search-destination-rajaongkir).
+- RAGU: integrasi penyedia nyata belum diverifikasi karena tidak memakai akun atau API key asli sesuai instruksi. Dokumentasi penyedia menyebut POST di uraian tetapi contoh dan daftar endpoint memakai GET; implementasi mengikuti contoh GET.
+- Pemeriksaan pertama `npm run check` gagal karena tes ekspor-impor seluruh seed melewati batas 5 detik; pengulangan tes tersebut secara terpisah lulus. Pemeriksaan penuh diulang.
+- Pemeriksaan ulang: `npm run check` lulus (API 232 tes; web 91 tes, 3 todo yang sudah ada).

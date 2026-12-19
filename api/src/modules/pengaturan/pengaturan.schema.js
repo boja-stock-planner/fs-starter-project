@@ -16,6 +16,7 @@ const patchSchema = Joi.object({
     kirimHari: Joi.number().integer().min(0),
     hariKerja: Joi.array().items(Joi.number().integer().min(0).max(HARI_TERAKHIR_DALAM_MINGGU)).unique().min(1),
     libur: Joi.array().items(Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).isoDate()).unique(),
+    asalOngkirId: Joi.string().trim().allow(null),
   }).min(1).required(),
   alasan: Joi.string().trim().required(),
 });

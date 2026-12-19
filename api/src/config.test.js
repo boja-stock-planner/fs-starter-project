@@ -27,4 +27,9 @@ describe('loadConfig', () => {
   it('reports invalid environment names', () => {
     expect(() => loadConfig({ ...env, JWT_SECRET: 'short' })).toThrow('JWT_SECRET');
   });
+  it('keeps ongkir disabled with an empty key and validates mock scenarios', () => {
+    expect(loadConfig({ ...env, ONGKIR_API_KEY: '' })).toMatchObject({ ongkirMode: 'http', ongkirApiKey: '', ongkirMockSkenario: 'normal' });
+    expect(loadConfig({ ...env, ONGKIR_MODE: 'mock', ONGKIR_MOCK_SKENARIO: 'kunci-salah' }).ongkirMockSkenario).toBe('kunci-salah');
+    expect(() => loadConfig({ ...env, ONGKIR_MOCK_SKENARIO: 'lain' })).toThrow('ONGKIR_MOCK_SKENARIO');
+  });
 });

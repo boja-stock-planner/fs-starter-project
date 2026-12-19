@@ -16,23 +16,25 @@ export async function insertProduk(db, produk) {
   );
 }
 function formatPemesan(pemesan) {
-  return { ...pemesan, tujuanOngkirId: null };
+  const { tujuan_ongkir_id: tujuanOngkirId, tujuan_ongkir_nama: tujuanOngkirNama, ...rest } = pemesan;
+  return { ...rest, tujuanOngkirId: tujuanOngkirId ?? null, tujuanOngkirNama: tujuanOngkirNama ?? null };
 }
 export async function findPemesan(db) {
   const { rows } = await db.query(
-    'SELECT id, kode, nama, area, tipe, aktif FROM pemesan ORDER BY nama',
+    'SELECT id, kode, nama, area, tipe, aktif, tujuan_ongkir_id, tujuan_ongkir_nama FROM pemesan ORDER BY nama',
   );
   return rows.map(formatPemesan);
 }
 export async function insertPemesan(db, pemesan) {
   const { rows } = await db.query(
-    'INSERT INTO pemesan (kode, nama, area, tipe, aktif) VALUES ($1, $2, $3, $4, true) RETURNING *',
-    [pemesan.kode, pemesan.nama, pemesan.area, pemesan.tipe],
+    'INSERT INTO pemesan (kode, nama, area, tipe, aktif, tujuan_ongkir_id, tujuan_ongkir_nama) VALUES ($1, $2, $3, $4, true, $5, $6) RETURNING *',
+    [pemesan.kode, pemesan.nama, pemesan.area, pemesan.tipe, pemesan.tujuanOngkirId ?? null, pemesan.tujuanOngkirNama ?? null],
   );
   return formatPemesan(rows[0]);
 }
 export async function updateMaster(db, { tabel, id, perubahan }) {
-  const entries = Object.entries(perubahan);
+  const columns = { tujuanOngkirId: 'tujuan_ongkir_id', tujuanOngkirNama: 'tujuan_ongkir_nama' };
+  const entries = Object.entries(perubahan).map(([key, value]) => [columns[key] ?? key, value]);
   const PARAMETER_OFFSET = 2;
   const assignments = entries
     .map(([key], index) => `${key} = $${index + PARAMETER_OFFSET}`)

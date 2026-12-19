@@ -10,6 +10,7 @@ import { saranRoutes } from './saran/saran.routes.js';
 import { hitungRoutes } from './hitung/hitung.routes.js';
 import { laporanRoutes } from './laporan/laporan.routes.js';
 import { aiRoutes } from './ai/ai.routes.js';
+import { ongkirRoutes } from './ongkir/ongkir.routes.js';
 
 export const apiModules = [
   { path: '/catatan', createRoutes: catatanRoutes },
@@ -24,4 +25,5 @@ export const apiModules = [
   { path: '/hitung-produksi', createRoutes: hitungRoutes },
   { path: '/laporan', createRoutes: laporanRoutes },
   { path: '/ai', createRoutes: aiRoutes },
+  { path: '/ongkir', createRoutes: ongkirRoutes },
 ];

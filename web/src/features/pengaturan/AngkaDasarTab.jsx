@@ -6,6 +6,7 @@ import { NumberField } from '../../shared/ui/NumberField.jsx';
 import { ReasonDialog } from '../../shared/ui/ReasonDialog.jsx';
 import { Skeleton } from '../../shared/ui/Skeleton.jsx';
 import { toast } from '../../shared/ui/Toaster.jsx';
+import { OngkirLocationSearch } from '../../shared/ongkir/OngkirLocationSearch.jsx';
 import { ANGKA_DASAR_FIELDS } from './angkaDasarFields.js';
 import { usePengaturan, useUpdatePengaturan } from './pengaturanApi.js';
 
@@ -144,6 +145,7 @@ function HariKerjaField({ draft, fields, toggleWeekday }) {
 }
 
 function AngkaDasarFields({ draft, fields, changeField, toggleWeekday }) {
+  const [namaAsal, setNamaAsal] = useState('');
   return (
       <div className="settings-grid">
         {ANGKA_DASAR_FIELDS.map(({ key, ...field }) => (
@@ -156,6 +158,7 @@ function AngkaDasarFields({ draft, fields, changeField, toggleWeekday }) {
           />
         ))}
         <HariKerjaField draft={draft} fields={fields} toggleWeekday={toggleWeekday} />
+        <div className="set-item"><label>ID asal ongkir<input className="input" value={draft.asalOngkirId ?? ''} onChange={(event) => { setNamaAsal(''); changeField('asalOngkirId', event.target.value || null); }} /></label><OngkirLocationSearch jenis="asal" nama={namaAsal} onChange={(tujuan) => { setNamaAsal(tujuan?.nama ?? ''); changeField('asalOngkirId', tujuan?.id ?? null); }} /></div>
       </div>
   );
 }

@@ -21,6 +21,9 @@ const schema = Joi.object({
   ML_BASE_URL: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().uri({ scheme: ['http', 'https'] }).required(), otherwise: Joi.string().empty('') }),
   ML_INTERNAL_KEY: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().min(ML_INTERNAL_KEY_MIN_LENGTH).required(), otherwise: Joi.string().empty('') }),
   ML_TIMEOUT_MS: Joi.number().integer().min(1).default(DEFAULT_ML_TIMEOUT_MS),
+  ONGKIR_MODE: Joi.string().valid('mock', 'http').default('http'),
+  ONGKIR_MOCK_SKENARIO: Joi.string().valid('normal', 'kunci-salah', 'kuota-habis', 'resi-salah').default('normal'),
+  ONGKIR_API_KEY: Joi.string().allow('').default(''),
   DEMO_MODE: Joi.boolean().truthy('true').falsy('false').default(false),
 }).unknown();
 
@@ -43,6 +46,9 @@ export function loadConfig(env = process.env) {
     mlBaseUrl: settings.ML_BASE_URL,
     mlInternalKey: settings.ML_INTERNAL_KEY,
     mlTimeoutMs: settings.ML_TIMEOUT_MS,
+    ongkirMode: settings.ONGKIR_MODE,
+    ongkirMockSkenario: settings.ONGKIR_MOCK_SKENARIO,
+    ongkirApiKey: settings.ONGKIR_API_KEY,
   });
 }
 

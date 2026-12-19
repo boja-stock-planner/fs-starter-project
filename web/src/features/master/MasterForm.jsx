@@ -1,3 +1,5 @@
+import { OngkirLocationSearch } from '../../shared/ongkir/OngkirLocationSearch.jsx';
+
 export function MasterRows({ rows, columns, onEdit }) {
   return (
     <div className="master-table-wrap">
@@ -87,6 +89,7 @@ export function MasterForm({ path, columns, draft, setDraft, editing, fields, pe
             onChange={(value) => changeField(key, value)}
           />
         ))}
+      {path === '/pemesan' && <OngkirLocationSearch nama={draft.tujuanOngkirNama} onChange={(tujuan) => setDraft({ ...draft, tujuanOngkirId: tujuan?.id ?? null, tujuanOngkirNama: tujuan?.nama ?? null })} />}
       <button type="submit" disabled={pending}>
         {pending && <span className="spinner" aria-hidden="true" />}Simpan perubahan
       </button>

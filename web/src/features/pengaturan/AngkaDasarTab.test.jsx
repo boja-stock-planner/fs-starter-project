@@ -52,7 +52,7 @@ describe('Pengaturan: Angka dasar', () => {
     renderPage();
     expect(screen.getByRole('status', { name: 'Memuat' })).toBeInTheDocument();
     expect(await screen.findByLabelText(/Giling per hari/)).toHaveValue('30');
-    expect(screen.getAllByRole('textbox')).toHaveLength(9);
+    expect(screen.getAllByRole('textbox')).toHaveLength(11);
     expect(screen.getAllByText('contoh').length).toBeGreaterThanOrEqual(4);
     expect(screen.getByText(/Libur:.*25 Des/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simpan perubahan' })).toBeDisabled();

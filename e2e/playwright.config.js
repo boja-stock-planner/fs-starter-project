@@ -15,7 +15,7 @@ export default defineConfig({
   globalSetup: './setup.js',
   use: { baseURL: 'http://127.0.0.1:5173', browserName: 'chromium' },
   webServer: [
-    { command: 'npm run start -w api', cwd: rootDir, url: 'http://127.0.0.1:3000/api/v1/health', reuseExistingServer: false, env: { ...demoEnv, DATABASE_URL: databaseUrl } },
+    { command: 'npm run start -w api', cwd: rootDir, url: 'http://127.0.0.1:3000/api/v1/health', reuseExistingServer: false, env: { ...demoEnv, DATABASE_URL: databaseUrl, ONGKIR_MODE: 'mock', ONGKIR_API_KEY: '' } },
     { command: 'npm run dev -w web -- --host 127.0.0.1', cwd: rootDir, url: 'http://127.0.0.1:5173', reuseExistingServer: false },
   ],
 });

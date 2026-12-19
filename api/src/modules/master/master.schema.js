@@ -6,6 +6,11 @@ const alasan = Joi.string().trim().required();
 const jenis = Joi.string().valid('sachet', 'kiloan');
 const tipe = Joi.string().valid('mitra', 'kafe');
 const text = Joi.string().trim();
+const tujuan = { tujuanOngkirId: text.allow(null), tujuanOngkirNama: text.allow(null) };
+function validateTujuan(value, helpers) {
+  if (Boolean(value.tujuanOngkirId) !== Boolean(value.tujuanOngkirNama)) return helpers.error('any.invalid');
+  return value;
+}
 export const emptyMasterQuery = Joi.object({});
 export const pemesanId = Joi.object({ id: Joi.string().guid().required() });
 export const produkQuery = Joi.object({ jenis });
@@ -27,14 +32,16 @@ export const pemesanBaru = Joi.object({
   nama: text.required(),
   area: text.required(),
   tipe: tipe.required(),
-});
+  ...tujuan,
+}).and('tujuanOngkirId', 'tujuanOngkirNama').custom(validateTujuan);
 export const pemesanPerubahan = Joi.object({
   nama: text,
   area: text,
   tipe,
   aktif: Joi.boolean(),
+  ...tujuan,
   alasan,
-}).min(MIN_FIELDS_WITH_REASON);
+}).min(MIN_FIELDS_WITH_REASON).and('tujuanOngkirId', 'tujuanOngkirNama').custom(validateTujuan);
 export const resepPerubahan = Joi.object({
   bahan: Joi.array()
     .items(

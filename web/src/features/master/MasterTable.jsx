@@ -38,6 +38,7 @@ function useMasterDraft(path, columns) {
     const editableColumns = columns
       .map(([column]) => column)
       .filter((column) => column !== 'jenis' && column !== 'kode');
+    if (path === '/pemesan') editableColumns.push('tujuanOngkirId', 'tujuanOngkirNama');
     setEditing(true);
     setDraft(Object.fromEntries(['id', ...editableColumns].map((column) => [column, row[column]])));
   }

@@ -97,6 +97,8 @@ paths:
               properties:
                 nilai:
                   type: object
+                  properties:
+                    asalOngkirId: { type: string, nullable: true, description: ID lokasi asal RajaOngkir }
                 alasan:
                   type: string
       responses:
@@ -203,7 +205,7 @@ paths:
   /api/v1/pemesan:
     get:
       summary: Daftar pemesan
-      description: tujuanOngkirId bernilai null selama tujuan ongkir belum dikelola.
+      description: Tujuan ongkir bersifat opsional dan disimpan bersama nama lokasi terpilih.
       security:
         - session: []
       responses:
@@ -219,6 +221,7 @@ paths:
                     area: Palembang
                     tipe: mitra
                     tujuanOngkirId: null
+                    tujuanOngkirNama: null
                     aktif: true
         "400": *a1
         "401": *a1
@@ -240,6 +243,8 @@ paths:
                 nama: { type: string, minLength: 1 }
                 area: { type: string, minLength: 1 }
                 tipe: { type: string, enum: [mitra, kafe] }
+                tujuanOngkirId: { type: string, nullable: true }
+                tujuanOngkirNama: { type: string, nullable: true }
       responses:
         "201":
           description: Pemesan dibuat
@@ -273,6 +278,8 @@ paths:
                 nama: { type: string, minLength: 1 }
                 area: { type: string, minLength: 1 }
                 tipe: { type: string, enum: [mitra, kafe] }
+                tujuanOngkirId: { type: string, nullable: true }
+                tujuanOngkirNama: { type: string, nullable: true }
                 aktif: { type: boolean }
                 alasan: { type: string, minLength: 1 }
       responses:
@@ -285,6 +292,26 @@ paths:
         "400": *a1
         "401": *a1
         "404": *a1
+  /api/v1/ongkir/tujuan:
+    get:
+      summary: Cari lokasi tujuan atau asal pengiriman
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: cari, required: true, schema: { type: string, minLength: 1, maxLength: 100 } }
+      responses:
+        "200":
+          description: Daftar lokasi yang cocok
+          content:
+            application/json:
+              example:
+                data: [{ id: '123', nama: 'Padang, Sumatera Barat' }]
+        "400": *a1
+        "401": *a1
+        "503":
+          description: Pencarian ongkir tidak diaktifkan
+        "502":
+          description: Penyedia ongkir tidak dapat dihubungi
   /api/v1/bahan:
     get:
       summary: Daftar bahan

@@ -39,7 +39,7 @@ describe('seed demo', () => {
       pesanan: 238,
       pesanan_baris: 2413,
       pembayaran: 237,
-      pengaturan: 11,
+      pengaturan: 12,
       forecast: 13,
     })) {
       const { rows } = await db.query(`SELECT count(*)::int AS jumlah FROM ${table}`);
@@ -50,12 +50,13 @@ describe('seed demo', () => {
   it('preserves text codes and JSON values', async () => {
     const { rows: pemesan } = await db.query('SELECT kode FROM pemesan ORDER BY kode LIMIT 1');
     const { rows: pengaturan } = await db.query(
-      "SELECT kunci, nilai FROM pengaturan WHERE kunci IN ('hariKerja', 'gilingKgPerHari')",
+      "SELECT kunci, nilai FROM pengaturan WHERE kunci IN ('hariKerja', 'gilingKgPerHari', 'asalOngkirId')",
     );
     expect(pemesan[0].kode).toBe('0001');
     expect(Object.fromEntries(pengaturan.map(({ kunci, nilai }) => [kunci, nilai]))).toEqual({
       hariKerja: [1, 2, 3, 4, 5, 6],
       gilingKgPerHari: 30,
+      asalOngkirId: null,
     });
     const { rows: produksi } = await db.query(
       'SELECT count(*)::int AS jumlah FROM produksi_baris WHERE jadi IS NOT NULL',

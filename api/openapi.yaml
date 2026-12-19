@@ -1221,6 +1221,32 @@ paths:
               schema: { type: string, format: binary }
         "400": { $ref: "#/components/responses/Error" }
         "413": { $ref: "#/components/responses/Error" }
+  /api/v1/catatan:
+    get:
+      summary: Daftar catatan perubahan
+      security: [ { session: [] } ]
+      parameters:
+        - { in: query, name: bagian, schema: { type: string } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, default: 20 } }
+      responses:
+        "200":
+          description: Catatan perubahan dengan paginasi
+          content:
+            application/json:
+              example:
+                data:
+                  - id: 816
+                    waktu: "2026-11-28T10:15:00+07:00"
+                    bagian: Pesanan
+                    aksi: Pesanan dikoreksi
+                    objekId: "…"
+                    ringkas: "No. 027 · Saga 1.000 → 500"
+                    alasan: Salah ketik dari chat WA
+                    sebelum: {}
+                    sesudah: {}
+                    oleh: admin
+        "400": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     session:

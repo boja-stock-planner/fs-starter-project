@@ -43,3 +43,9 @@
 - Tes mencakup saran, pemesan baru, nota lama dan batal, ekspor/unggah ulang ke database transaksi kosong, data seed, ekspor kosong, metadata hilang atau berubah, serta stok tidak cukup. Ekspor dibatasi agar dapat diterima batas unggah yang sama.
 - RAGU: bagian metadata arsip tambahan diperlukan karena kolom `Dtl_Pesanan` tidak memuat seluruh informasi nota. Jika aplikasi spreadsheet menghapus atau mengubahnya, unggah menolak file agar informasi tidak hilang; ekspor ulang dari aplikasi diperlukan. File tidak membawa riwayat audit terpisah.
 - RAGU: kuantitas kiloan pecahan dapat menghasilkan total pecahan rupiah, sementara nominal pembayaran harus bulat dan dokumen tidak menetapkan pembulatan total; kasus sisa kurang dari satu rupiah belum dapat dilunasi tanpa keputusan pembulatan.
+
+## P7 — Catatan perubahan
+
+- Menambahkan kontrak dan endpoint catatan dengan filter bagian dan paginasi, serta ringkasan perubahan yang dapat dibaca untuk pesanan, produksi, pengaturan, gudang, dan master.
+- Halaman Catatan menampilkan waktu WIB, kejadian, rincian, alasan, pelaku, filter, dan navigasi halaman. Tes membuat koreksi pesanan, pembatalan produksi, perubahan pengaturan dan master, serta membuktikan trigger menolak UPDATE dan DELETE.
+- RAGU: bagian master lama disajikan sebagai Produk, Pemesan, atau Resep dan Gudang sebagai Isi gudang agar filter mengikuti istilah antarmuka; nilai aslinya tetap di database.

@@ -62,3 +62,24 @@ it('mengirim koreksi jumlah beserta alasan', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi' }));
   await waitFor(() => expect(koreksi).toEqual({ baris: [{ produkId: 'AL', qty: 3 }], alasan: 'Salah ketik' }));
 });
+it('memperbarui status kirim dan pembayaran tanpa memuat ulang', async () => {
+  let statusKirim = 'baru';
+  let statusBayar = 'belum';
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [{ id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, ringkas: 'Rempah', total: 500, statusKirim, statusBayar }], meta: { page: 1, limit: 20, total: 1, jumlahNilai: 500 } })),
+    http.get('/api/v1/pesanan/nota', () => HttpResponse.json({ data: { id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, baris: [{ produkId: 'AL', nama: 'Rempah', qty: 5, unit: 'pcs', harga: 100 }], pembayaran: [], diskon: 0, ongkir: 0, total: 500, statusKirim, statusBayar } })),
+    http.post('/api/v1/pesanan/nota/kirim', () => { statusKirim = 'dikirim'; return HttpResponse.json({ data: { statusKirim } }); }),
+    http.post('/api/v1/pesanan/nota/pembayaran', () => { statusBayar = 'lunas'; return HttpResponse.json({ data: { dibayar: 500, sisa: 0, statusBayar } }, { status: 201 }); }),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Lihat nota' }))[0]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Tandai dikirim' }));
+  fireEvent.change(screen.getByLabelText('Tanggal kirim'), { target: { value: '2026-12-17' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan pengiriman' }));
+  await screen.findByText(/Dikirim · Belum bayar/);
+  fireEvent.click(screen.getByRole('button', { name: 'Catat bayar' }));
+  fireEvent.change(screen.getByLabelText('Tanggal bayar'), { target: { value: '2026-12-18' } });
+  fireEvent.change(screen.getByLabelText('Nominal diterima'), { target: { value: '500' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan pembayaran' }));
+  await screen.findByText(/Dikirim · Lunas/);
+});

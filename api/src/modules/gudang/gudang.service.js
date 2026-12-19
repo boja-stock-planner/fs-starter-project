@@ -1,6 +1,7 @@
 import { FORECAST_HORIZON_HARI } from '../../shared/forecastPeriod.js';
 import { validationError } from '../../shared/httpError.js';
 import { withTransaction } from '../../shared/db.js';
+import { lockProdukStok } from '../../shared/stockLock.repo.js';
 import { recordCatatan } from '../../shared/catatanWriter.js';
 import { findStock, insertCount, lockCounts } from './gudang.repo.js';
 
@@ -24,7 +25,7 @@ export async function readStock(db) {
         : null,
       rincian: {
         hitungRak: row.hitung_rak,
-        produksiSelesai: 0,
+        produksiSelesai: row.produksi_selesai,
         dikirim: row.dikirim,
       },
     })),
@@ -33,6 +34,7 @@ export async function readStock(db) {
 export async function saveCount(pool, baris, oleh) {
   return withTransaction(pool, async (tx) => {
     await lockCounts(tx);
+    await lockProdukStok(tx, baris.map((row) => row.produkId));
     const stock = new Map(
       (await findStock(tx)).map((row) => [row.produk_id, row]),
     );

@@ -25,3 +25,8 @@ export function useChangePesanan(id) {
     return (await httpClient.patch(`/pesanan/${id}`, body)).data;
   }, onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
 }
+export function useFulfillment(id) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async ({ aksi, body }) => (await httpClient.post(`/pesanan/${id}/${aksi}`, body)).data.data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+}

@@ -50,3 +50,16 @@ export function validateBatal(body) {
   if (error) throw validationError({ alasan: 'Alasan wajib diisi.' });
   return value;
 }
+const tanggalSchema = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).isoDate().required();
+const kirimSchema = Joi.object({ tanggal: tanggalSchema });
+const pembayaranSchema = Joi.object({ tanggal: tanggalSchema, nominal: Joi.number().integer().positive().required(), cara: Joi.string().trim().required() });
+export function validateKirim(body) {
+  const { value, error } = kirimSchema.validate(body, { convert: false });
+  if (error) throw validationError({ tanggal: 'Periksa isian.' });
+  return value;
+}
+export function validatePembayaran(body) {
+  const { value, error } = pembayaranSchema.validate(body, { convert: false });
+  if (error) throw validationError({ [error.details[0].path[0]]: 'Periksa isian.' });
+  return value;
+}

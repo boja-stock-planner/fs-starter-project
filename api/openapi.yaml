@@ -1041,6 +1041,67 @@ paths:
         "200": { description: Rencana diubah dan catatan tersimpan }
         "400": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /api/v1/pesanan/{id}/kirim:
+    post:
+      summary: Tandai nota dikirim setelah memeriksa stok
+      security:
+        - session: []
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tanggal]
+              properties:
+                tanggal: { type: string, format: date }
+            example: { tanggal: "2026-12-17" }
+      responses:
+        "200":
+          description: Nota dikirim
+          content:
+            application/json:
+              example: { data: { statusKirim: dikirim } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409":
+          description: Isi gudang tidak cukup untuk mengirim nota ini
+          content:
+            application/json:
+              example:
+                error:
+                  code: CONFLICT
+                  message: Isi gudang tidak cukup untuk mengirim nota ini.
+                  detail:
+                    kurang: [ { produkId: SA, nama: Saga, butuh: 500, isi: 300, kurang: 200 } ]
+  /api/v1/pesanan/{id}/pembayaran:
+    post:
+      summary: Catat pembayaran nota
+      security:
+        - session: []
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tanggal, nominal, cara]
+              properties:
+                tanggal: { type: string, format: date }
+                nominal: { type: integer, minimum: 1 }
+                cara: { type: string }
+            example: { tanggal: "2026-12-18", nominal: 3000000, cara: transfer }
+      responses:
+        "201":
+          description: Pembayaran tercatat dan status dihitung ulang
+          content:
+            application/json:
+              example: { data: { dibayar: 3000000, sisa: 2535000, statusBayar: sebagian } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     session:

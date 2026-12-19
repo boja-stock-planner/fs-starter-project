@@ -21,3 +21,10 @@
 - Tombol simpan tersedia di Hitung; halaman Produksi menampilkan kalender bulanan, daftar, dan pengubahan rencana. Bulan awal memakai tanggal WIB dari respons saran yang sudah ada.
 - Tes mencakup kesamaan jadwal, sachet dan kiloan, pengiriman ulang paralel, nomor paralel, audit perubahan, status, dan alur web.
 - RAGU: kolom `produksi_baris.rencana` dan contoh kontrak berbentuk bilangan bulat, sehingga rencana kiloan pecahan belum dapat disimpan; formulir menjelaskan batas ini. Kode produksi tetap saat tanggal rencana diubah, karena dokumen tidak menetapkan penggantian kode.
+
+## P3 — Kirim dan pembayaran
+
+- Menambahkan kontrak pengiriman dan pembayaran, migrasi waktu pergerakan stok serta view hitung rak + produksi selesai − kiriman. Data nota terkirim lama dan seed demo mengisi waktu kirim dari tanggal nota.
+- Pengiriman mengunci nota dan produk dalam urutan tetap sebelum memeriksa stok; penghitungan rak memakai pengunci produk yang sama. Pembayaran mengunci nota dan menghitung ulang sisa serta status dalam transaksi.
+- Tes dua pengiriman paralel untuk stok yang hanya cukup satu lulus dengan tepat satu 200 dan satu 409; tes juga mencakup nota sebelum hitung rak, produksi selesai, pembayaran bertahap, kelebihan, dan pembayaran paralel. Status pada halaman diperbarui tanpa memuat ulang.
+- RAGU: stok kiloan tidak dicek saat kirim karena view gudang dan mockup memang mengecualikan bubuk kiloan. Tanggal kirim dari body divalidasi; waktu pergerakan yang dipakai stok tetap waktu server sesuai keputusan bawaan.

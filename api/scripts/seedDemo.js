@@ -45,6 +45,7 @@ export async function seedDemo(pool, seedDir, applySkenario) {
       }
       counts[table] = rows.length;
     }
+    await tx.query("UPDATE pesanan SET dikirim_pada = tanggal WHERE status_kirim = 'dikirim' AND dikirim_pada IS NULL");
     await tx.query(
       "SELECT setval(pg_get_serial_sequence('catatan', 'id'), COALESCE((SELECT max(id) FROM catatan), 1), EXISTS (SELECT 1 FROM catatan))",
     );

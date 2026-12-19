@@ -71,10 +71,10 @@ describe('gudang', () => {
       ).status,
     ).toBe(200);
   });
-  it('subtracts shipped orders after the last count without counting production', async () => {
+  it('subtracts shipped orders after the last count', async () => {
     expect((await count([{ produkId: 'AL', hitungan: 100 }])).status).toBe(201);
     await db.query(
-      `INSERT INTO pesanan (no, pemesan_id, tanggal, status_kirim, status_bayar, diskon, ongkir, kurir, revisi) SELECT 'test-stok', id, CURRENT_DATE + 1, 'dikirim', 'belum', 0, 0, '', 0 FROM pemesan LIMIT 1`,
+      `INSERT INTO pesanan (no, pemesan_id, tanggal, status_kirim, status_bayar, diskon, ongkir, kurir, revisi, dikirim_pada) SELECT 'test-stok', id, CURRENT_DATE + 1, 'dikirim', 'belum', 0, 0, '', 0, now() + interval '1 day' FROM pemesan LIMIT 1`,
     );
     await db.query(
       `INSERT INTO pesanan_baris (pesanan_id, produk_id, qty, unit, harga) SELECT id, 'AL', 10, 'pcs', 0 FROM pesanan WHERE no = 'test-stok'`,
@@ -104,4 +104,12 @@ describe('gudang', () => {
         .status,
     ).toBe(201);
   });
+  it('adds completed production after the last shelf count', async () => {
+    expect((await count([{ produkId: 'AL', hitungan: 100 }])).status).toBe(201);
+    const produksi = await db.query("INSERT INTO produksi (kode, mulai, selesai, status, selesai_pada) VALUES ('test-selesai', CURRENT_DATE, CURRENT_DATE, 'selesai', now()) RETURNING id");
+    await db.query("INSERT INTO produksi_baris (produksi_id, produk_id, rencana, jadi) VALUES ($1, 'AL', 25, 20)", [produksi.rows[0].id]);
+    const response = await request(app).get('/api/v1/gudang').set('Cookie', cookie);
+    expect(response.body.data.produk).toEqual(expect.arrayContaining([expect.objectContaining({ produkId: 'AL', isi: 120, rincian: { hitungRak: 100, produksiSelesai: 20, dikirim: 0 } })]));
+  });
+
 });

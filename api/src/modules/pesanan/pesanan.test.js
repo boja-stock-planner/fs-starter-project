@@ -124,4 +124,37 @@ describe('pesanan', () => {
     expect(response.body.data.statusBayar).toBe('lunas');
   });
 
+  it('hanya mengirim satu dari dua nota paralel yang berebut stok terakhir', async () => {
+    const pesanan = { pemesanId, tanggal: '2026-12-01', baris: [{ produkId: 'AL', qty: 10 }] };
+    const buat = (kunci) => request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', kunci).send(pesanan);
+    const [pertama, kedua] = await Promise.all([buat('stok-paralel-1'), buat('stok-paralel-2')]);
+    expect([pertama.status, kedua.status]).toEqual([201, 201]);
+    const hitung = await db.query("INSERT INTO hitung_rak (waktu, oleh) VALUES (now(), 'admin') RETURNING id");
+    await db.query("INSERT INTO hitung_rak_baris (hitung_rak_id, produk_id, catatan_sistem, hitungan) VALUES ($1, 'AL', 10, 10)", [hitung.rows[0].id]);
+    const kirim = (id) => request(app).post(`/api/v1/pesanan/${id}/kirim`).set('Cookie', cookie).send({ tanggal: '2026-12-17' });
+    const responses = await Promise.all([kirim(pertama.body.data.id), kirim(kedua.body.data.id)]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(responses.find((response) => response.status === 409).body.error.detail.kurang).toEqual([expect.objectContaining({ produkId: 'AL', butuh: 10, isi: 0, kurang: 10 })]);
+    expect((await db.query("SELECT isi FROM v_isi_gudang WHERE produk_id = 'AL'")).rows[0].isi).toBe(0);
+  });
+  it('mencatat pembayaran sebagian dan lunas serta menolak kelebihan', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'pembayaran-uji').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 2 }] });
+    const url = `/api/v1/pesanan/${dibuat.body.data.id}/pembayaran`;
+    const sisa = dibuat.body.data.total / 2;
+    const bayar = (nominal) => request(app).post(url).set('Cookie', cookie).send({ tanggal: '2026-12-18', nominal, cara: 'transfer' });
+    expect((await bayar(sisa)).body.data).toMatchObject({ dibayar: sisa, sisa, statusBayar: 'sebagian' });
+    const lebih = await bayar(sisa + 1);
+    expect(lebih.status).toBe(400);
+    expect(lebih.body.error.message).toContain(new Intl.NumberFormat('id-ID').format(sisa));
+    expect((await bayar(sisa)).body.data).toMatchObject({ dibayar: sisa * 2, sisa: 0, statusBayar: 'lunas' });
+  });
+
+  it('mencegah pembayaran paralel melebihi total', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'bayar-paralel').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 2 }] });
+    const url = `/api/v1/pesanan/${dibuat.body.data.id}/pembayaran`;
+    const bayar = () => request(app).post(url).set('Cookie', cookie).send({ tanggal: '2026-12-18', nominal: dibuat.body.data.total, cara: 'transfer' });
+    const responses = await Promise.all([bayar(), bayar()]);
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 400]);
+  });
+
 });

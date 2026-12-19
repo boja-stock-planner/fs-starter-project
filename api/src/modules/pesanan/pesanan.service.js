@@ -1,9 +1,10 @@
 import { withTransaction } from '../../shared/db.js';
+import { lockProdukStok } from '../../shared/stockLock.repo.js';
 import { conflict, notFound, validationError } from '../../shared/httpError.js';
 import { lockPermintaan, savePermintaan } from '../../shared/permintaanIdempoten.repo.js';
 import { recordCatatan } from '../../shared/catatanWriter.js';
 import { PERSEN_PENUH, calculateStatusBayar } from './pesanan.rules.js';
-import { findPemesan, findPesanan, findProduk, insertPesanan, nextNomor, lockPesanan, replaceBaris, cancelPesanan } from './pesanan.repo.js';
+import { findPemesan, findPesanan, findProduk, insertPesanan, nextNomor, lockPesanan, replaceBaris, cancelPesanan, findStokPesanan, markDikirim, insertPembayaran, updateStatusBayar } from './pesanan.repo.js';
 
 export async function readPesanan(db, id) {
   const pesanan = await findPesanan(db, id);
@@ -87,5 +88,35 @@ export async function cancelNota(pool, { id, alasan, oleh }) {
     const sesudah = await readPesanan(db, id);
     const catatanId = await auditPesanan(db, { sebelum, sesudah, alasan, oleh, aksi: 'Pesanan dibatalkan' });
     return { data: sesudah, meta: { catatanId: Number(catatanId) } };
+  });
+}
+
+export async function sendPesanan(pool, id) {
+  return withTransaction(pool, async (db) => {
+    const pesanan = await readLockedPesanan(db, id);
+    if (pesanan.statusKirim !== 'baru') throw conflict('Nota sudah dikirim.');
+    await lockProdukStok(db, pesanan.baris.filter((row) => row.unit === 'pcs').map((row) => row.produkId));
+    const stok = await findStokPesanan(db, id);
+    const kurang = stok.filter((row) => row.isi == null || row.isi < row.butuh).map((row) => ({ ...row, kurang: row.butuh - (row.isi ?? 0) }));
+    if (kurang.length) throw conflict('Isi gudang tidak cukup untuk mengirim nota ini.', { kurang });
+    await markDikirim(db, id);
+    return { statusKirim: 'dikirim' };
+  });
+}
+export async function addPembayaran(pool, { id, request }) {
+  return withTransaction(pool, async (db) => {
+    const pesanan = await readLockedPesanan(db, id);
+    const dibayar = pesanan.pembayaran.reduce((jumlah, row) => jumlah + row.nominal, 0);
+    const sisa = pesanan.total - dibayar;
+    if (request.nominal > sisa) {
+      const error = validationError({ nominal: `Maks ${sisa}` });
+      error.message = `Nominal melebihi sisa tagihan (Rp ${new Intl.NumberFormat('id-ID').format(sisa)}).`;
+      throw error;
+    }
+    await insertPembayaran(db, { id, ...request });
+    const jumlahBayar = dibayar + request.nominal;
+    const statusBayar = calculateStatusBayar(jumlahBayar, pesanan.total);
+    await updateStatusBayar(db, id, statusBayar);
+    return { dibayar: jumlahBayar, sisa: pesanan.total - jumlahBayar, statusBayar };
   });
 }

@@ -62,3 +62,18 @@ export async function replaceBaris(db, { id, baris, statusBayar }) {
 export async function cancelPesanan(db, id) {
   await db.query("UPDATE pesanan SET status_kirim = 'batal', revisi = revisi + 1 WHERE id = $1", [id]);
 }
+export async function findStokPesanan(db, id) {
+  const { rows } = await db.query(`SELECT b.produk_id AS "produkId", p.nama, b.qty::float8 AS butuh, v.isi
+    FROM pesanan_baris b JOIN produk p ON p.id = b.produk_id LEFT JOIN v_isi_gudang v ON v.produk_id = p.id
+    WHERE b.pesanan_id = $1 AND b.unit = 'pcs' ORDER BY b.produk_id`, [id]);
+  return rows;
+}
+export async function markDikirim(db, id) {
+  await db.query("UPDATE pesanan SET status_kirim = 'dikirim', dikirim_pada = now() WHERE id = $1", [id]);
+}
+export async function insertPembayaran(db, { id, tanggal, nominal, cara }) {
+  await db.query('INSERT INTO pembayaran (pesanan_id, tanggal, nominal, cara) VALUES ($1, $2, $3, $4)', [id, tanggal, nominal, cara]);
+}
+export async function updateStatusBayar(db, id, status) {
+  await db.query('UPDATE pesanan SET status_bayar = $2 WHERE id = $1', [id, status]);
+}

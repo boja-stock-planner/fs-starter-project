@@ -18,3 +18,10 @@ export function useCreatePesanan() {
   return useMutation({ mutationFn: async ({ pesanan, kunci }) => (await httpClient.post('/pesanan', pesanan, { headers: { 'Idempotency-Key': kunci } })).data.data,
     onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
 }
+export function useChangePesanan(id) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async ({ aksi, body }) => {
+    if (aksi === 'batal') return (await httpClient.post(`/pesanan/${id}/batal`, body)).data;
+    return (await httpClient.patch(`/pesanan/${id}`, body)).data;
+  }, onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+}

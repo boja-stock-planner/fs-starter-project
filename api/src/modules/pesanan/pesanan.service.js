@@ -1,7 +1,8 @@
 import { withTransaction } from '../../shared/db.js';
 import { conflict, notFound, validationError } from '../../shared/httpError.js';
-import { PERSEN_PENUH } from './pesanan.rules.js';
-import { findPemesan, findPesanan, findProduk, insertPesanan, lockPermintaan, nextNomor, savePermintaan } from './pesanan.repo.js';
+import { recordCatatan } from '../../shared/catatanWriter.js';
+import { PERSEN_PENUH, calculateStatusBayar } from './pesanan.rules.js';
+import { findPemesan, findPesanan, findProduk, insertPesanan, lockPermintaan, nextNomor, savePermintaan, lockPesanan, replaceBaris, cancelPesanan } from './pesanan.repo.js';
 
 export async function readPesanan(db, id) {
   const pesanan = await findPesanan(db, id);
@@ -50,5 +51,40 @@ export async function createPesanan(pool, request, identitas) {
     const respons = await createNota(db, request);
     await savePermintaan(db, { ...identitas, respons });
     return respons;
+  });
+}
+
+async function readLockedPesanan(db, id) {
+  if (!await lockPesanan(db, id)) throw notFound('Nota tidak ditemukan.');
+  const pesanan = await readPesanan(db, id);
+  if (pesanan.statusKirim === 'batal') throw conflict('Nota yang sudah dibatalkan tidak bisa diubah.');
+  return pesanan;
+}
+async function auditPesanan(db, { sebelum, sesudah, alasan, oleh, aksi }) {
+  return recordCatatan(db, { bagian: 'Pesanan', aksi, objekId: sebelum.id, sebelum, sesudah, alasan, oleh });
+}
+export async function correctPesanan(pool, { id, request, oleh }) {
+  return withTransaction(pool, async (db) => {
+    const sebelum = await readLockedPesanan(db, id);
+    if (sebelum.statusKirim === 'dikirim') throw conflict('Nota yang sudah dikirim tidak bisa dikoreksi jumlahnya. Batalkan lalu buat ulang.');
+    const { baris } = await prepareBaris(db, { pemesanId: sebelum.pemesan.id, baris: request.baris });
+    const diperbaiki = baris.map((row) => ({ ...row, harga: sebelum.baris.find((lama) => lama.produkId === row.produkId)?.harga ?? row.harga }));
+    const subtotal = diperbaiki.reduce((jumlah, row) => jumlah + row.qty * row.harga, 0);
+    const dibayar = sebelum.pembayaran.reduce((jumlah, row) => jumlah + row.nominal, 0);
+    if (subtotal < sebelum.diskon || subtotal - sebelum.diskon + sebelum.ongkir < dibayar) throw validationError({ baris: 'Total nota lebih kecil dari diskon atau pembayaran.' });
+    await replaceBaris(db, { id, baris: diperbaiki, statusBayar: calculateStatusBayar(dibayar, subtotal - sebelum.diskon + sebelum.ongkir) });
+    const sesudah = await readPesanan(db, id);
+    const catatanId = await auditPesanan(db, { sebelum, sesudah, alasan: request.alasan, oleh, aksi: 'Pesanan dikoreksi' });
+    return { data: sesudah, meta: { catatanId: Number(catatanId) } };
+  });
+}
+export async function cancelNota(pool, { id, alasan, oleh }) {
+  return withTransaction(pool, async (db) => {
+    const sebelum = await readLockedPesanan(db, id);
+    if (sebelum.statusKirim === 'dikirim') throw conflict('Nota yang sudah dikirim tidak bisa dibatalkan.');
+    await cancelPesanan(db, id);
+    const sesudah = await readPesanan(db, id);
+    const catatanId = await auditPesanan(db, { sebelum, sesudah, alasan, oleh, aksi: 'Pesanan dibatalkan' });
+    return { data: sesudah, meta: { catatanId: Number(catatanId) } };
   });
 }

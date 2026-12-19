@@ -81,4 +81,47 @@ describe('pesanan', () => {
     expect(response.body.data.cekStok).toEqual([expect.objectContaining({ produkId: 'AL', cukup: false })]);
   });
 
+  it('mencatat koreksi dengan alasan dan menaikkan revisi dalam transaksi', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'koreksi-uji').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 10 }] });
+    const id = dibuat.body.data.id;
+    const url = `/api/v1/pesanan/${id}`;
+    expect((await request(app).patch(url).set('Cookie', cookie).send({ baris: [{ produkId: 'AL', qty: 5 }] })).status).toBe(400);
+    const response = await request(app).patch(url).set('Cookie', cookie).send({ baris: [{ produkId: 'AL', qty: 5 }], alasan: 'Salah ketik' });
+    expect(response.status).toBe(200);
+    expect(response.body.data.revisi).toBe(1);
+    expect(response.body.meta.catatanId).toBeTruthy();
+    const catatan = (await db.query('SELECT * FROM catatan WHERE objek_id = $1', [id])).rows;
+    expect(catatan).toHaveLength(1);
+    expect(catatan[0]).toMatchObject({ alasan: 'Salah ketik', bagian: 'Pesanan', aksi: 'Pesanan dikoreksi' });
+    expect(Number(catatan[0].sebelum.baris[0].qty)).toBe(10);
+    expect(Number(catatan[0].sesudah.baris[0].qty)).toBe(5);
+  });
+  it('menolak pembatalan dan koreksi nota yang sudah dikirim', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'dikirim-uji').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 10 }] });
+    const id = dibuat.body.data.id;
+    await db.query("UPDATE pesanan SET status_kirim = 'dikirim' WHERE id = $1", [id]);
+    expect((await request(app).patch(`/api/v1/pesanan/${id}`).set('Cookie', cookie).send({ baris: [{ produkId: 'AL', qty: 5 }], alasan: 'Salah' })).status).toBe(409);
+    expect((await request(app).post(`/api/v1/pesanan/${id}/batal`).set('Cookie', cookie).send({ alasan: 'Batal' })).status).toBe(409);
+  });
+  it('mencatat pembatalan dan menolak perubahan selanjutnya', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'batal-uji').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 10 }] });
+    const id = dibuat.body.data.id;
+    const url = `/api/v1/pesanan/${id}/batal`;
+    expect((await request(app).post(url).set('Cookie', cookie).send({})).status).toBe(400);
+    expect((await request(app).post(url).set('Cookie', cookie).send({ alasan: 'Mitra membatalkan' })).status).toBe(200);
+    expect((await request(app).post(url).set('Cookie', cookie).send({ alasan: 'Mitra membatalkan' })).status).toBe(409);
+    expect((await request(app).patch(`/api/v1/pesanan/${id}`).set('Cookie', cookie).send({ baris: [{ produkId: 'AL', qty: 5 }], alasan: 'Salah' })).status).toBe(409);
+    expect((await db.query("SELECT count(*)::int AS jumlah FROM catatan WHERE objek_id = $1 AND aksi = 'Pesanan dibatalkan'", [id])).rows[0].jumlah).toBe(1);
+  });
+
+  it('menghitung ulang status bayar ketika koreksi mengubah total', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'koreksi-bayar').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 2 }] });
+    const id = dibuat.body.data.id;
+    await db.query("INSERT INTO pembayaran (pesanan_id, tanggal, nominal, cara) VALUES ($1, '2026-12-16', $2, 'transfer')", [id, dibuat.body.data.total / 2]);
+    await db.query("UPDATE pesanan SET status_bayar = 'sebagian' WHERE id = $1", [id]);
+    const response = await request(app).patch(`/api/v1/pesanan/${id}`).set('Cookie', cookie).send({ baris: [{ produkId: 'AL', qty: 1 }], alasan: 'Jumlah salah' });
+    expect(response.status).toBe(200);
+    expect(response.body.data.statusBayar).toBe('lunas');
+  });
+
 });

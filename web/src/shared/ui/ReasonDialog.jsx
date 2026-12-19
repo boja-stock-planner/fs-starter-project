@@ -23,8 +23,8 @@ export function ReasonDialog({ open, title, description, onConfirm, onCancel, pe
       }}
     >
       <DialogPortal>
-        <DialogOverlay className="dialog-overlay" />
-        <DialogContent className="dialog-content">
+        <DialogOverlay className="dialog-overlay reason-dialog-overlay" />
+        <DialogContent className="dialog-content reason-dialog-content">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
           <form

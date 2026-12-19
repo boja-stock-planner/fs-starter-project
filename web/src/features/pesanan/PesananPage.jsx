@@ -6,6 +6,7 @@ import { Badge } from '../../shared/ui/badge.jsx';
 import { toast } from '../../shared/ui/Toaster.jsx';
 import { BAYAR_LABELS, KIRIM_LABELS } from './pesanan.copy.js';
 import { OrderForm } from './OrderForm.jsx';
+import { OrderActions } from './OrderActions.jsx';
 import { useDetailPesanan, usePesanan, usePilihanPesanan } from './pesananApi.js';
 
 const rupiah = (jumlah) => `Rp ${new Intl.NumberFormat('id-ID').format(jumlah)}`;
@@ -14,7 +15,7 @@ function OrderDetail({ id }) {
   if (detail.isPending) return <p>Memuat…</p>;
   if (detail.isError) return <p role="alert">Nota tidak ditemukan.</p>;
   const pesanan = detail.data;
-  return <><p>Nota No. {pesanan.no} · {pesanan.pemesan.nama}</p><p>{pesanan.tanggal} · {KIRIM_LABELS[pesanan.statusKirim]} · {BAYAR_LABELS[pesanan.statusBayar]}</p>{pesanan.baris.map((row) => <p key={row.produkId}>{row.nama}: {row.qty} {row.unit} × {rupiah(row.harga)}</p>)}<p>Diskon {rupiah(pesanan.diskon)} · Ongkir {rupiah(pesanan.ongkir)}</p><p>Total {rupiah(pesanan.total)}</p>{pesanan.pembayaran.map((row, index) => <p key={`${row.tanggal}-${index}`}>Pembayaran {row.tanggal}: {rupiah(row.nominal)} · {row.cara}</p>)}{pesanan.catatan && <p>Catatan: {pesanan.catatan}</p>}</>;
+  return <><p>Nota No. {pesanan.no} · {pesanan.pemesan.nama}</p><p>{pesanan.tanggal} · {KIRIM_LABELS[pesanan.statusKirim]} · {BAYAR_LABELS[pesanan.statusBayar]}</p>{pesanan.baris.map((row) => <p key={row.produkId}>{row.nama}: {row.qty} {row.unit} × {rupiah(row.harga)}</p>)}<p>Diskon {rupiah(pesanan.diskon)} · Ongkir {rupiah(pesanan.ongkir)}</p><p>Total {rupiah(pesanan.total)}</p>{pesanan.pembayaran.map((row, index) => <p key={`${row.tanggal}-${index}`}>Pembayaran {row.tanggal}: {rupiah(row.nominal)} · {row.cara}</p>)}{pesanan.catatan && <p>Catatan: {pesanan.catatan}</p>}<OrderActions pesanan={pesanan} /></>;
 }
 function FilterDrawer({ filter, setFilter }) {
   const pilihan = usePilihanPesanan();

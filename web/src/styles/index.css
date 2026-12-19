@@ -309,7 +309,8 @@ h1 {
   background: var(--surface);
   color: var(--ink);
 }
-.button-primary {
+.button-primary,
+.button.button-primary {
   border: 0;
   border-radius: 999px;
   padding: 10px 16px;
@@ -524,6 +525,8 @@ h1 {
   }
 }
 
+.reason-dialog-overlay { z-index: 51; }
+.reason-dialog-content { z-index: 52; }
 .drawer { position: fixed; z-index: 50; top: 0; right: 0; height: 100vh; width: min(560px, 100%); overflow: auto; padding: 24px; background: var(--bg); }
 .data-table { width: 100%; border-collapse: collapse; }
 .data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }

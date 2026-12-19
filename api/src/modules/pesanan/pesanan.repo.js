@@ -59,3 +59,15 @@ export async function findPesananList(db, filter, pagination) {
   const totals = await db.query(`${base} SELECT count(*)::int AS total, COALESCE(SUM(total), 0)::float8 AS "jumlahNilai" FROM daftar`, values);
   return { rows, ...totals.rows[0] };
 }
+export async function lockPesanan(db, id) {
+  const { rows } = await db.query('SELECT id FROM pesanan WHERE id::text = $1 FOR UPDATE', [id]);
+  return rows[0];
+}
+export async function replaceBaris(db, { id, baris, statusBayar }) {
+  await db.query('DELETE FROM pesanan_baris WHERE pesanan_id = $1', [id]);
+  for (const row of baris) await db.query('INSERT INTO pesanan_baris (pesanan_id, produk_id, qty, unit, harga) VALUES ($1, $2, $3, $4, $5)', [id, row.produkId, row.qty, row.unit, row.harga]);
+  await db.query('UPDATE pesanan SET revisi = revisi + 1, status_bayar = $2 WHERE id = $1', [id, statusBayar]);
+}
+export async function cancelPesanan(db, id) {
+  await db.query("UPDATE pesanan SET status_kirim = 'batal', revisi = revisi + 1 WHERE id = $1", [id]);
+}

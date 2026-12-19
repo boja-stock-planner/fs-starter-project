@@ -29,3 +29,36 @@ it('mencatat pesanan dengan satu kunci permintaan', async () => {
   await waitFor(() => expect(submitted?.body.baris).toEqual([{ produkId: 'AL', qty: 5 }]));
   expect(submitted.kunci).toBeTruthy();
 });
+it('membatalkan nota dengan alasan dari detail', async () => {
+  let alasan;
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [{ id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, ringkas: 'Rempah', total: 500, statusKirim: 'baru', statusBayar: 'belum' }], meta: { page: 1, limit: 20, total: 1, jumlahNilai: 500 } })),
+    http.get('/api/v1/pesanan/nota', () => HttpResponse.json({ data: { id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, baris: [{ produkId: 'AL', nama: 'Rempah', qty: 5, unit: 'pcs', harga: 100 }], pembayaran: [], diskon: 0, ongkir: 0, total: 500, statusKirim: 'baru', statusBayar: 'belum' } })),
+    http.post('/api/v1/pesanan/nota/batal', async ({ request }) => {
+      alasan = (await request.json()).alasan;
+      return HttpResponse.json({ data: { statusKirim: 'batal' } });
+    }),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Lihat nota' }))[0]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Batalkan nota' }));
+  fireEvent.change(screen.getByLabelText(/Alasan/), { target: { value: 'Mitra membatalkan' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi' }));
+  await waitFor(() => expect(alasan).toBe('Mitra membatalkan'));
+});
+it('mengirim koreksi jumlah beserta alasan', async () => {
+  let koreksi;
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [{ id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, ringkas: 'Rempah', total: 500, statusKirim: 'baru', statusBayar: 'belum' }], meta: { page: 1, limit: 20, total: 1, jumlahNilai: 500 } })),
+    http.get('/api/v1/pesanan/nota', () => HttpResponse.json({ data: { id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, baris: [{ produkId: 'AL', nama: 'Rempah', qty: 5, unit: 'pcs', harga: 100 }], pembayaran: [], diskon: 0, ongkir: 0, total: 500, statusKirim: 'baru', statusBayar: 'belum' } })),
+    http.patch('/api/v1/pesanan/nota', async ({ request }) => { koreksi = await request.json(); return HttpResponse.json({ data: {} }); }),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Lihat nota' }))[0]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Koreksi' }));
+  fireEvent.change(screen.getByLabelText('Jumlah Rempah'), { target: { value: '3' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan koreksi' }));
+  fireEvent.change(screen.getByLabelText(/Alasan/), { target: { value: 'Salah ketik' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi' }));
+  await waitFor(() => expect(koreksi).toEqual({ baris: [{ produkId: 'AL', qty: 3 }], alasan: 'Salah ketik' }));
+});

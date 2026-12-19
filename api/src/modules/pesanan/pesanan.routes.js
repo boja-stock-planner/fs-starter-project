@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { validationError } from '../../shared/httpError.js';
 import { parsePagination, toPaginationMeta } from '../../shared/pagination.js';
 import { findPesananList } from './pesanan.repo.js';
-import { validateQuery, validatePesanan } from './pesanan.schema.js';
-import { createPesanan, readPesanan } from './pesanan.service.js';
+import { validateQuery, validatePesanan, validateKoreksi, validateBatal } from './pesanan.schema.js';
+import { createPesanan, readPesanan, correctPesanan, cancelNota } from './pesanan.service.js';
 
 const CREATED_STATUS = 201;
 export function pesananRoutes(db) {
@@ -20,6 +20,8 @@ export function pesananRoutes(db) {
     const pesanan = await createPesanan(db, validatePesanan(req.body), { akunId: req.user.sub, kunci });
     res.status(CREATED_STATUS).json({ data: pesanan });
   });
+  router.patch('/:id', async (req, res) => res.json(await correctPesanan(db, { id: req.params.id, request: validateKoreksi(req.body), oleh: req.user.sub })));
+  router.post('/:id/batal', async (req, res) => res.json(await cancelNota(db, { id: req.params.id, alasan: validateBatal(req.body).alasan, oleh: req.user.sub })));
   router.get('/:id', async (req, res) => res.json({ data: await readPesanan(db, req.params.id) }));
   return router;
 }

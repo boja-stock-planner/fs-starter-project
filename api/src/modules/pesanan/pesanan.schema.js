@@ -2,13 +2,14 @@ import Joi from 'joi';
 import { validationError } from '../../shared/httpError.js';
 import { PERSEN_PENUH } from './pesanan.rules.js';
 
+const barisSchema = Joi.array().items(Joi.object({
+  produkId: Joi.string().required(),
+  qty: Joi.number().positive().required(),
+})).unique('produkId').min(1).required();
 const schema = Joi.object({
   pemesanId: Joi.string().guid().required(),
   tanggal: Joi.string().isoDate().required(),
-  baris: Joi.array().items(Joi.object({
-    produkId: Joi.string().required(),
-    qty: Joi.number().positive().required(),
-  })).unique('produkId').min(1).required(),
+  baris: barisSchema,
   diskon: Joi.object({ nilai: Joi.number().min(0).required(), satuan: Joi.string().valid('%', 'rp').required() }),
   kurir: Joi.string().allow(''),
   ongkir: Joi.number().integer().min(0),
@@ -34,5 +35,18 @@ const querySchema = Joi.object({
 export function validateQuery(query) {
   const { value, error } = querySchema.validate(query);
   if (error || (value.dari && value.sampai && value.dari > value.sampai)) throw validationError({ query: 'Periksa isian.' });
+  return value;
+}
+
+const koreksiSchema = Joi.object({ baris: barisSchema, alasan: Joi.string().trim().required() });
+const batalSchema = Joi.object({ alasan: Joi.string().trim().required() });
+export function validateKoreksi(body) {
+  const { value, error } = koreksiSchema.validate(body, { convert: false });
+  if (error) throw validationError({ [error.details[0].path[0]]: 'Periksa isian.' });
+  return value;
+}
+export function validateBatal(body) {
+  const { value, error } = batalSchema.validate(body, { convert: false });
+  if (error) throw validationError({ alasan: 'Alasan wajib diisi.' });
   return value;
 }

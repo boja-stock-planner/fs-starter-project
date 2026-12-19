@@ -13,10 +13,12 @@ const INTENT_KEYWORDS = [
   ['data_produksi', ['bahan', 'giling', 'jadwal', 'selesai', 'stok', 'gudang', 'perlu dibuat', 'produksi']],
 ];
 
-function classifyQuestion(text) {
+function classifyQuestion(text, skenario) {
+  if (skenario === 'ambigu') return { intent: null, skor: MOCK_INTENT_SKOR, model: 'mock-keyword', aksi: 'tanya_balik', pilihan: ['data_produksi', 'data_perkiraan'] };
+  if (skenario === 'resep') return { intent: 'data_resep', skor: MOCK_INTENT_SKOR, model: 'mock-keyword', aksi: 'jawab', pilihan: [] };
   const question = text.toLowerCase();
   const match = INTENT_KEYWORDS.find(([, keywords]) => keywords.some((keyword) => question.includes(keyword)));
-  return { intent: match?.[0] || 'luar', skor: MOCK_INTENT_SKOR, model: 'mock-keyword' };
+  return { intent: match?.[0] || 'luar', skor: MOCK_INTENT_SKOR, model: 'mock-keyword', aksi: 'jawab', pilihan: [] };
 }
 
 function requestForecast() {
@@ -55,7 +57,7 @@ export function createMockMlClient(config = {}) {
       return { isReady: true, modelForecast: 'mock', modelIntent: 'mock-keyword' };
     },
     async requestForecast() { await simulateSkenario(config, false); return requestForecast(); },
-    async classifyQuestion(text) { await simulateSkenario(config, false); return classifyQuestion(text); },
+    async classifyQuestion(text) { await simulateSkenario(config, false); return classifyQuestion(text, config.mlMockSkenario); },
     async askQuestion(question) { await simulateSkenario(config, true); return askQuestion(question); },
   };
 }

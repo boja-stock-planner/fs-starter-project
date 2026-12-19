@@ -1150,7 +1150,7 @@ GET /catatan?bagian=Pesanan&page=1
 |---|---|---|---|
 | `GET /health` | – | `{ "ok": true, "modelForecast": "holt-v3", "modelIntent": "tfidf-logreg-v2" }` | – |
 | `POST /forecast` | §5.4 | §5.4 | `422` data kosong · `500` |
-| `POST /classify` | `{ "text" }` | `{ "intent", "skor", "model" }` | `422` text kosong |
+| `POST /classify` | `{ "text" }` | `{ "intent": string atau null, "skor": number, "model": string, "aksi": "jawab" atau "tanya_balik", "pilihan": string[] }` (sesuai AE; pilihan berisi dua intent saat tanya balik) | `422` text kosong |
 | `POST /ask` | A.10 | A.10 | `429 AI_QUOTA` · `504 AI_TIMEOUT` |
 
 Express memanggil `/health` saat start dan tiap 10 menit (sekalian membangunkan service Render).

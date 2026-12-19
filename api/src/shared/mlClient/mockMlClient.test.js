@@ -23,6 +23,15 @@ describe('mock ML client', () => {
 
 afterEach(() => vi.useRealTimers());
 describe('mock scenarios', () => {
+  it('exposes AE classification fields and selectable scenarios', async () => {
+    const normal = await client.classifyQuestion('omzet');
+    expect(normal).toMatchObject({ intent: 'data_bisnis', aksi: 'jawab', pilihan: [] });
+    const ambigu = await createMockMlClient({ mlMockSkenario: 'ambigu' }).classifyQuestion('itu');
+    expect(ambigu).toMatchObject({ intent: null, aksi: 'tanya_balik', pilihan: ['data_produksi', 'data_perkiraan'] });
+    expect(ambigu.skor).toBeLessThan(0.6);
+    expect(await createMockMlClient({ mlMockSkenario: 'resep' }).classifyQuestion('apa')).toMatchObject({ intent: 'data_resep', aksi: 'jawab', pilihan: [] });
+  });
+
   it('simulates quota exhaustion and service failure', async () => {
     const quota = createMockMlClient({ mlMockSkenario: 'kuota-habis', mlTimeoutMs: 100 });
     await expect(quota.askQuestion({ intent: 'data_produksi' })).rejects.toMatchObject({ status: 429, code: 'AI_QUOTA' });

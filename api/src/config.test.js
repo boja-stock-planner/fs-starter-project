@@ -20,6 +20,8 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ ...env, ML_MODE: 'lain' })).toThrow('ML_MODE');
     expect(loadConfig(env).mlMockSkenario).toBe('normal');
     expect(() => loadConfig({ ...env, ML_MOCK_SKENARIO: 'lain' })).toThrow('ML_MOCK_SKENARIO');
+    expect(loadConfig({ ...env, ML_MOCK_SKENARIO: 'ambigu' }).mlMockSkenario).toBe('ambigu');
+    expect(loadConfig({ ...env, ML_MOCK_SKENARIO: 'resep' }).mlMockSkenario).toBe('resep');
   });
 
   it('reports invalid environment names', () => {

@@ -11,6 +11,24 @@ afterEach(() => {
   server.resetHandlers();
 });
 afterAll(() => server.close());
+it('sends the original question with the selected intent', async () => {
+  const requests = [];
+  server.use(http.post('/api/v1/ai/tanya', async ({ request }) => {
+    const body = await request.json();
+    requests.push(body);
+    return HttpResponse.json({ data: body.intent
+      ? { intent: body.intent, status: 'template', jawaban: 'Jawaban', sumber: [] }
+      : { intent: null, status: 'tanya_balik', jawaban: 'Maksudnya?', pilihan: ['data_produksi', 'data_perkiraan'], sumber: [] } });
+  }));
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Tanya AI' }), { target: { value: 'Bagaimana itu?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Perkiraan pesanan' }));
+  expect(await screen.findByText('Jawaban')).toBeInTheDocument();
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toMatchObject({ pertanyaan: 'Bagaimana itu?', intent: 'data_perkiraan' });
+});
 it.each([
   [
     429,

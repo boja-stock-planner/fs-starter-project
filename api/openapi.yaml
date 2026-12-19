@@ -817,6 +817,13 @@ paths:
           application/json:
             schema:
               type: object
+              required: [pertanyaan, halaman]
+              properties:
+                pertanyaan: { type: string, maxLength: 500 }
+                halaman: { type: string }
+                intent:
+                  type: string
+                  enum: [data_produksi, data_perkiraan, data_bisnis, cara_sop, data_resep, luar]
             example:
               pertanyaan: Kenapa Rempah Pagi harus dibuat 2.500?
               halaman: beranda

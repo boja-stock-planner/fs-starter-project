@@ -8,7 +8,8 @@ const SUGGESTIONS = [
   'Racikan apa yang paling naik?',
   'Resep rendang dong',
 ];
-function ChatPanel({ messages, pending }) {
+const INTENT_LABELS = { data_produksi: 'Saran produksi', data_perkiraan: 'Perkiraan pesanan', data_bisnis: 'Penjualan dan tagihan', cara_sop: 'Cara dan SOP', data_resep: 'Resep', luar: 'Di luar konteks' };
+function ChatPanel({ messages, pending, ask }) {
   return (
     <div aria-live="polite">
       {!messages.length && (
@@ -22,6 +23,11 @@ function ChatPanel({ messages, pending }) {
         <div key={index}>
           <p>{message.pertanyaan}</p>
           <p>{message.jawaban}</p>
+          {message.status === 'tanya_balik' && message.pilihan?.map((pilihan) => (
+            <button type="button" key={pilihan} disabled={pending} onClick={() => INTENT_LABELS[pilihan] ? ask(message.pertanyaan, pilihan) : ask(`${message.pertanyaan} ${pilihan}`)}>
+              {INTENT_LABELS[pilihan] ?? pilihan}
+            </button>
+          ))}
           <p>Golongan: {message.intent}</p>
           <p>
             Hasil AI, bisa saja keliru.{' '}
@@ -73,7 +79,7 @@ function AiErrorCard({ mutation, ask }) {
       <p>
         {mutation.error.response?.data?.error?.message ?? TANYA_AI_COPY.error}
       </p>
-      <button type="button" onClick={() => ask(mutation.variables.pertanyaan)}>
+      <button type="button" onClick={() => ask(mutation.variables.pertanyaan, mutation.variables.intent)}>
         Coba lagi
       </button>
     </div>
@@ -85,11 +91,11 @@ export function TanyaAiPanel() {
   const [messages, setMessages] = useState([]);
   const location = useLocation();
   const mutation = useTanyaAi();
-  const ask = (pertanyaan) => {
+  const ask = (pertanyaan, intent) => {
     if (!pertanyaan.trim()) return;
     const halaman = location.pathname.split('/')[1] || 'beranda';
     mutation.mutate(
-      { pertanyaan, halaman },
+      { pertanyaan, halaman, ...(intent && { intent }) },
       {
         onSuccess: (answer) => {
           setMessages((previous) => [...previous, { pertanyaan, ...answer }]);
@@ -116,7 +122,7 @@ export function TanyaAiPanel() {
           Membaca: perkiraan, isi gudang, riwayat pesanan, dan hitungan produksi
           di aplikasi ini. Pertanyaan resep dijawab langsung oleh aplikasi.
         </p>
-        <ChatPanel messages={messages} pending={mutation.isPending} />
+        <ChatPanel messages={messages} pending={mutation.isPending} ask={ask} />
         {mutation.isError && <AiErrorCard mutation={mutation} ask={ask} />}
         <SuggestedQuestions ask={ask} />
         <QuestionForm

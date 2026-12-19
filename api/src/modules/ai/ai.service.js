@@ -2,6 +2,7 @@ import { mlResponseError, mlTimeout, mlUnavailable } from '../../shared/mlClient
 import { buildKonteksBisnis, buildKonteksPerkiraan, buildKonteksProduksi, findAiNames, findAiRecipe, findRecipeSecrets, insertAiHistory } from './ai.repo.js';
 import { getTodayWib } from '../../shared/tanggalWib.js';
 import { ensureGrounded, findAiFilter, redactContextNames, redactRecipeSecrets } from './ai.rules.js';
+const MIN_INTENT_SCORE = 0.6;
 async function askGrounded(db, mlClient, { request, classification, filter, secrets }) {
   const builders = { data_produksi: buildKonteksProduksi, data_perkiraan: buildKonteksPerkiraan, data_bisnis: buildKonteksBisnis };
   const konteks = builders[classification.intent] ? await builders[classification.intent](db, filter) : {};
@@ -53,7 +54,7 @@ export async function recordFailedAi(
 async function classifySafeQuestion(db, mlClient, request) {
   const secrets = await findRecipeSecrets(db);
   const pertanyaan = redactRecipeSecrets(request.pertanyaan, secrets);
-  const classification = await mlClient.classifyQuestion(pertanyaan);
+  const classification = request.intent ? { intent: request.intent, skor: null } : await mlClient.classifyQuestion(pertanyaan);
   return { pertanyaan, classification, secrets };
 }
 function describeFilter(answer, { classification, filter, daftar }) {
@@ -64,6 +65,8 @@ function describeFilter(answer, { classification, filter, daftar }) {
   return { ...answer, jawaban: `Untuk ${filter.dari} sampai ${filter.sampai}, ${produk}, ${pemesan}: ${answer.jawaban}` };
 }
 async function answerFiltered(db, mlClient, { request, classification, filter, daftar, secrets }) {
+  if (classification.aksi === 'tanya_balik' || (classification.skor !== null && classification.skor < MIN_INTENT_SCORE)) return { status: 'tanya_balik', jawaban: 'Maksudnya yang mana?', pilihan: classification.pilihan, sumber: [] };
+  if (classification.intent === 'luar') return { status: 'ditolak', jawaban: 'Maaf, saya hanya bisa membantu soal perkiraan pesanan, isi gudang, rencana produksi, resep, penjualan dan tagihan, serta cara memakai aplikasi Boja Factory.', sumber: [] };
   if (filter.pilihanProduk) return { status: 'tanya_balik', jawaban: 'Produk mana yang dimaksud?', pilihan: filter.pilihanProduk, sumber: [] };
   if (filter.pilihanPemesan) return { status: 'tanya_balik', jawaban: 'Pemesan mana yang dimaksud?', pilihan: filter.pilihanPemesan, sumber: [] };
   if (classification.intent === 'data_resep') return answerRecipe(db, filter);

@@ -31,3 +31,11 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Keputusan: bahan kemasan tidak ditampilkan sebagai komposisi; satuan mengikuti jenis produk, `g/sachet` atau `kg/kg`.
 - RAGU: format jawaban resep memakai daftar seluruh bahan karena pertanyaan per bahan atau perbandingan belum mempunyai aturan penyaringan khusus.
 - Pemeriksaan: `npm run check` lulus (API 219 tes; web 83 tes, 3 todo yang sudah ada).
+
+## A4 — Tanya balik intent ambigu
+
+- Menambahkan `intent` opsional pada kontrak permintaan dan validasi enam intent. Klasifikasi ambigu atau skor di bawah 0,60 menghasilkan tombol tanpa `/ask`; pilihan mengirim ulang pertanyaan dan intent serta menyimpan kedua langkah di riwayat.
+- Tes API dan web semula gagal lalu lulus. Tes API juga memeriksa isi resep tidak dikirim ke ML dan intent `luar` ditolak tanpa model jawaban.
+- Keputusan: mengikuti `aksi` dan `pilihan` respons AE untuk mendeteksi selisih skor karena skor kandidat kedua tidak tersedia. Skor normal mock disesuaikan menjadi 0,91; skenario ambigu tetap 0,5.
+- RAGU: selisih 0,15 tidak dapat diperiksa ulang di Express dengan kontrak AE sekarang; keputusan tersebut bergantung pada `aksi` dari AE.
+- Pemeriksaan: `npm run check` lulus (API 221 tes; web 84 tes, 3 todo yang sudah ada).

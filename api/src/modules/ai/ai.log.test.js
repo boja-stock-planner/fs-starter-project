@@ -81,3 +81,35 @@ it('answers recipes locally without sending recipe contents to ML or history', a
   const history = await db.query('SELECT pertanyaan, jawaban FROM ai_riwayat ORDER BY waktu DESC LIMIT 1');
   expect(JSON.stringify(history.rows)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
 });
+
+it('asks for an intent and routes the selected intent on the next request', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  const mock = createMockMlClient({ mlMockSkenario: 'ambigu' });
+  const classifyQuestion = vi.fn(mock.classifyQuestion);
+  const askQuestion = vi.fn(mock.askQuestion);
+  app.locals.mlClient = { ...mock, classifyQuestion, askQuestion };
+  const pertanyaan = 'Bagaimana RahasiaBahanUnik 87654.321?';
+  const first = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan, halaman: 'beranda' });
+  expect(first.body.data).toMatchObject({ status: 'tanya_balik', pilihan: ['data_produksi', 'data_perkiraan'] });
+  expect(askQuestion).not.toHaveBeenCalled();
+  const second = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan, halaman: 'beranda', intent: 'data_perkiraan' });
+  expect(second.status).toBe(200);
+  expect(second.body.data.intent).toBe('data_perkiraan');
+  expect(classifyQuestion).toHaveBeenCalledTimes(1);
+  expect(askQuestion).toHaveBeenCalledOnce();
+  expect(JSON.stringify([classifyQuestion.mock.calls, askQuestion.mock.calls])).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+  const history = await db.query('SELECT intent, status FROM ai_riwayat WHERE id IN ($1, $2) ORDER BY waktu', [first.body.data.id, second.body.data.id]);
+  expect(history.rows).toHaveLength(2);
+  expect(history.rows[0].status).toBe('tanya_balik');
+  expect(history.rows[1].intent).toBe('data_perkiraan');
+});
+
+it('rejects a confident out-of-context intent without calling the answer model', async () => {
+  const mock = createMockMlClient();
+  const askQuestion = vi.fn(mock.askQuestion);
+  app.locals.mlClient = { ...mock, askQuestion };
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Siapa presiden Indonesia?', halaman: 'beranda' });
+  expect(response.body.data.status).toBe('ditolak');
+  expect(askQuestion).not.toHaveBeenCalled();
+});

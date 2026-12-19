@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { mlResponseError, mlTimeout, mlUnavailable } from './mlErrors.js';
 
-const MOCK_INTENT_SKOR = 0.5;
+const MOCK_INTENT_SKOR = 0.91;
+const MOCK_AMBIGU_SKOR = 0.5;
 const forecast = JSON.parse(readFileSync(new URL('./fixtures/forecast.json', import.meta.url), 'utf8'));
 const PENOLAKAN = 'Maaf, saya hanya bisa membantu soal perkiraan pesanan, isi gudang, rencana produksi, resep, penjualan dan tagihan, serta cara memakai aplikasi Boja Factory.';
 const JAWABAN_CONTOH = 'Ini jawaban contoh. Tanya AI asli akan menjawab memakai data di aplikasi setelah layanan AI tersambung.';
@@ -14,7 +15,7 @@ const INTENT_KEYWORDS = [
 ];
 
 function classifyQuestion(text, skenario) {
-  if (skenario === 'ambigu') return { intent: null, skor: MOCK_INTENT_SKOR, model: 'mock-keyword', aksi: 'tanya_balik', pilihan: ['data_produksi', 'data_perkiraan'] };
+  if (skenario === 'ambigu') return { intent: null, skor: MOCK_AMBIGU_SKOR, model: 'mock-keyword', aksi: 'tanya_balik', pilihan: ['data_produksi', 'data_perkiraan'] };
   if (skenario === 'resep') return { intent: 'data_resep', skor: MOCK_INTENT_SKOR, model: 'mock-keyword', aksi: 'jawab', pilihan: [] };
   const question = text.toLowerCase();
   const match = INTENT_KEYWORDS.find(([, keywords]) => keywords.some((keyword) => question.includes(keyword)));

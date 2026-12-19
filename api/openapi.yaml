@@ -850,6 +850,24 @@ paths:
         "429": *a1
         "501": *a2
         "504": *a1
+  /api/v1/ai/riwayat:
+    get:
+      summary: Riwayat Tanya AI terbaru
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        "200":
+          description: Riwayat dan metadata paginasi
+          content:
+            application/json:
+              example:
+                data: [{ id: '…', pertanyaan: 'Bagaimana produksi?', intent: data_produksi, status: template, jawaban: '…', sumber: [saran-produksi], waktu: '2026-12-19T00:00:00Z' }]
+                meta: { page: 1, limit: 20, total: 1 }
+        "400": *a1
+        "401": *a1
   /api/v1/pesanan:
     get:
       summary: Daftar nota

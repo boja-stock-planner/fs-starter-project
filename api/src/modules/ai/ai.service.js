@@ -1,18 +1,23 @@
 import { mlResponseError, mlTimeout, mlUnavailable } from '../../shared/mlClient/mlErrors.js';
 import { buildKonteksBisnis, buildKonteksPerkiraan, buildKonteksProduksi, findAiNames, findAiRecipe, findRecipeSecrets, insertAiHistory } from './ai.repo.js';
 import { getTodayWib } from '../../shared/tanggalWib.js';
-import { ensureGrounded, findAiFilter, redactContextNames, redactRecipeSecrets } from './ai.rules.js';
+import { ensureGrounded, findAiFilter, redactRecipeContent, redactRecipeSecrets } from './ai.rules.js';
 const MIN_INTENT_SCORE = 0.6;
 async function askGrounded(db, mlClient, { request, classification, filter, secrets }) {
   const builders = { data_produksi: buildKonteksProduksi, data_perkiraan: buildKonteksPerkiraan, data_bisnis: buildKonteksBisnis };
   const konteks = builders[classification.intent] ? await builders[classification.intent](db, filter) : {};
+  const safeContext = redactRecipeContent(konteks, secrets);
   const answer = await mlClient.askQuestion({
     pertanyaan: request.pertanyaan,
     halaman: request.halaman,
     intent: classification.intent,
-    konteks: redactContextNames(konteks, secrets),
+    konteks: safeContext,
   });
-  return ensureGrounded(answer, konteks, request.pertanyaan);
+  const grounded = ensureGrounded(answer, safeContext, request.pertanyaan);
+  if (!grounded.sumber?.length && builders[classification.intent]) {
+    grounded.sumber = Object.keys(konteks).map((key) => key === 'saran' ? 'saran-produksi' : key);
+  }
+  return grounded;
 }
 async function saveAiHistory(db, entry) {
   try {
@@ -22,8 +27,8 @@ async function saveAiHistory(db, entry) {
       pertanyaan: redactRecipeSecrets(entry.pertanyaan, secrets),
       halaman: redactRecipeSecrets(entry.halaman, secrets),
       jawaban: redactRecipeSecrets(entry.jawaban ?? '', secrets),
-      filter: redactContextNames(entry.filter ?? {}, secrets),
-      sumber: redactContextNames(entry.sumber ?? [], secrets),
+      filter: redactRecipeContent(entry.filter ?? {}, secrets),
+      sumber: redactRecipeContent(entry.sumber ?? [], secrets),
     };
     return await insertAiHistory(db, safeEntry);
   } catch {

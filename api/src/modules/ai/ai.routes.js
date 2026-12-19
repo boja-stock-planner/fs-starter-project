@@ -3,6 +3,8 @@ import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../shared/httpError.js';
 import { validateQuestion } from './ai.schema.js';
 import { askAi, recordFailedAi } from './ai.service.js';
+import { parsePagination, toPaginationMeta } from '../../shared/pagination.js';
+import { findAiHistory } from './ai.repo.js';
 const AI_REQUEST_LIMIT = 20;
 const AI_WINDOW_MS = 60000;
 const MAX_LOGGED_TEXT = 500;
@@ -28,6 +30,11 @@ export function aiRoutes(db) {
         next(error);
       }
     },
+  });
+  router.get('/riwayat', async (req, res) => {
+    const pagination = parsePagination(req.query);
+    const history = await findAiHistory(db, pagination);
+    res.json({ data: history.rows, meta: toPaginationMeta({ ...pagination, total: history.total }) });
   });
   router.post('/tanya', limitAi, async (req, res) => {
     let question;

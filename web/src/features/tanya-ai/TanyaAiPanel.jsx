@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Drawer } from '../../shared/ui/Drawer.jsx';
 import { TANYA_AI_COPY } from './tanya-ai.copy.js';
-import { useTanyaAi } from './tanya-aiApi.js';
+import { useAiHistory, useTanyaAi } from './tanya-aiApi.js';
 const SUGGESTIONS = [
   'Kenapa Original harus dibuat?',
   'Racikan apa yang paling naik?',
   'Resep rendang dong',
 ];
 const INTENT_LABELS = { data_produksi: 'Saran produksi', data_perkiraan: 'Perkiraan pesanan', data_bisnis: 'Penjualan dan tagihan', cara_sop: 'Cara dan SOP', data_resep: 'Resep', luar: 'Di luar konteks' };
+function IntentTag({ intent }) {
+  return intent ? <span>Golongan: {INTENT_LABELS[intent] ?? intent}</span> : null;
+}
 function ChatPanel({ messages, pending, ask }) {
   return (
     <div aria-live="polite">
@@ -28,17 +31,23 @@ function ChatPanel({ messages, pending, ask }) {
               {INTENT_LABELS[pilihan] ?? pilihan}
             </button>
           ))}
-          <p>Golongan: {message.intent}</p>
+          <IntentTag intent={message.intent} />
           <p>
             Hasil AI, bisa saja keliru.{' '}
             {message.sumber?.length > 0 &&
-              `Angka diambil dari: ${message.sumber.join(', ')}.`}
+              `Sumber: ${message.sumber.join(', ')}.`}
           </p>
         </div>
       ))}
       {pending && <p>Menulis…</p>}
     </div>
   );
+}
+function HistoryPanel({ history, page, setPage }) {
+  if (history.isPending) return <p>Memuat riwayat…</p>;
+  if (history.isError) return <p role="alert">Riwayat Tanya AI gagal dimuat.</p>;
+  if (!history.data.data.length) return <p>Belum ada riwayat Tanya AI.</p>;
+  return <><ChatPanel messages={history.data.data} pending={false} ask={() => {}} /><div><button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Sebelumnya</button><span>Halaman {page}</span><button type="button" disabled={page * history.data.meta.limit >= history.data.meta.total} onClick={() => setPage(page + 1)}>Berikutnya</button></div></>;
 }
 function SuggestedQuestions({ ask }) {
   return (
@@ -89,6 +98,9 @@ export function TanyaAiPanel() {
   const [open, setOpen] = useState(false);
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState([]);
+  const [tab, setTab] = useState('chat');
+  const [page, setPage] = useState(1);
+  const history = useAiHistory(page, open && tab === 'riwayat');
   const location = useLocation();
   const mutation = useTanyaAi();
   const ask = (pertanyaan, intent) => {
@@ -122,15 +134,18 @@ export function TanyaAiPanel() {
           Membaca: perkiraan, isi gudang, riwayat pesanan, dan hitungan produksi
           di aplikasi ini. Pertanyaan resep dijawab langsung oleh aplikasi.
         </p>
-        <ChatPanel messages={messages} pending={mutation.isPending} ask={ask} />
-        {mutation.isError && <AiErrorCard mutation={mutation} ask={ask} />}
-        <SuggestedQuestions ask={ask} />
-        <QuestionForm
+        <div><button type="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>Percakapan</button><button type="button" aria-pressed={tab === 'riwayat'} onClick={() => setTab('riwayat')}>Riwayat</button></div>
+        {tab === 'riwayat' ? <HistoryPanel history={history} page={page} setPage={setPage} /> : <>
+          <ChatPanel messages={messages} pending={mutation.isPending} ask={ask} />
+          {mutation.isError && <AiErrorCard mutation={mutation} ask={ask} />}
+          <SuggestedQuestions ask={ask} />
+          <QuestionForm
           question={question}
           setQuestion={setQuestion}
           ask={ask}
           pending={mutation.isPending}
-        />
+          />
+        </>}
       </Drawer>
     </>
   );

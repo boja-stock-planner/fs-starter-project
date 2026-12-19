@@ -62,6 +62,7 @@ it('states the default product filter for production questions', async () => {
   const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Berapa bahan produksi?', halaman: 'beranda' });
   expect(response.status).toBe(200);
   expect(response.body.data.jawaban).toContain('semua produk');
+  expect(response.body.data.sumber).toContain('saran-produksi');
 });
 
 it('answers recipes locally without sending recipe contents to ML or history', async () => {
@@ -112,4 +113,47 @@ it('rejects a confident out-of-context intent without calling the answer model',
   const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Siapa presiden Indonesia?', halaman: 'beranda' });
   expect(response.body.data.status).toBe('ditolak');
   expect(askQuestion).not.toHaveBeenCalled();
+});
+
+it('paginates history newest first and keeps recipe contents out of ML', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  const mock = createMockMlClient();
+  const classifyQuestion = vi.fn(mock.classifyQuestion);
+  const askQuestion = vi.fn(mock.askQuestion);
+  app.locals.mlClient = { ...mock, classifyQuestion, askQuestion };
+  const first = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Produksi RahasiaBahanUnik 87654.321?', halaman: 'beranda' });
+  const second = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Berapa omzet?', halaman: 'beranda' });
+  const page = await request(app).get('/api/v1/ai/riwayat?page=1&limit=1').set('Cookie', cookie);
+  expect(page.status).toBe(200);
+  expect(page.body).toMatchObject({ data: [{ id: second.body.data.id }], meta: { page: 1, limit: 1 } });
+  const next = await request(app).get('/api/v1/ai/riwayat?page=2&limit=1').set('Cookie', cookie);
+  expect(next.body.data[0].id).toBe(first.body.data.id);
+  expect(JSON.stringify([classifyQuestion.mock.calls, askQuestion.mock.calls, next.body])).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+});
+
+it('does not retain recipe quantities as numeric history filters', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  const mock = createMockMlClient();
+  app.locals.mlClient = { ...mock, classifyQuestion: async () => ({ intent: 'data_produksi', skor: 0.9 }) };
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Produksi Jamu Rempah Pagi 87654.321 kg?', halaman: 'beranda' });
+  expect(response.status).toBe(200);
+  const history = await db.query('SELECT filter FROM ai_riwayat WHERE id = $1', [response.body.data.id]);
+  expect(history.rows).toHaveLength(1);
+  expect(history.rows[0].filter.unit).toBe('kg');
+  expect(JSON.stringify(history.rows)).not.toContain('87654.321');
+});
+
+it('does not send a recipe quantity reproduced by production calculations to ML', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  const mock = createMockMlClient();
+  const askQuestion = vi.fn(mock.askQuestion);
+  app.locals.mlClient = { ...mock, classifyQuestion: async () => ({ intent: 'data_produksi', skor: 0.9 }), askQuestion };
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Produksi Bubuk Kopi Rempah 87654.321 kg?', halaman: 'beranda' });
+  expect(response.status).toBe(200);
+  expect(askQuestion).toHaveBeenCalledOnce();
+  expect(askQuestion.mock.calls[0][0].konteks.hitung).toBeDefined();
+  expect(JSON.stringify(askQuestion.mock.calls)).not.toContain('87654.321');
 });

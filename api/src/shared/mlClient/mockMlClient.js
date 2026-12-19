@@ -6,6 +6,7 @@ const MOCK_AMBIGU_SKOR = 0.5;
 const forecast = JSON.parse(readFileSync(new URL('./fixtures/forecast.json', import.meta.url), 'utf8'));
 const PENOLAKAN = 'Maaf, saya hanya bisa membantu soal perkiraan pesanan, isi gudang, rencana produksi, resep, penjualan dan tagihan, serta cara memakai aplikasi Boja Factory.';
 const JAWABAN_CONTOH = 'Ini jawaban contoh. Tanya AI asli akan menjawab memakai data di aplikasi setelah layanan AI tersambung.';
+const MOCK_SUMBER = { data_produksi: ['saran-produksi', 'pengaturan'], data_perkiraan: ['perkiraan', 'polaPemesan'], data_bisnis: ['ringkasan', 'pesanan'], cara_sop: ['Panduan koreksi nota'] };
 const INTENT_KEYWORDS = [
   ['data_bisnis', ['kapan', 'pesan lagi', 'jarak', 'omzet', 'lunas']],
   ['data_perkiraan', ['percaya', 'meleset', 'akurat', 'naik', 'turun', 'tren', 'perkiraan']],
@@ -36,7 +37,7 @@ function askQuestion({ intent }) {
     intent,
     skor: MOCK_INTENT_SKOR,
     jawaban: intent === 'luar' ? PENOLAKAN : JAWABAN_CONTOH,
-    sumber: [],
+    sumber: MOCK_SUMBER[intent] ?? [],
     status: intent === 'luar' ? 'ditolak' : 'template',
     model: 'mock',
   };

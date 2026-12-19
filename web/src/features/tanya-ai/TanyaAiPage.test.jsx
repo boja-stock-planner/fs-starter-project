@@ -11,6 +11,37 @@ afterEach(() => {
   server.resetHandlers();
 });
 afterAll(() => server.close());
+it('shows sources and loads saved history after reopening the panel', async () => {
+  server.use(
+    http.post('/api/v1/ai/tanya', () => HttpResponse.json({ data: { intent: 'cara_sop', status: 'ok', jawaban: 'Ikuti panduan.', sumber: ['Panduan koreksi nota'] } })),
+    http.get('/api/v1/ai/riwayat', () => HttpResponse.json({ data: [{ id: '1', pertanyaan: 'Cara koreksi?', intent: 'cara_sop', jawaban: 'Ikuti panduan.', sumber: ['Panduan koreksi nota'] }], meta: { page: 1, limit: 20, total: 1 } })),
+  );
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Tanya AI' }), { target: { value: 'Cara koreksi?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
+  expect(await screen.findByText(/Panduan koreksi nota/)).toBeInTheDocument();
+  cleanup();
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Riwayat' }));
+  expect(await screen.findByText('Cara koreksi?')).toBeInTheDocument();
+  expect(screen.getByText(/Panduan koreksi nota/)).toBeInTheDocument();
+});
+it('shows an empty state when history is empty', async () => {
+  server.use(http.get('/api/v1/ai/riwayat', () => HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0 } })));
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Riwayat' }));
+  expect(await screen.findByText('Belum ada riwayat Tanya AI.')).toBeInTheDocument();
+});
+it('shows an error when history cannot be loaded', async () => {
+  server.use(http.get('/api/v1/ai/riwayat', () => HttpResponse.json({ error: { message: 'Gagal' } }, { status: 500 })));
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Riwayat' }));
+  expect(await screen.findByText('Riwayat Tanya AI gagal dimuat.', {}, { timeout: 10000 })).toBeInTheDocument();
+});
 it('sends the original question with the selected intent', async () => {
   const requests = [];
   server.use(http.post('/api/v1/ai/tanya', async ({ request }) => {

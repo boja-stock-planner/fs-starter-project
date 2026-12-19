@@ -88,3 +88,10 @@ export async function insertAiHistory(db, entry) {
   );
   return rows[0].id;
 }
+export async function findAiHistory(db, { limit, offset }) {
+  const [history, total] = await Promise.all([
+    db.query('SELECT id, waktu, halaman, pertanyaan, intent, skor, jawaban, sumber, filter, status, latensi_ms AS "latensiMs" FROM ai_riwayat ORDER BY waktu DESC, id DESC LIMIT $1 OFFSET $2', [limit, offset]),
+    db.query('SELECT count(*)::int AS jumlah FROM ai_riwayat'),
+  ]);
+  return { rows: history.rows, total: total.rows[0].jumlah };
+}

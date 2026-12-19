@@ -4,6 +4,12 @@ import { createMockMlClient } from './mockMlClient.js';
 const client = createMockMlClient();
 
 describe('mock ML client', () => {
+  it('includes a document title in SOP answers', async () => {
+    expect((await client.askQuestion({ intent: 'cara_sop' })).sumber).toEqual(['Panduan koreksi nota']);
+  });
+  it('names the source data in production answers', async () => {
+    expect((await client.askQuestion({ intent: 'data_produksi' })).sumber).toContain('saran-produksi');
+  });
   it('classifies questions without inventing answers', async () => {
     expect((await client.classifyQuestion('Siapa presiden Indonesia?')).intent).toBe('luar');
     expect((await client.askQuestion({ intent: 'luar' })).status).toBe('ditolak');

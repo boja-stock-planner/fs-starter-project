@@ -168,3 +168,10 @@ export function redactContextNames(konteks, secrets) {
   if (konteks && typeof konteks === 'object') return Object.fromEntries(Object.entries(konteks).map(([key, entry]) => [redactIngredientNames(key, secrets), redactContextNames(entry, secrets)]));
   return konteks;
 }
+export function redactRecipeContent(value, secrets) {
+  if (typeof value === 'string') return redactRecipeSecrets(value, secrets).replaceAll('[takaran]', '[dirahasiakan]');
+  if (typeof value === 'number' && secrets.some((secret) => Number(secret.jumlah) === value)) return '[dirahasiakan]';
+  if (Array.isArray(value)) return value.map((entry) => redactRecipeContent(entry, secrets));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [redactRecipeContent(key, secrets), redactRecipeContent(entry, secrets)]));
+  return value;
+}

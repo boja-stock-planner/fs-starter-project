@@ -1059,6 +1059,7 @@ POST /ai/tanya
 ```
 Jika nama produk atau pemesan ambigu, respons `status: "tanya_balik"` menyertakan `pilihan` berupa daftar nama; pertanyaan berikutnya dapat memakai nama lengkap.
 Jika intent ambigu, `pilihan` berisi dua nama intent. Admin dapat mengirim pertanyaan yang sama dengan properti opsional `intent` berisi salah satu dari enam intent pada §6.2.
+`GET /ai/riwayat?page=1&limit=20` mengembalikan `{ data: [...], meta: { page, limit, total } }`, terbaru lebih dulu. Isi resep disamarkan pada riwayat.
 
 Semua hasil (termasuk ditolak & gagal) disimpan ke `ai_riwayat`. Kalau Gemini gagal tetapi intent `data_*`, Express boleh mengembalikan `status: "template"` dengan jawaban dari template (tetap 200).
 

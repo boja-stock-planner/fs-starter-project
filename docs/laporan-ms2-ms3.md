@@ -39,3 +39,13 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Keputusan: mengikuti `aksi` dan `pilihan` respons AE untuk mendeteksi selisih skor karena skor kandidat kedua tidak tersedia. Skor normal mock disesuaikan menjadi 0,91; skenario ambigu tetap 0,5.
 - RAGU: selisih 0,15 tidak dapat diperiksa ulang di Express dengan kontrak AE sekarang; keputusan tersebut bergantung pada `aksi` dari AE.
 - Pemeriksaan: `npm run check` lulus (API 221 tes; web 84 tes, 3 todo yang sudah ada).
+
+## A5 — Riwayat dan sumber
+
+- Menambahkan `GET /ai/riwayat` dengan paginasi bersama, urutan terbaru, dan metadata; panel menampilkan golongan, sumber, tab riwayat, navigasi halaman, keadaan kosong, dan keadaan gagal.
+- Tes awal gagal lalu lulus untuk paginasi, persistensi setelah panel dibuat ulang, sumber SOP, keadaan kosong/gagal, dan isi resep yang tetap tidak dikirim ke ML atau disimpan dalam riwayat.
+- Keputusan: mock SOP memakai judul contoh `Panduan koreksi nota`; jika respons data tidak menyebut sumber, Express memakai nama konteks yang benar-benar dikirim.
+- RAGU: judul SOP pada mock adalah contoh, bukan dokumen RAG AE yang sudah dikonfirmasi.
+- Pengujian privasi tambahan menemukan takaran resep dapat muncul sebagai angka di filter riwayat atau hasil hitung. Keduanya kini disamarkan sebelum disimpan atau dikirim ke ML, dengan tes regresi yang semula gagal.
+- RAGU: angka konteks yang kebetulan sama dengan takaran resep juga disamarkan; penjelasan AI dapat kehilangan sebagian angka untuk menjaga kerahasiaan.
+- Pemeriksaan: `npm run check` lulus setelah satu perbaikan penanda penyamaran (API 226 tes; web 87 tes, 3 todo yang sudah ada).

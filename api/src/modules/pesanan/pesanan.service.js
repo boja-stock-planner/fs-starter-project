@@ -1,8 +1,9 @@
 import { withTransaction } from '../../shared/db.js';
 import { conflict, notFound, validationError } from '../../shared/httpError.js';
+import { lockPermintaan, savePermintaan } from '../../shared/permintaanIdempoten.repo.js';
 import { recordCatatan } from '../../shared/catatanWriter.js';
 import { PERSEN_PENUH, calculateStatusBayar } from './pesanan.rules.js';
-import { findPemesan, findPesanan, findProduk, insertPesanan, lockPermintaan, nextNomor, savePermintaan, lockPesanan, replaceBaris, cancelPesanan } from './pesanan.repo.js';
+import { findPemesan, findPesanan, findProduk, insertPesanan, nextNomor, lockPesanan, replaceBaris, cancelPesanan } from './pesanan.repo.js';
 
 export async function readPesanan(db, id) {
   const pesanan = await findPesanan(db, id);
@@ -49,7 +50,7 @@ export async function createPesanan(pool, request, identitas) {
       return sebelumnya.respons;
     }
     const respons = await createNota(db, request);
-    await savePermintaan(db, { ...identitas, respons });
+    await savePermintaan(db, { ...identitas, endpoint: '/pesanan', respons });
     return respons;
   });
 }

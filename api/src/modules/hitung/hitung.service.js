@@ -1,7 +1,6 @@
 import { formatPeringatanKelipatan, PERINGATAN_HARI_LIBUR } from './hitung.copy.js';
 import { getTodayWib } from '../../shared/tanggalWib.js';
-import { calculateJadwal, calculateKebutuhanBahan } from './hitung.rules.js';
-import { calculateMaterials } from './hitung.materials.js';
+import { calculateRencana } from '../../shared/rencanaProduksi.js';
 import { validatePlan } from './hitung.validate.js';
 import {
   findHitungProducts,
@@ -21,26 +20,9 @@ function createPlanText(request, productMap, jadwal) {
   ].join('\n');
 }
 function buildPlan(request, { productMap, recipes, settings, now }) {
-  const materials = calculateMaterials({
-    sachet: request.sachet,
-    kiloan: request.kiloan,
-    products: productMap,
-    recipes,
-    settings,
-  });
-  const totalSachet = request.sachet.reduce((sum, row) => sum + row.qty, 0);
-  const { hariGiling, hariKemas } = calculateKebutuhanBahan({
-    jumlahSachet: totalSachet,
-    bubukKg: materials.bubukKg,
-    pengaturan: settings,
-  });
   const mulai = request.mulai ?? getTodayWib(now);
-  const jadwal = calculateJadwal({
-    mulai,
-    hariGiling,
-    hariKemas,
-    pengaturan: settings,
-  });
+  const rencana = calculateRencana(request, { productMap, recipes, settings }, mulai);
+  const { jadwal } = rencana;
   const peringatan = request.sachet
     .filter((row) => row.qty % KELIPATAN_SACHET)
     .map(
@@ -49,9 +31,7 @@ function buildPlan(request, { productMap, recipes, settings, now }) {
     );
   if (jadwal.mulai !== mulai) peringatan.push(PERINGATAN_HARI_LIBUR);
   return {
-    totalSachet,
-    ...materials,
-    jadwal,
+    ...rencana,
     peringatan,
     teksWa: createPlanText(request, productMap, jadwal),
   };

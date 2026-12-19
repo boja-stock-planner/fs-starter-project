@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
 import { HITUNG_COPY } from './hitung.copy.js';
 import { PlanRowsEditor } from './PlanRowsEditor.jsx';
+import { SavePlanButton } from './SavePlanButton.jsx';
 import { useHitung, useHitungSources } from './hitungApi.js';
 const format = (number) =>
   new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(number);
@@ -107,6 +108,7 @@ function HitungEditor({ sources }) {
       )}
       {hitung.data && (
         <>
+          <SavePlanButton key={JSON.stringify(body)} body={body} jadwal={hitung.data.jadwal} isFetching={hitung.isFetching} />
           <MaterialTable hitung={hitung.data} />
           <ScheduleTimeline
             hitung={hitung.data}

@@ -1,14 +1,5 @@
 const DIGIT_NOMOR_NOTA = 3;
 
-export async function lockPermintaan(db, akunId, kunci) {
-  await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${akunId}:${kunci}`]);
-  await db.query("DELETE FROM permintaan_idempoten WHERE akun_id = $1 AND kunci = $2 AND waktu < now() - interval '24 hours'", [akunId, kunci]);
-  const { rows } = await db.query('SELECT endpoint, respons FROM permintaan_idempoten WHERE akun_id = $1 AND kunci = $2', [akunId, kunci]);
-  return rows[0];
-}
-export async function savePermintaan(db, { akunId, kunci, respons }) {
-  await db.query("INSERT INTO permintaan_idempoten (akun_id, kunci, endpoint, respons, waktu) VALUES ($1, $2, '/pesanan', $3, now())", [akunId, kunci, JSON.stringify(respons)]);
-}
 export async function findPemesan(db, id) {
   const { rows } = await db.query('SELECT id FROM pemesan WHERE id = $1 AND aktif', [id]);
   return rows[0];

@@ -1,0 +1,4 @@
+.production-calendar-wrap { overflow-x: auto; }
+.production-calendar { min-width: 600px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.production-day { min-height: 70px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-sm); overflow-wrap: anywhere; }
+.production-day p { color: var(--brand-text); font-size: 12px; }

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireUploadedFile } from '../../shared/upload.js';
+import { validateEmptyBody } from '../../shared/emptyBody.js';
 import { HttpError, validationError } from '../../shared/httpError.js';
 import { InvalidUnggahanError } from './unggah.errors.js';
 import { unggahQuery, riwayatQuery } from './unggah.schema.js';
@@ -14,6 +15,7 @@ export function unggahRoutes(db) {
     res.json({ data: await findUnggahan(db) });
   });
   router.post('/', requireUploadedFile, async (req, res) => {
+    validateEmptyBody(req.body);
     const { value, error } = unggahQuery.validate(req.query);
     if (error) throw validationError({ query: 'Periksa isian.' });
     try {

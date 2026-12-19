@@ -17,8 +17,6 @@ export const validateBulan = (query) => validate(bulanSchema, query);
 const selesaiSchema = Joi.object({ jadi: Joi.array().items(Joi.object({ produkId: Joi.string().required(), jadi: Joi.number().integer().min(0).required(), alasan: Joi.string().trim().allow('') })).unique('produkId').min(1).required() });
 const alasanSchema = Joi.object({ alasan: Joi.string().trim().required() });
 const catatanSchema = Joi.object({ teks: Joi.string().trim().required() });
-const emptySchema = Joi.object({});
 export const validateSelesai = (body) => validate(selesaiSchema, body);
 export const validateAlasan = (body) => validate(alasanSchema, body);
 export const validateCatatan = (body) => validate(catatanSchema, body);
-export const validateKosong = (body) => validate(emptySchema, body ?? {});

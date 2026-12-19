@@ -55,3 +55,10 @@
 - Menambahkan kontrak dan endpoint produk teratas dan pilihan ritme produksi; keduanya mengikuti rentang tanggal dan jenis laporan tanpa mencampur sachet dan kiloan.
 - Halaman menampilkan produk terbanyak serta pilihan frekuensi, jumlah per produksi, waktu kemas dan perkiraan tunggu. Tes memeriksa hasil berdasarkan data riil, saringan tanggal dan jenis, serta keadaan kosong.
 - RAGU: Lampiran A tidak menetapkan bentuk respons. Ritme memakai rata-rata pesanan per 30 hari dalam rentang filter; jika batas tidak diisi, tanggal nota pertama atau terakhir menjadi batas. Ini ukuran riwayat, bukan perkiraan model pada mockup. Waktu kemas, umur, dan rekomendasi kiloan dikosongkan karena pengaturan tersebut khusus sachet.
+
+## P9 — Audit akhir MS1
+
+- Memeriksa seluruh endpoint POST, PATCH, dan PUT dengan tes 400 untuk body salah bentuk; endpoint tanpa body memakai validasi Joi yang sama, termasuk keluar, refresh perkiraan, dan kolom multipart unggahan.
+- Menambah contoh nota belum dikirim/belum dibayar dan nota terkirim/dibayar sebagian, serta contoh produksi selesai di samping rencana dan produksi berjalan. Seed memakai tanggal WIB bersama dan mengosongkan kunci idempotensi lama saat dataset demo diganti.
+- Tes Playwright menjalankan alur lengkap lewat antarmuka, mengoreksi nota dengan alasan, lalu memeriksa isi gudang bertambah hasil produksi dikurangi jumlah yang dikirim dan alasan koreksi muncul di Catatan. Seluruh lima tes E2E lulus.
+- RAGU: contoh nota dan produksi ditambahkan pada perintah `seed:demo`; pemanggilan fungsi dasar seed oleh tes referensi tetap memakai data sintetis asli agar angka pembanding tidak berubah.

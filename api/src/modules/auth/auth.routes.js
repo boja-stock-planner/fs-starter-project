@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../../shared/httpError.js';
 import { requireAuth } from '../../shared/requireAuth.js';
+import { validateEmptyBody } from '../../shared/emptyBody.js';
 import { validateLogin } from './auth.schema.js';
 import { findAkunById } from './akun.source.js';
 import { createSession, SESSION_COOKIE_NAME, verifyCredentials } from './auth.service.js';
@@ -35,9 +36,10 @@ export function authRoutes(config) {
     });
     res.json({ data: { id: akun.id, username: akun.username, role: akun.role } });
   });
-  router.post('/keluar', (req, res) =>
-    res.clearCookie(SESSION_COOKIE_NAME, cookieOptions).status(204).end(),
-  );
+  router.post('/keluar', (req, res) => {
+    validateEmptyBody(req.body);
+    res.clearCookie(SESSION_COOKIE_NAME, cookieOptions).status(204).end();
+  });
   router.get('/saya', requireAuth(config), (req, res) => {
     const akun = findAkunById(config, req.user.sub);
     res.json({ data: { id: akun.id, username: akun.username, role: akun.role } });

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { createPool, withTransaction } from '../src/shared/db.js';
 import { readSeedCsv } from './seedDemo.csv.js';
+import { getTodayWib } from '../src/shared/tanggalWib.js';
 
 const SEED_TABLES = [
   'produk',
@@ -30,7 +31,7 @@ export async function seedDemo(pool, seedDir, applySkenario) {
   const records = await Promise.all(SEED_TABLES.map((table) => readSeedCsv(seedDir, table)));
   return withTransaction(pool, async (tx) => {
     // Demo data is replaced as a whole; TRUNCATE intentionally bypasses the append-only trigger.
-    await tx.query(`TRUNCATE ${SEED_TABLES.join(', ')} RESTART IDENTITY CASCADE`);
+    await tx.query(`TRUNCATE ${SEED_TABLES.join(', ')}, permintaan_idempoten RESTART IDENTITY CASCADE`);
     const counts = {};
     for (const [index, table] of SEED_TABLES.entries()) {
       const rows = records[index];
@@ -51,6 +52,22 @@ export async function seedDemo(pool, seedDir, applySkenario) {
     );
     if (applySkenario) await applySkenario(tx);
     return counts;
+  });
+}
+
+export async function seedDemoExamples(pool) {
+  const tanggal = getTodayWib();
+  await withTransaction(pool, async (tx) => {
+    await tx.query("UPDATE produksi SET mulai = $1, selesai = $1 WHERE kode IN ('PR-DEMO-01', 'PR-DEMO-02')", [tanggal]);
+    const orders = await tx.query(`INSERT INTO pesanan (no, pemesan_id, tanggal, status_kirim, status_bayar, diskon, ongkir, kurir, revisi, dikirim_pada)
+      SELECT nomor, (SELECT id FROM pemesan WHERE aktif ORDER BY kode LIMIT 1), $1, kirim, bayar, 0, 0, '', 0, CASE WHEN kirim = 'dikirim' THEN now() ELSE NULL END
+      FROM (VALUES ('DEMO-01', 'baru', 'belum'), ('DEMO-02', 'dikirim', 'sebagian')) AS contoh(nomor, kirim, bayar) RETURNING id, no`, [tanggal]);
+    for (const order of orders.rows) {
+      await tx.query("INSERT INTO pesanan_baris (pesanan_id, produk_id, qty, unit, harga) SELECT $1, id, 100, 'pcs', harga FROM produk WHERE id = 'AL'", [order.id]);
+      if (order.no === 'DEMO-02') await tx.query("INSERT INTO pembayaran (pesanan_id, tanggal, nominal, cara) SELECT $1, $2, harga * 50, 'transfer' FROM produk WHERE id = 'AL'", [order.id, tanggal]);
+    }
+    const production = await tx.query("INSERT INTO produksi (kode, mulai, selesai, status, selesai_pada) VALUES ('PR-DEMO-03', $1, $1, 'selesai', now()) RETURNING id", [tanggal]);
+    await tx.query("INSERT INTO produksi_baris (produksi_id, produk_id, rencana, jadi) VALUES ($1, 'AL', 500, 500)", [production.rows[0].id]);
   });
 }
 
@@ -75,6 +92,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         applySkenario,
       ),
     );
+    await seedDemoExamples(pool);
   } finally {
     await pool.end();
   }

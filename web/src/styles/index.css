@@ -17,8 +17,26 @@ textarea {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--gold-bright);
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  button,
+  input:not([type='hidden']):not([type='checkbox']):not([type='radio']),
+  select,
+  textarea,
+  a[href],
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  a[href],
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']) {
+    display: inline-flex;
+    align-items: center;
+  }
 }
 h1,
 h2,

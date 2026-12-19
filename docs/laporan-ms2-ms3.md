@@ -57,3 +57,11 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - `data_produksi`, `data_perkiraan`, `data_bisnis`, dan `cara_sop` yang dipilih menghasilkan HTTP 503 `ML_UNAVAILABLE` di Express karena server AE menjawab `POST /ask` dengan HTTP 404. Tidak ada kode FS atau kontrak yang diubah untuk menyembunyikan ketidakcocokan ini.
 - RAGU: integrasi jawaban empat intent dan RAG belum dapat dinyatakan lulus sampai AE menyediakan `/ask` sesuai Lampiran A.14. Server uji sudah dimatikan.
 - Pemeriksaan: `npm run check` lulus (API 226 tes; web 87 tes, 3 todo yang sudah ada).
+
+## B5 — Aksesibilitas dan HP
+
+- Menambahkan audit `@axe-core/playwright` untuk masuk, beranda, hitung, gudang, pesanan, form pesanan, dan panel Tanya AI pada lebar 375 px dalam tema terang dan gelap; pelanggaran `serious`/`critical`, scroll horizontal, dan target di bawah 44 × 44 px menggagalkan tes.
+- Memperbesar target interaksi pada layar kecil. Tes kontras fokus menemukan rasio 1,97:1 pada tema terang; indikator diganti dengan warna merek yang memenuhi batas 3:1 pada permukaan yang diuji. Tes keyboard mencatat pesanan dari awal hingga tersimpan.
+- Pemeriksaan: `npm run test:e2e` lulus 8 tes, termasuk audit kedua tema dan navigasi keyboard. Pemeriksaan kode alur utama tidak menemukan aksi `onClick` pada elemen noninteraktif.
+- Temuan manual yang belum diperiksa: RAGU: perilaku dengan pembaca layar dan perangkat sentuh fisik belum diuji; pengujian dilakukan di Chromium dengan viewport 375 px.
+- Pemeriksaan: `npm run check` lulus (API 226 tes; web 87 tes, 3 todo yang sudah ada).

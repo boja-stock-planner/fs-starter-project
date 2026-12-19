@@ -49,3 +49,11 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Pengujian privasi tambahan menemukan takaran resep dapat muncul sebagai angka di filter riwayat atau hasil hitung. Keduanya kini disamarkan sebelum disimpan atau dikirim ke ML, dengan tes regresi yang semula gagal.
 - RAGU: angka konteks yang kebetulan sama dengan takaran resep juga disamarkan; penjelasan AI dapat kehilangan sebagian angka untuk menjaga kerahasiaan.
 - Pemeriksaan: `npm run check` lulus setelah satu perbaikan penanda penyamaran (API 226 tes; web 87 tes, 3 todo yang sudah ada).
+
+## A6 — Integrasi FastAPI lokal
+
+- Menjalankan `scratch_api:app` dari virtualenv AE pada localhost dengan kunci sementara, `CLASSIFY_POLICY=document`, dan fallback LLM dimatikan. Menguji enam pertanyaan lewat Express, kemudian mengulang tiap pertanyaan dengan intent dipilih; database yang digunakan adalah database tes.
+- Hasil: `/classify` memberi HTTP 200. `data_resep` menghasilkan HTTP 200 `template` dari Express; `luar` HTTP 200 `ditolak`. Pertanyaan perkiraan pada klasifikasi awal menghasilkan `tanya_balik`.
+- `data_produksi`, `data_perkiraan`, `data_bisnis`, dan `cara_sop` yang dipilih menghasilkan HTTP 503 `ML_UNAVAILABLE` di Express karena server AE menjawab `POST /ask` dengan HTTP 404. Tidak ada kode FS atau kontrak yang diubah untuk menyembunyikan ketidakcocokan ini.
+- RAGU: integrasi jawaban empat intent dan RAG belum dapat dinyatakan lulus sampai AE menyediakan `/ask` sesuai Lampiran A.14. Server uji sudah dimatikan.
+- Pemeriksaan: `npm run check` lulus (API 226 tes; web 87 tes, 3 todo yang sudah ada).

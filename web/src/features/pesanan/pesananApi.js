@@ -1,0 +1,20 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { httpClient } from '../../shared/api/httpClient.js';
+
+export function usePesanan(filter) {
+  return useQuery({ queryKey: ['pesanan', filter], queryFn: async () => (await httpClient.get('/pesanan', { params: filter })).data });
+}
+export function useDetailPesanan(id) {
+  return useQuery({ queryKey: ['pesanan', id], queryFn: async () => (await httpClient.get(`/pesanan/${id}`)).data.data, enabled: Boolean(id) });
+}
+export function usePilihanPesanan() {
+  return useQuery({ queryKey: ['pilihan-pesanan'], queryFn: async () => {
+    const [pemesan, produk] = await Promise.all([httpClient.get('/pemesan'), httpClient.get('/produk')]);
+    return { pemesan: pemesan.data.data.filter((row) => row.aktif), produk: produk.data.data.filter((row) => row.aktif) };
+  } });
+}
+export function useCreatePesanan() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async ({ pesanan, kunci }) => (await httpClient.post('/pesanan', pesanan, { headers: { 'Idempotency-Key': kunci } })).data.data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+}

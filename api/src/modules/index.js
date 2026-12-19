@@ -1,3 +1,4 @@
+import { pesananRoutes } from './pesanan/pesanan.routes.js';
 import { pengaturanRoutes } from './pengaturan/pengaturan.routes.js';
 import { masterRoutes } from './master/master.routes.js';
 import { unggahRoutes } from './unggah/unggah.routes.js';
@@ -9,6 +10,7 @@ import { laporanRoutes } from './laporan/laporan.routes.js';
 import { aiRoutes } from './ai/ai.routes.js';
 
 export const apiModules = [
+  { path: '/pesanan', createRoutes: pesananRoutes },
   { path: '/pengaturan', createRoutes: pengaturanRoutes },
   { path: '/', createRoutes: masterRoutes },
   { path: '/unggahan', createRoutes: unggahRoutes },

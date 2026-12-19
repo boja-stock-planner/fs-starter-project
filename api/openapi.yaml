@@ -801,6 +801,111 @@ paths:
         "429": *a1
         "501": *a2
         "504": *a1
+  /api/v1/pesanan:
+    get:
+      summary: Daftar nota
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: kirim, schema: { type: string } }
+        - { in: query, name: bayar, schema: { type: string } }
+        - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: urut, schema: { type: string } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, minimum: 1, default: 20 } }
+      responses:
+        "200":
+          description: Daftar nota dan metadata paginasi
+          content:
+            application/json:
+              example:
+                data:
+                  - id: "…"
+                    no: "031"
+                    tanggal: "2026-12-15"
+                    pemesan: { nama: Kafe Rimba, kode: "2081" }
+                    ringkas: "Rempah Pagi 1.000, Jahe Hangat 500, Kunyit Asam 500 · Bubuk Kopi Rempah 3 kg"
+                    totalSachet: 2000
+                    totalKg: 3
+                    total: 7270000
+                    dibayar: 0
+                    sisa: 7270000
+                    statusKirim: baru
+                    statusBayar: belum
+                    revisi: 0
+                meta: { page: 1, limit: 20, total: 31, jumlahNilai: 7270000 }
+    post:
+      summary: Catat pesanan
+      security:
+        - session: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pemesanId, tanggal, baris]
+              properties:
+                pemesanId: { type: string, format: uuid }
+                tanggal: { type: string, format: date }
+                baris:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [produkId, qty]
+                    properties:
+                      produkId: { type: string }
+                      qty: { type: number, exclusiveMinimum: true, minimum: 0 }
+                diskon:
+                  type: object
+                  required: [nilai, satuan]
+                  properties:
+                    nilai: { type: number, minimum: 0 }
+                    satuan: { type: string, enum: ['%', rp] }
+                kurir: { type: string }
+                ongkir: { type: integer, minimum: 0 }
+                catatan: { type: string }
+      responses:
+        "201":
+          description: Nota tercatat beserta peringatan stok
+          content:
+            application/json:
+              example:
+                data:
+                  id: "…"
+                  no: "032"
+                  subtotal: 5760000
+                  diskon: 288000
+                  ongkir: 63000
+                  total: 5535000
+                  cekStok:
+                    - { produkId: AL, isi: 1200, cukup: true }
+                    - { produkId: SA, isi: 300, cukup: false, kurang: 200 }
+        "400":
+          $ref: "#/components/responses/Error"
+  /api/v1/pesanan/{id}:
+    get:
+      summary: Detail nota
+      security:
+        - session: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Detail nota, baris, dan pembayaran
+        "404":
+          $ref: "#/components/responses/Error"
 components:
   securitySchemes:
     session:

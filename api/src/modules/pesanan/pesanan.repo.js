@@ -1,0 +1,61 @@
+const DIGIT_NOMOR_NOTA = 3;
+
+export async function lockPermintaan(db, akunId, kunci) {
+  await db.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`${akunId}:${kunci}`]);
+  await db.query("DELETE FROM permintaan_idempoten WHERE akun_id = $1 AND kunci = $2 AND waktu < now() - interval '24 hours'", [akunId, kunci]);
+  const { rows } = await db.query('SELECT endpoint, respons FROM permintaan_idempoten WHERE akun_id = $1 AND kunci = $2', [akunId, kunci]);
+  return rows[0];
+}
+export async function savePermintaan(db, { akunId, kunci, respons }) {
+  await db.query("INSERT INTO permintaan_idempoten (akun_id, kunci, endpoint, respons, waktu) VALUES ($1, $2, '/pesanan', $3, now())", [akunId, kunci, JSON.stringify(respons)]);
+}
+export async function findPemesan(db, id) {
+  const { rows } = await db.query('SELECT id FROM pemesan WHERE id = $1 AND aktif', [id]);
+  return rows[0];
+}
+export async function findProduk(db, ids) {
+  const { rows } = await db.query('SELECT p.id, p.nama, p.jenis, p.harga, v.isi FROM produk p LEFT JOIN v_isi_gudang v ON v.produk_id = p.id WHERE p.id = ANY($1) AND p.aktif', [ids]);
+  return rows;
+}
+export async function nextNomor(db) {
+  await db.query("SELECT pg_advisory_xact_lock(hashtext('nomor_pesanan'))");
+  const { rows } = await db.query("SELECT COALESCE(MAX(no::numeric), 0) + 1 AS nomor FROM pesanan WHERE no ~ '^[0-9]+$'");
+  return String(rows[0].nomor).padStart(DIGIT_NOMOR_NOTA, '0');
+}
+export async function insertPesanan(db, pesanan) {
+  const { rows } = await db.query(`INSERT INTO pesanan (no, pemesan_id, tanggal, status_kirim, status_bayar, diskon, ongkir, kurir, revisi, catatan)
+    VALUES ($1, $2, $3, 'baru', 'belum', $4, $5, $6, 0, $7) RETURNING id`,
+  [pesanan.no, pesanan.pemesanId, pesanan.tanggal, pesanan.diskon, pesanan.ongkir, pesanan.kurir, pesanan.catatan]);
+  for (const baris of pesanan.baris) await db.query('INSERT INTO pesanan_baris (pesanan_id, produk_id, qty, unit, harga) VALUES ($1, $2, $3, $4, $5)', [rows[0].id, baris.produkId, baris.qty, baris.unit, baris.harga]);
+  return rows[0].id;
+}
+export async function findPesanan(db, id) {
+  const { rows } = await db.query(`SELECT ps.id, ps.no, ps.tanggal::text, ps.status_kirim AS "statusKirim", ps.status_bayar AS "statusBayar", ps.diskon, ps.ongkir, ps.kurir, ps.catatan, ps.revisi,
+    json_build_object('id', pm.id, 'nama', pm.nama, 'kode', pm.kode) AS pemesan,
+    COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'nama', p.nama, 'qty', b.qty, 'unit', b.unit, 'harga', b.harga)) FROM pesanan_baris b JOIN produk p ON p.id = b.produk_id WHERE b.pesanan_id = ps.id), '[]') AS baris,
+    COALESCE((SELECT SUM(b.qty * b.harga) FROM pesanan_baris b WHERE b.pesanan_id = ps.id), 0)::float8 - ps.diskon + ps.ongkir AS total,
+    COALESCE((SELECT json_agg(json_build_object('tanggal', py.tanggal, 'nominal', py.nominal, 'cara', py.cara)) FROM pembayaran py WHERE py.pesanan_id = ps.id), '[]') AS pembayaran
+    FROM pesanan ps JOIN pemesan pm ON pm.id = ps.pemesan_id WHERE ps.id::text = $1`, [id]);
+  return rows[0];
+}
+export async function findPesananList(db, filter, pagination) {
+  const values = [filter.kirim ?? null, filter.bayar ?? null, filter.pemesanId ?? null, filter.dari ?? null, filter.sampai ?? null];
+  const base = `WITH daftar AS (
+    SELECT ps.id, ps.no, ps.tanggal::text, json_build_object('nama', pm.nama, 'kode', pm.kode) AS pemesan,
+      COALESCE(string_agg(p.nama || ' ' || b.qty::text || CASE WHEN b.unit = 'kg' THEN ' kg' ELSE '' END, ', ' ORDER BY p.nama), '') AS ringkas,
+      COALESCE(SUM(b.qty) FILTER (WHERE b.unit = 'pcs'), 0)::float8 AS "totalSachet",
+      COALESCE(SUM(b.qty) FILTER (WHERE b.unit = 'kg'), 0)::float8 AS "totalKg",
+      (COALESCE(SUM(b.qty * b.harga), 0) - ps.diskon + ps.ongkir)::float8 AS total,
+      COALESCE((SELECT SUM(nominal) FROM pembayaran WHERE pesanan_id = ps.id), 0)::float8 AS dibayar,
+      ps.status_kirim AS "statusKirim", ps.status_bayar AS "statusBayar", ps.revisi
+    FROM pesanan ps JOIN pemesan pm ON pm.id = ps.pemesan_id
+    LEFT JOIN pesanan_baris b ON b.pesanan_id = ps.id LEFT JOIN produk p ON p.id = b.produk_id
+    WHERE ($1::text IS NULL OR ps.status_kirim = $1) AND ($2::text IS NULL OR ps.status_bayar = $2)
+      AND ($3::uuid IS NULL OR ps.pemesan_id = $3) AND ($4::date IS NULL OR ps.tanggal >= $4) AND ($5::date IS NULL OR ps.tanggal <= $5)
+    GROUP BY ps.id, pm.id
+  )`;
+  const order = { baru: 'tanggal DESC, no DESC', lama: 'tanggal ASC, no ASC', nilai: 'total DESC, no DESC' }[filter.urut];
+  const { rows } = await db.query(`${base} SELECT *, total - dibayar AS sisa FROM daftar ORDER BY ${order} LIMIT $6 OFFSET $7`, [...values, pagination.limit, pagination.offset]);
+  const totals = await db.query(`${base} SELECT count(*)::int AS total, COALESCE(SUM(total), 0)::float8 AS "jumlahNilai" FROM daftar`, values);
+  return { rows, ...totals.rows[0] };
+}

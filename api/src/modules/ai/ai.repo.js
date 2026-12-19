@@ -15,10 +15,10 @@ export async function findAiNames(db) {
   ]);
   return { produk: produk.rows, pemesan: pemesan.rows };
 }
-async function findProduksiRows(db, filter) {
+export async function findAiRecipe(db, produkId) {
   const [produk, resep] = await Promise.all([
-    db.query('SELECT id, nama, jenis FROM produk WHERE id = $1', [filter.produkId]),
-    db.query('SELECT r.produk_id AS "produkId", b.nama, b.cara, r.jumlah::float AS jumlah FROM resep_bahan r JOIN bahan b ON b.id = r.bahan_id WHERE r.produk_id = $1', [filter.produkId]),
+    db.query('SELECT id, nama, jenis FROM produk WHERE id = $1', [produkId]),
+    db.query('SELECT r.produk_id AS "produkId", b.nama, b.cara, r.jumlah::float AS jumlah FROM resep_bahan r JOIN bahan b ON b.id = r.bahan_id WHERE r.produk_id = $1', [produkId]),
   ]);
   return { produk: produk.rows[0], resep: resep.rows };
 }
@@ -29,7 +29,7 @@ function isPlanAvailable(produk, resep, filter) {
 }
 async function calculateAiPlan(db, filter, pengaturan) {
   if (!filter.produkId || !filter.jumlah) return null;
-  const { produk, resep } = await findProduksiRows(db, filter);
+  const { produk, resep } = await findAiRecipe(db, filter.produkId);
   if (!isPlanAvailable(produk, resep, filter)) return null;
   const request = { sachet: [], kiloan: [] };
   if (filter.unit === 'pcs') request.sachet.push({ produkId: produk.id, qty: filter.jumlah });

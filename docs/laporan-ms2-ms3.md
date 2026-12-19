@@ -23,3 +23,11 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Riwayat menyamarkan nama bahan dan nilai takaran yang terdeteksi agar isi resep tidak tersimpan sebagai log; filter yang sudah dikenali tetap dicatat ketika layanan ML gagal. Konsekuensinya, teks riwayat dapat berbeda dari pertanyaan asli bila angkanya sama dengan takaran resep.
 - RAGU: penyamaran bahan dan takaran pada pertanyaan yang dikirim ke klasifikasi dapat memengaruhi akurasi model AE; ini dipilih untuk menjaga kerahasiaan resep.
 - Pemeriksaan: `npm run check` lulus (API 218 tes; web 83 tes, 3 todo yang sudah ada).
+
+## A3 — Resep tanpa LLM
+
+- Menjawab `data_resep` langsung dari `resep_bahan` dengan status `template` dan sumber `resep`, tanpa memanggil `/ask`. Jika produk belum dikenali, aplikasi meminta nama produk.
+- Tes awal gagal, lalu lulus: bahan dan takaran tampil di jawaban untuk owner, tetapi tidak masuk ke klasifikasi ML maupun riwayat.
+- Keputusan: bahan kemasan tidak ditampilkan sebagai komposisi; satuan mengikuti jenis produk, `g/sachet` atau `kg/kg`.
+- RAGU: format jawaban resep memakai daftar seluruh bahan karena pertanyaan per bahan atau perbandingan belum mempunyai aturan penyaringan khusus.
+- Pemeriksaan: `npm run check` lulus (API 219 tes; web 83 tes, 3 todo yang sudah ada).

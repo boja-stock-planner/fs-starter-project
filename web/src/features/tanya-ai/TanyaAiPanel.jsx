@@ -114,7 +114,7 @@ export function TanyaAiPanel() {
       >
         <p>
           Membaca: perkiraan, isi gudang, riwayat pesanan, dan hitungan produksi
-          di aplikasi ini. Tidak membaca resep.
+          di aplikasi ini. Pertanyaan resep dijawab langsung oleh aplikasi.
         </p>
         <ChatPanel messages={messages} pending={mutation.isPending} />
         {mutation.isError && <AiErrorCard mutation={mutation} ask={ask} />}

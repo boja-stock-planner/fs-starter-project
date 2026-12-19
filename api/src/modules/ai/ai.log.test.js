@@ -63,3 +63,21 @@ it('states the default product filter for production questions', async () => {
   expect(response.status).toBe(200);
   expect(response.body.data.jawaban).toContain('semua produk');
 });
+
+it('answers recipes locally without sending recipe contents to ML or history', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan WHERE cara <> 'kemasan' LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  const mock = createMockMlClient({ mlMockSkenario: 'resep' });
+  const classifyQuestion = vi.fn(mock.classifyQuestion);
+  const askQuestion = vi.fn(mock.askQuestion);
+  app.locals.mlClient = { ...mock, classifyQuestion, askQuestion };
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Resep Jamu Rempah Pagi RahasiaBahanUnik 87654.321?', halaman: 'beranda' });
+  expect(response.status).toBe(200);
+  expect(response.body.data).toMatchObject({ status: 'template', sumber: ['resep'] });
+  expect(response.body.data.jawaban).toContain('RahasiaBahanUnik');
+  expect(response.body.data.jawaban).toContain('87654.321');
+  expect(askQuestion).not.toHaveBeenCalled();
+  expect(JSON.stringify(classifyQuestion.mock.calls)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+  const history = await db.query('SELECT pertanyaan, jawaban FROM ai_riwayat ORDER BY waktu DESC LIMIT 1');
+  expect(JSON.stringify(history.rows)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+});

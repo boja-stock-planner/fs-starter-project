@@ -1,5 +1,5 @@
 import { mlResponseError, mlTimeout, mlUnavailable } from '../../shared/mlClient/mlErrors.js';
-import { buildKonteksBisnis, buildKonteksPerkiraan, buildKonteksProduksi, findAiNames, findRecipeSecrets, insertAiHistory } from './ai.repo.js';
+import { buildKonteksBisnis, buildKonteksPerkiraan, buildKonteksProduksi, findAiNames, findAiRecipe, findRecipeSecrets, insertAiHistory } from './ai.repo.js';
 import { getTodayWib } from '../../shared/tanggalWib.js';
 import { ensureGrounded, findAiFilter, redactContextNames, redactRecipeSecrets } from './ai.rules.js';
 async function askGrounded(db, mlClient, { request, classification, filter, secrets }) {
@@ -66,8 +66,17 @@ function describeFilter(answer, { classification, filter, daftar }) {
 async function answerFiltered(db, mlClient, { request, classification, filter, daftar, secrets }) {
   if (filter.pilihanProduk) return { status: 'tanya_balik', jawaban: 'Produk mana yang dimaksud?', pilihan: filter.pilihanProduk, sumber: [] };
   if (filter.pilihanPemesan) return { status: 'tanya_balik', jawaban: 'Pemesan mana yang dimaksud?', pilihan: filter.pilihanPemesan, sumber: [] };
+  if (classification.intent === 'data_resep') return answerRecipe(db, filter);
   const answer = await askGrounded(db, mlClient, { request, classification, filter, secrets });
   return describeFilter(answer, { classification, filter, daftar });
+}
+async function answerRecipe(db, filter) {
+  if (!filter.produkId) return { status: 'template', jawaban: 'Sebutkan produk yang resepnya ingin dilihat.', sumber: [] };
+  const { produk, resep } = await findAiRecipe(db, filter.produkId);
+  if (!produk || !resep.length) return { status: 'template', jawaban: 'Resep produk ini belum tersedia.', sumber: [] };
+  const satuan = produk.jenis === 'sachet' ? 'g/sachet' : 'kg/kg';
+  const bahan = resep.filter((entry) => entry.cara !== 'kemasan').map((entry) => `${entry.nama} ${entry.jumlah} ${satuan}`).join(', ');
+  return { status: 'template', jawaban: `${produk.nama}: ${bahan}.`, sumber: ['resep'] };
 }
 export async function askAi(db, mlClient, request) {
   const mulai = Date.now();

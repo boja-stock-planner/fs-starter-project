@@ -1,0 +1,65 @@
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import bcrypt from 'bcrypt';
+import request from 'supertest';
+import { resetTestDatabase } from '../../../test/dbTestSetup.js';
+import { seedDemo } from '../../../scripts/seedDemo.js';
+import { createApp } from '../../app.js';
+import { createMockMlClient } from '../../shared/mlClient/mockMlClient.js';
+
+const seedDir = fileURLToPath(new URL('../../../../ds/output/sintetis/seed_web', import.meta.url));
+const config = { adminUsername: 'admin', jwtSecret: 'test-secret-with-at-least-32-characters', sessionVersion: 1, sessionTtlDays: 7, demoMode: false, isProduction: false };
+let db, app, cookie;
+beforeAll(async () => {
+  db = await resetTestDatabase();
+  config.adminPasswordHash = await bcrypt.hash('sandi', 4);
+  app = createApp({ config, db, mlClient: createMockMlClient() });
+  cookie = (await request(app).post('/api/v1/auth/masuk').send({ username: 'admin', password: 'sandi' })).headers['set-cookie'][0];
+});
+beforeEach(async () => seedDemo(db, seedDir));
+afterAll(async () => { await db?.end(); });
+
+it('does not log recipe contents when the ML client fails', async () => {
+  const mock = createMockMlClient();
+  app.locals.mlClient = { ...mock, askQuestion: async () => { throw new Error('RahasiaBahanUnik 87654.321'); } };
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Berapa bahan produksi?', halaman: 'beranda' });
+    expect(response.status).toBe(500);
+    expect(errors).toHaveBeenCalled();
+    expect(JSON.stringify(errors.mock.calls)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/);
+  } finally {
+    errors.mockRestore();
+  }
+});
+
+it('does not retain recipe content in conversation history or logs', async () => {
+  await db.query("INSERT INTO bahan (nama, cara) SELECT 'RahasiaBahanUnik', cara FROM bahan LIMIT 1");
+  await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT 'AL', id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
+  app.locals.mlClient = createMockMlClient();
+  const logs = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Berapa bahan produksi RahasiaBahanUnik 87654.321?', halaman: 'beranda' });
+    expect(response.status).toBe(200);
+    const history = await db.query('SELECT pertanyaan, jawaban, filter FROM ai_riwayat ORDER BY waktu DESC LIMIT 1');
+    expect(JSON.stringify(history.rows)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+    expect(JSON.stringify(logs.mock.calls)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+  } finally {
+    logs.mockRestore();
+  }
+});
+
+it('retains detected filters when the ML service reports quota exhaustion', async () => {
+  app.locals.mlClient = createMockMlClient({ mlMockSkenario: 'kuota-habis' });
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Omzet bulan lalu Kedai Purnama?', halaman: 'beranda' });
+  expect(response.status).toBe(429);
+  const history = await db.query('SELECT filter FROM ai_riwayat ORDER BY waktu DESC LIMIT 1');
+  expect(history.rows[0].filter).toMatchObject({ pemesanId: expect.any(String), dari: expect.any(String), sampai: expect.any(String) });
+});
+
+it('states the default product filter for production questions', async () => {
+  app.locals.mlClient = createMockMlClient();
+  const response = await request(app).post('/api/v1/ai/tanya').set('Cookie', cookie).send({ pertanyaan: 'Berapa bahan produksi?', halaman: 'beranda' });
+  expect(response.status).toBe(200);
+  expect(response.body.data.jawaban).toContain('semua produk');
+});

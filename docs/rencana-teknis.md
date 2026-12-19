@@ -1057,6 +1057,8 @@ POST /ai/tanya
 → 429 { "error": { "code": "AI_QUOTA", "message": "Tanya AI sedang tidak bisa menjawab. Kuota hari ini habis. Angka di aplikasi tetap bisa dipakai." } }
 → 504 { "error": { "code": "AI_TIMEOUT", "message": "Jawaban terlalu lama, coba lagi." } }
 ```
+Jika nama produk atau pemesan ambigu, respons `status: "tanya_balik"` menyertakan `pilihan` berupa daftar nama; pertanyaan berikutnya dapat memakai nama lengkap.
+
 Semua hasil (termasuk ditolak & gagal) disimpan ke `ai_riwayat`. Kalau Gemini gagal tetapi intent `data_*`, Express boleh mengembalikan `status: "template"` dengan jawaban dari template (tetap 200).
 
 Kontrak internal **Express → FastAPI** (header `X-Internal-Key`):

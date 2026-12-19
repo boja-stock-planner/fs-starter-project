@@ -1,24 +1,24 @@
-id,nama,jenis,harga,aktif
-AL,Jamu Rempah Pagi,sachet,3625,true
-BE,Jamu Jahe Hangat,sachet,3125,true
-CI,Jamu Kunyit Asam,sachet,2625,true
-DU,Jamu Temulawak,sachet,4125,true
-EL,Jamu Beras Kencur,sachet,2125,true
-FA,Jamu Serai Wangi,sachet,4625,true
-JA,Jamu Sirih Segar,sachet,3125,true
-KA,Jamu Secang Merah,sachet,3625,true
-LA,Jamu Pegagan,sachet,4125,true
-MA,Jamu Daun Kelor,sachet,2625,true
-GA,Bubuk Kopi Rempah,kiloan,150125,true
-HA,Bubuk Kunyit Asam,kiloan,85125,true
-IN,Bubuk Jahe Hangat,kiloan,200125,true
-NA,Bubuk Temulawak,kiloan,120125,true
-OA,Bubuk Kayu Manis,kiloan,175125,true
-PA,Jamu Sereh Jahe,sachet,3125,true
-QA,Jamu Kencur Manis,sachet,2625,true
-RA,Jamu Lempuyang,sachet,3625,true
-SA,Jamu Kapulaga,sachet,4125,true
-TA,Bubuk Cengkeh,kiloan,160125,true
-UA,Bubuk Lada Hitam,kiloan,190125,true
-VA,Bubuk Temu Kunci,kiloan,110125,true
-WA,Bubuk Sereh,kiloan,95125,true
+id,nama,jenis,harga,aktif,alias
+AL,Jamu Rempah Pagi,sachet,3625,true,Jamu Rempah Pagi
+BE,Jamu Jahe Hangat,sachet,3125,true,Jamu Jahe Hangat
+CI,Jamu Kunyit Asam,sachet,2625,true,Jamu Kunyit Asam
+DU,Jamu Temulawak,sachet,4125,true,Jamu Temulawak
+EL,Jamu Beras Kencur,sachet,2125,true,Jamu Beras Kencur
+FA,Jamu Serai Wangi,sachet,4625,true,Jamu Serai Wangi
+JA,Jamu Sirih Segar,sachet,3125,true,Jamu Sirih Segar
+KA,Jamu Secang Merah,sachet,3625,true,Jamu Secang Merah
+LA,Jamu Pegagan,sachet,4125,true,Jamu Pegagan
+MA,Jamu Daun Kelor,sachet,2625,true,Jamu Daun Kelor
+GA,Bubuk Kopi Rempah,kiloan,150125,true,Bubuk Kopi Rempah
+HA,Bubuk Kunyit Asam,kiloan,85125,true,Bubuk Kunyit Asam
+IN,Bubuk Jahe Hangat,kiloan,200125,true,Bubuk Jahe Hangat
+NA,Bubuk Temulawak,kiloan,120125,true,Bubuk Temulawak
+OA,Bubuk Kayu Manis,kiloan,175125,true,Bubuk Kayu Manis
+PA,Jamu Sereh Jahe,sachet,3125,true,Jamu Sereh Jahe
+QA,Jamu Kencur Manis,sachet,2625,true,Jamu Kencur Manis
+RA,Jamu Lempuyang,sachet,3625,true,Jamu Lempuyang
+SA,Jamu Kapulaga,sachet,4125,true,Jamu Kapulaga
+TA,Bubuk Cengkeh,kiloan,160125,true,Bubuk Cengkeh
+UA,Bubuk Lada Hitam,kiloan,190125,true,Bubuk Lada Hitam
+VA,Bubuk Temu Kunci,kiloan,110125,true,Bubuk Temu Kunci
+WA,Bubuk Sereh,kiloan,95125,true,Bubuk Sereh

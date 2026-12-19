@@ -8,3 +8,18 @@
 - RAGU: `/ask` belum tersedia di AE sehingga kontraknya belum dikonfirmasi AE. Skor kedua tidak tersedia untuk memeriksa selisih 0,15 secara mandiri; perlu kesepakatan AE untuk A4.
 - RAGU: diff A.14 belum dikirim ke AE karena tidak tersedia tujuan atau kanal komunikasi dalam instruksi.
 - Pemeriksaan: `npm run check` lulus (API 176 tes; web 83 tes, 3 todo yang sudah ada). Pemeriksaan pertama dalam sandbox gagal karena akses localhost dan proses anak dibatasi; pemeriksaan ulang dengan akses lokal lulus.
+
+Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehingga pekerjaan FS dilanjutkan.
+
+## A2 — Konteks per intent
+
+- Menambahkan pengenalan produk, alias, pemesan, kota, rentang waktu WIB, dan jumlah produksi; filter disimpan pada riwayat. Nama yang ambigu menghasilkan pilihan tanpa memanggil `/ask`.
+- Menambahkan konteks terpisah untuk produksi, perkiraan, dan bisnis. Rumus saran dan pola pemesan dipakai bersama dengan modul asal. Perkiraan disaring berdasarkan periode run; maksimal 20 nota dikirim tanpa nomor telepon.
+- Menambahkan 20 kasus tabel dengan beragam nama dan waktu, tes basis data, dan tes yang memeriksa nama bahan serta jumlah resep tidak dikirim ke ML. Nama bahan juga disamarkan jika beririsan dengan nama produk.
+- Keputusan: alias disimpan pada kolom `produk.alias`, diisi dari data sintetis yang tersedia. Jawaban yang meminta klarifikasi nama mengirim daftar `pilihan` berupa teks; tampilan tombol menyusul pada A4.
+- RAGU: daftar faktor perkiraan dikirim kosong karena basis data saat ini belum mempunyai data faktor. Nilai forecast adalah total satu jendela 30 hari; ketika rentang yang ditanya beririsan sebagian, periode asli disertakan dan tidak diprorata.
+- RAGU: tes awal `pagii` tidak cocok karena `pagi` hanya empat huruf, sedangkan toleransi salah ketik berlaku untuk kata minimal lima huruf; kasus tes diganti menjadi `rempahh`.
+- Pengujian tambahan: error dari klien ML yang berisi contoh nama dan jumlah resep tidak masuk ke log; pesan error tak terduga diganti dengan pesan umum sebelum dicatat.
+- Riwayat menyamarkan nama bahan dan nilai takaran yang terdeteksi agar isi resep tidak tersimpan sebagai log; filter yang sudah dikenali tetap dicatat ketika layanan ML gagal. Konsekuensinya, teks riwayat dapat berbeda dari pertanyaan asli bila angkanya sama dengan takaran resep.
+- RAGU: penyamaran bahan dan takaran pada pertanyaan yang dikirim ke klasifikasi dapat memengaruhi akurasi model AE; ini dipilih untuk menjaga kerahasiaan resep.
+- Pemeriksaan: `npm run check` lulus (API 218 tes; web 83 tes, 3 todo yang sudah ada).

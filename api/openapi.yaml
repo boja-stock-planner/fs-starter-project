@@ -808,6 +808,7 @@ paths:
   /api/v1/ai/tanya:
     post:
       summary: Tanya AI
+      description: Jika beberapa produk atau pemesan cocok, status tanya_balik menyertakan pilihan berupa nama; pertanyaan dapat diulang dengan nama lengkap.
       security:
         - session: []
       requestBody:

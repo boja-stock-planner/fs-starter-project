@@ -3,6 +3,8 @@ import {
   findReportOrders,
   findPatternOrders,
   findWarehouseValue,
+  findTopProducts,
+  findRhythmSettings,
 } from './laporan.repo.js';
 function groupMonthly(rows, jenis) {
   const monthly = new Map();
@@ -18,6 +20,39 @@ function groupMonthly(rows, jenis) {
     monthly.set(bulan, entry);
   }
   return [...monthly.values()];
+}
+export async function readTopProducts(db, filter) {
+  return findTopProducts(db, filter);
+}
+function calculateMonthlyOrders(rows, filter) {
+  const first = filter.dari ?? rows[0].tanggal;
+  const last = filter.sampai ?? rows.at(-1).tanggal;
+  const MS_PER_HARI = 86400000;
+  const HARI_PER_BULAN = 30;
+  const jumlahHari = Math.max(1, (Date.parse(`${last}T00:00:00Z`) - Date.parse(`${first}T00:00:00Z`)) / MS_PER_HARI + 1);
+  return rows.reduce((sum, row) => sum + row.qty, 0) * HARI_PER_BULAN / jumlahHari;
+}
+function calculateRhythmChoices(total30Hari, unit, settings) {
+  const HARI_PER_BULAN = 30;
+  const MAKS_PRODUKSI_PER_BULAN = 4;
+  const pilihan = [];
+  for (let kali = 1; kali <= MAKS_PRODUKSI_PER_BULAN; kali += 1) {
+    const perKali = total30Hari / kali;
+    const hariKemas = unit === 'pcs' ? Math.ceil(perKali / settings.kemasPerHari) : null;
+    const umur = hariKemas === null ? null : Math.round(HARI_PER_BULAN / kali) + hariKemas;
+    pilihan.push({ kali, perKali, hariKemas, umur, disarankan: false });
+  }
+  const SETENGAH_MASA_SIMPAN = 2;
+  const saran = pilihan.find((pilihan) => pilihan.umur !== null && pilihan.umur <= settings.masaSimpan / SETENGAH_MASA_SIMPAN);
+  if (saran) saran.disarankan = true;
+  return pilihan;
+}
+export async function readProductionRhythm(db, filter) {
+  const [rows, settings] = await Promise.all([findReportOrders(db, filter), findRhythmSettings(db)]);
+  const unit = filter.jenis === 'kiloan' ? 'kg' : 'pcs';
+  if (!rows.length) return { unit, total30Hari: 0, pilihan: [] };
+  const total30Hari = calculateMonthlyOrders(rows, filter);
+  return { unit, total30Hari, pilihan: calculateRhythmChoices(total30Hari, unit, settings) };
 }
 function calculateUnpaid(rows, perNota) {
   if (!rows.some((row) => row.adaPembayaran)) return null;

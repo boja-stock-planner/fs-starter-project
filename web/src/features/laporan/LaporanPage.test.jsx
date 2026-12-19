@@ -19,6 +19,8 @@ afterEach(() => {
 afterAll(() => server.close());
 it('changes the monthly data when kind or date filters change', async () => {
   const filters = [];
+  const productFilters = [];
+  const rhythmFilters = [];
   server.use(
     http.get('/api/v1/laporan/ringkasan', ({ request }) => {
       const query = new URL(request.url).searchParams;
@@ -33,6 +35,12 @@ it('changes the monthly data when kind or date filters change', async () => {
     http.get('/api/v1/laporan/pola-pemesan', () =>
       HttpResponse.json({ data: [] }),
     ),
+    http.get('/api/v1/laporan/produk-teratas', ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      productFilters.push({ jenis: query.get('jenis'), dari: query.get('dari') });
+      return HttpResponse.json({ data: [{ produkId: 'p', nama: query.get('jenis') === 'kiloan' ? 'Bubuk' : 'Racikan', qty: 5, unit: query.get('jenis') === 'kiloan' ? 'kg' : 'pcs' }] });
+    }),
+    http.get('/api/v1/laporan/ritme-produksi', ({ request }) => { const query = new URL(request.url).searchParams; rhythmFilters.push({ jenis: query.get('jenis'), dari: query.get('dari') }); return HttpResponse.json({ data: { total30Hari: 120, unit: 'pcs', pilihan: [{ kali: 1, perKali: 120, hariKemas: 1, umur: 31, disarankan: false }] } }); }),
   );
   render(
     <MemoryRouter>
@@ -42,7 +50,10 @@ it('changes the monthly data when kind or date filters change', async () => {
     </MemoryRouter>,
   );
   expect(await screen.findByText('2026-01')).toBeInTheDocument();
+  expect(await screen.findByText('Racikan')).toBeInTheDocument();
+  expect(await screen.findByText('1× sebulan')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Kiloan' }));
+  expect(await screen.findByText('Bubuk')).toBeInTheDocument();
   await waitFor(() =>
     expect(filters.some((filter) => filter.jenis === 'kiloan')).toBe(true),
   );
@@ -52,4 +63,8 @@ it('changes the monthly data when kind or date filters change', async () => {
   await waitFor(() =>
     expect(filters.some((filter) => filter.dari === '2026-01-01')).toBe(true),
   );
+  await waitFor(() => {
+    expect(productFilters).toContainEqual({ jenis: 'kiloan', dari: '2026-01-01' });
+    expect(rhythmFilters).toContainEqual({ jenis: 'kiloan', dari: '2026-01-01' });
+  });
 });

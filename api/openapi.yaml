@@ -735,6 +735,47 @@ paths:
         "400": *a1
         "401": *a1
         "501": *a2
+  /api/v1/laporan/produk-teratas:
+    get:
+      summary: Produk teratas sesuai filter laporan
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: jenis, schema: { type: string, enum: [sachet, kiloan] } }
+      responses:
+        "200":
+          description: Jumlah pesanan menurut produk
+          content:
+            application/json:
+              example:
+                data:
+                  - { produkId: …, nama: Rempah Pagi, qty: 1200, unit: pcs }
+        "400": *a1
+        "401": *a1
+  /api/v1/laporan/ritme-produksi:
+    get:
+      summary: Pilihan ritme produksi sesuai filter laporan
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: jenis, schema: { type: string, enum: [sachet, kiloan] } }
+      responses:
+        "200":
+          description: Pilihan frekuensi produksi dari pesanan pada periode terpilih
+          content:
+            application/json:
+              example:
+                data:
+                  unit: pcs
+                  total30Hari: 12000
+                  pilihan:
+                    - { kali: 1, perKali: 12000, hariKemas: 5, umur: 35, disarankan: false }
+        "400": *a1
+        "401": *a1
   /api/v1/laporan/pola-pemesan:
     get:
       summary: Pola pemesan

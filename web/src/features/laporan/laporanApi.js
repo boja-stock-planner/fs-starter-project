@@ -15,3 +15,9 @@ export function usePolaPemesan() {
       (await httpClient.get('/laporan/pola-pemesan')).data.data,
   });
 }
+export function useProdukTeratas(filter) {
+  return useQuery({ queryKey: ['produk-teratas', filter], queryFn: async () => (await httpClient.get('/laporan/produk-teratas', { params: filter })).data.data });
+}
+export function useRitmeProduksi(filter) {
+  return useQuery({ queryKey: ['ritme-produksi', filter], queryFn: async () => (await httpClient.get('/laporan/ritme-produksi', { params: filter })).data.data });
+}

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
-import { useLaporan, usePolaPemesan } from './laporanApi.js';
+import { TopProducts, ProductionRhythm } from './AdditionalReports.jsx';
+import { useLaporan, usePolaPemesan, useProdukTeratas, useRitmeProduksi } from './laporanApi.js';
 const format = (number) =>
   new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(number);
 function RangeFilter({ filter, setFilter }) {
@@ -135,11 +136,14 @@ export function LaporanPage() {
   );
   const laporan = useLaporan(query);
   const pola = usePolaPemesan();
+  const produk = useProdukTeratas(query);
+  const ritme = useRitmeProduksi(query);
+  const hasError = [laporan, pola, produk, ritme].some((request) => request.isError);
   return (
     <>
       <PageHeader eyebrow="Laporan" title="Kondisi bisnis dan pola pesanan" />
       <RangeFilter filter={filter} setFilter={setFilter} />
-      {(laporan.isError || pola.isError) && <p role="alert">Periksa isian.</p>}
+      {hasError && <p role="alert">Periksa isian.</p>}
       {laporan.data && (
         <>
           <ConcentrationCard kartu={laporan.data.kartu} />
@@ -147,6 +151,8 @@ export function LaporanPage() {
         </>
       )}
       {pola.data && <OrderGapDots rows={pola.data} />}
+      {produk.data && <TopProducts rows={produk.data} jenis={filter.jenis} />}
+      {ritme.data && <ProductionRhythm rhythm={ritme.data} />}
     </>
   );
 }

@@ -40,6 +40,22 @@ afterAll(async () => {
   await db?.end();
 });
 describe('laporan', () => {
+  it('returns top products and production rhythm for the selected dates and kind', async () => {
+    for (const jenis of ['sachet', 'kiloan']) {
+      const filter = { dari: '2023-12-01', sampai: '2023-12-31', jenis };
+      const expected = await db.query(`SELECT pr.id AS "produkId", pr.nama, sum(b.qty)::float AS qty, max(b.unit) AS unit FROM pesanan p JOIN pesanan_baris b ON b.pesanan_id = p.id JOIN produk pr ON pr.id = b.produk_id WHERE p.status_kirim <> 'batal' AND p.tanggal BETWEEN $1 AND $2 AND pr.jenis = $3 GROUP BY pr.id ORDER BY qty DESC, pr.nama`, [filter.dari, filter.sampai, jenis]);
+      const top = await request(app).get('/api/v1/laporan/produk-teratas').query(filter).set('Cookie', cookie);
+      expect(top.status).toBe(200);
+      expect(top.body.data).toEqual(expected.rows);
+      const rhythm = await request(app).get('/api/v1/laporan/ritme-produksi').query(filter).set('Cookie', cookie);
+      expect(rhythm.status).toBe(200);
+      expect(rhythm.body.data.unit).toBe(jenis === 'sachet' ? 'pcs' : 'kg');
+      expect(rhythm.body.data.total30Hari).toBeCloseTo(expected.rows.reduce((sum, row) => sum + row.qty, 0) * 30 / 31);
+      expect(rhythm.body.data.pilihan).toHaveLength(4);
+      const empty = await request(app).get('/api/v1/laporan/produk-teratas').query({ ...filter, dari: '2000-01-01', sampai: '2000-01-31' }).set('Cookie', cookie);
+      expect(empty.body.data).toEqual([]);
+    }
+  });
   it('matches the synthetic monthly sachet totals and respects date and type filters', async () => {
     const reference = parse(readFileSync(monthlyPath, 'utf8'), {
       columns: true,

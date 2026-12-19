@@ -49,3 +49,9 @@
 - Menambahkan kontrak dan endpoint catatan dengan filter bagian dan paginasi, serta ringkasan perubahan yang dapat dibaca untuk pesanan, produksi, pengaturan, gudang, dan master.
 - Halaman Catatan menampilkan waktu WIB, kejadian, rincian, alasan, pelaku, filter, dan navigasi halaman. Tes membuat koreksi pesanan, pembatalan produksi, perubahan pengaturan dan master, serta membuktikan trigger menolak UPDATE dan DELETE.
 - RAGU: bagian master lama disajikan sebagai Produk, Pemesan, atau Resep dan Gudang sebagai Isi gudang agar filter mengikuti istilah antarmuka; nilai aslinya tetap di database.
+
+## P8 — Laporan tambahan
+
+- Menambahkan kontrak dan endpoint produk teratas dan pilihan ritme produksi; keduanya mengikuti rentang tanggal dan jenis laporan tanpa mencampur sachet dan kiloan.
+- Halaman menampilkan produk terbanyak serta pilihan frekuensi, jumlah per produksi, waktu kemas dan perkiraan tunggu. Tes memeriksa hasil berdasarkan data riil, saringan tanggal dan jenis, serta keadaan kosong.
+- RAGU: Lampiran A tidak menetapkan bentuk respons. Ritme memakai rata-rata pesanan per 30 hari dalam rentang filter; jika batas tidak diisi, tanggal nota pertama atau terakhir menjadi batas. Ini ukuran riwayat, bukan perkiraan model pada mockup. Waktu kemas, umur, dan rekomendasi kiloan dikosongkan karena pengaturan tersebut khusus sachet.

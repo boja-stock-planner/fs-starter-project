@@ -29,11 +29,11 @@ const querySchema = Joi.object({
   dari: date,
   sampai: date,
   urut: Joi.string().valid('baru', 'lama', 'nilai').default('baru'),
-  page: Joi.number().integer().min(1),
-  limit: Joi.number().integer().min(1),
+  page: Joi.alternatives().try(Joi.number().integer().min(1), Joi.string().pattern(/^[1-9]\d*$/)),
+  limit: Joi.alternatives().try(Joi.number().integer().min(1), Joi.string().pattern(/^[1-9]\d*$/)),
 });
 export function validateQuery(query) {
-  const { value, error } = querySchema.validate(query);
+  const { value, error } = querySchema.validate(query, { convert: false });
   if (error || (value.dari && value.sampai && value.dari > value.sampai)) throw validationError({ query: 'Periksa isian.' });
   return value;
 }
@@ -61,5 +61,11 @@ export function validateKirim(body) {
 export function validatePembayaran(body) {
   const { value, error } = pembayaranSchema.validate(body, { convert: false });
   if (error) throw validationError({ [error.details[0].path[0]]: 'Periksa isian.' });
+  return value;
+}
+const saranSchema = Joi.object({ pemesanId: Joi.string().guid().required() });
+export function validateSaran(query) {
+  const { value, error } = saranSchema.validate(query);
+  if (error) throw validationError({ pemesanId: 'Pilih pemesan' });
   return value;
 }

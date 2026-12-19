@@ -30,3 +30,9 @@ export function useFulfillment(id) {
   return useMutation({ mutationFn: async ({ aksi, body }) => (await httpClient.post(`/pesanan/${id}/${aksi}`, body)).data.data,
     onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
 }
+export function useSaranPesanan() {
+  return useMutation({ mutationFn: async (pemesanId) => (await httpClient.get('/pesanan/saran', { params: { pemesanId } })).data.data });
+}
+export function useExportPesanan() {
+  return useMutation({ mutationFn: async (filter) => (await httpClient.get('/pesanan/export.xlsx', { params: filter, responseType: 'blob' })).data });
+}

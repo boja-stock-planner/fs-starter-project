@@ -1,7 +1,7 @@
 import multer from 'multer';
 import { HttpError, validationError } from './httpError.js';
+import { UPLOAD_MAX_BYTES } from './uploadLimits.js';
 
-const UPLOAD_MAX_BYTES = 5_242_880;
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: UPLOAD_MAX_BYTES } });
 
 export function requireUploadedFile(req, res, next) {

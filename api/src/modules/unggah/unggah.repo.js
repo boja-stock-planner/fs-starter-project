@@ -56,3 +56,19 @@ export async function findPesanan(db, nomor) {
   );
   return rows[0];
 }
+export async function restoreNota(db, id, nota) {
+  await db.query(`UPDATE pesanan SET status_kirim = $2, status_bayar = $3, dikirim_pada = $4, diskon = $5, ongkir = $6, kurir = $7, catatan = $8, revisi = $9 WHERE id = $1`,
+    [id, nota.statusKirim, nota.statusBayar, nota.dikirimPada, nota.diskon, nota.ongkir, nota.kurir, nota.catatan, nota.revisi]);
+  for (const bayar of nota.pembayaran) await db.query('INSERT INTO pembayaran (pesanan_id, tanggal, nominal, cara) VALUES ($1, $2, $3, $4)', [id, bayar.tanggal, bayar.nominal, bayar.cara]);
+}
+export async function findRestoredNota(db, id) {
+  const { rows } = await db.query(`SELECT p.no, p.tanggal::text, pm.kode AS "pemesanKode", p.status_kirim AS "statusKirim", p.status_bayar AS "statusBayar", p.dikirim_pada AS "dikirimPada", p.diskon, p.ongkir, p.kurir, p.catatan, p.revisi,
+    COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'qty', b.qty::float8, 'unit', b.unit, 'harga', b.harga) ORDER BY b.produk_id) FROM pesanan_baris b WHERE b.pesanan_id = p.id), '[]') AS baris,
+    COALESCE((SELECT json_agg(json_build_object('tanggal', py.tanggal::text, 'nominal', py.nominal, 'cara', py.cara) ORDER BY py.tanggal, py.nominal, py.cara) FROM pembayaran py WHERE py.pesanan_id = p.id), '[]') AS pembayaran
+    FROM pesanan p JOIN pemesan pm ON pm.id = p.pemesan_id WHERE p.id = $1`, [id]);
+  return rows[0];
+}
+export async function findStokImport(db, produkIds, dikirimPada) {
+  const { rows } = await db.query('SELECT produk_id AS "produkId", isi FROM v_isi_gudang WHERE produk_id = ANY($1::text[]) AND hitung_waktu IS NOT NULL AND $2::timestamptz > hitung_waktu', [produkIds, dikirimPada]);
+  return rows;
+}

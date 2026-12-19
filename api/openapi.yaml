@@ -1185,6 +1185,42 @@ paths:
       responses:
         "201": { description: Catatan produksi tersimpan }
         "400": { $ref: "#/components/responses/Error" }
+  /api/v1/pesanan/saran:
+    get:
+      summary: Saran isi nota dari maksimal tiga nota terakhir
+      security: [ { session: [] } ]
+      parameters:
+        - { in: query, name: pemesanId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Saran dan dasar perhitungannya
+          content:
+            application/json:
+              example:
+                data:
+                  dasar: rata-rata 3 nota terakhir
+                  baris: [ { produkId: AL, qty: 1000 } ]
+                  notaTerakhir: { no: "028", tanggal: "2026-12-12" }
+        "400": { $ref: "#/components/responses/Error" }
+  /api/v1/pesanan/export.xlsx:
+    get:
+      summary: Unduh nota sebagai Excel dengan kolom Dtl_Pesanan
+      security: [ { session: [] } ]
+      parameters:
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: kirim, schema: { type: string } }
+        - { in: query, name: bayar, schema: { type: string } }
+        - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
+        - { in: query, name: urut, schema: { type: string } }
+      responses:
+        "200":
+          description: File Excel dengan sheet Dtl_Pesanan
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: { type: string, format: binary }
+        "400": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     session:

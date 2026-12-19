@@ -1,0 +1,2 @@
+export const UPLOAD_MAX_BYTES = 5_242_880;
+export const XLSX_MAX_EXPANDED_BYTES = 52_428_800;

@@ -35,3 +35,11 @@
 - Produksi selesai memakai pengunci produk yang sama dengan pengiriman dan hitung rak, lalu menambah stok lewat view. Pembacaan produksi dalam proses oleh saran sudah ada dan dipertahankan.
 - Tes membuktikan saran turun sesuai rencana, stok naik sebesar hasil jadi, alasan wajib, status tidak sah ditolak, dan catatan/pembatalan tersimpan. Halaman menyediakan aksi status, formulir hasil, serta catatan.
 - RAGU: alasan hasil yang berbeda disimpan pada baris produksi dan dicatat sebagai koreksi; catatan bebas tetap terpisah dari audit sesuai keputusan bawaan.
+
+## P4 — Saran isi, cetak nota, dan ekspor
+
+- Menambahkan saran berdasarkan maksimal tiga nota terakhir yang tidak batal, termasuk pembulatan sachet dan kiloan seperti mockup; pemesan baru mendapat penjelasan dan daftar kosong.
+- Menambahkan cetak nota dan ekspor Excel mengikuti saringan aktif. Sheet `Dtl_Pesanan` memakai kolom aslinya; keterangan tambahan disimpan dalam arsip agar diskon, ongkir, status, dan pembayaran dapat dipulihkan. Unggah memvalidasi keterangan dan stok serta menolak perubahan pada nota yang sudah ada.
+- Tes mencakup saran, pemesan baru, nota lama dan batal, ekspor/unggah ulang ke database transaksi kosong, data seed, ekspor kosong, metadata hilang atau berubah, serta stok tidak cukup. Ekspor dibatasi agar dapat diterima batas unggah yang sama.
+- RAGU: bagian metadata arsip tambahan diperlukan karena kolom `Dtl_Pesanan` tidak memuat seluruh informasi nota. Jika aplikasi spreadsheet menghapus atau mengubahnya, unggah menolak file agar informasi tidak hilang; ekspor ulang dari aplikasi diperlukan. File tidak membawa riwayat audit terpisah.
+- RAGU: kuantitas kiloan pecahan dapat menghasilkan total pecahan rupiah, sementara nominal pembayaran harus bulat dan dokumen tidak menetapkan pembulatan total; kasus sisa kurang dari satu rupiah belum dapat dilunasi tanpa keputusan pembulatan.

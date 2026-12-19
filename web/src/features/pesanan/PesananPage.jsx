@@ -6,9 +6,11 @@ import { Badge } from '../../shared/ui/badge.jsx';
 import { toast } from '../../shared/ui/Toaster.jsx';
 import { BAYAR_LABELS, KIRIM_LABELS } from './pesanan.copy.js';
 import { OrderForm } from './OrderForm.jsx';
+import { InvoiceView } from './InvoiceView.jsx';
+import './pesanan.css';
 import { OrderActions } from './OrderActions.jsx';
 import { OrderFulfillment } from './OrderFulfillment.jsx';
-import { useDetailPesanan, usePesanan, usePilihanPesanan } from './pesananApi.js';
+import { useDetailPesanan, usePesanan, usePilihanPesanan, useExportPesanan } from './pesananApi.js';
 
 const rupiah = (jumlah) => `Rp ${new Intl.NumberFormat('id-ID').format(jumlah)}`;
 function OrderDetail({ id }) {
@@ -16,7 +18,8 @@ function OrderDetail({ id }) {
   if (detail.isPending) return <p>Memuat…</p>;
   if (detail.isError) return <p role="alert">Nota tidak ditemukan.</p>;
   const pesanan = detail.data;
-  return <><p>Nota No. {pesanan.no} · {pesanan.pemesan.nama}</p><p>{pesanan.tanggal} · {KIRIM_LABELS[pesanan.statusKirim]} · {BAYAR_LABELS[pesanan.statusBayar]}</p>{pesanan.baris.map((row) => <p key={row.produkId}>{row.nama}: {row.qty} {row.unit} × {rupiah(row.harga)}</p>)}<p>Diskon {rupiah(pesanan.diskon)} · Ongkir {rupiah(pesanan.ongkir)}</p><p>Total {rupiah(pesanan.total)}</p>{pesanan.pembayaran.map((row, index) => <p key={`${row.tanggal}-${index}`}>Pembayaran {row.tanggal}: {rupiah(row.nominal)} · {row.cara}</p>)}{pesanan.catatan && <p>Catatan: {pesanan.catatan}</p>}<OrderActions pesanan={pesanan} /><OrderFulfillment pesanan={pesanan} /></>;
+  return <><InvoiceView pesanan={pesanan} /><p>{KIRIM_LABELS[pesanan.statusKirim]} · {BAYAR_LABELS[pesanan.statusBayar]}</p><button className="button" onClick={() => window.print()}>Cetak / simpan PDF</button><OrderActions pesanan={pesanan} /><OrderFulfillment pesanan={pesanan} /></>;
+
 }
 function FilterDrawer({ filter, setFilter }) {
   const pilihan = usePilihanPesanan();
@@ -59,9 +62,22 @@ export function PesananPage() {
   const [id, setId] = useState('');
   const [saved, setSaved] = useState(null);
   const daftar = usePesanan(filter);
+  const ekspor = useExportPesanan();
+  function download() {
+    ekspor.mutate(filter, { onSuccess: (file) => {
+      const alamat = URL.createObjectURL(file);
+      const tautan = document.createElement('a');
+      tautan.href = alamat;
+      tautan.download = 'pesanan.xlsx';
+      tautan.click();
+      URL.revokeObjectURL(alamat);
+      toast.success('Excel diunduh.');
+    } });
+  }
   return <>
     <PageHeader eyebrow="Pesanan" title="Pesanan dari WA dicatat di sini" />
-    <div><button className="button" onClick={() => setDrawer('baru')}>Catat pesanan</button></div>
+    <div><button className="button" onClick={() => setDrawer('baru')}>Catat pesanan</button> <button className="button" disabled={ekspor.isPending} onClick={download}>Unduh Excel</button></div>
+    {ekspor.isError && <p role="alert">Gagal mengunduh Excel.</p>}
     {saved && <div role="status"><p>Nota No. {saved.no} tersimpan.</p>{saved.cekStok.filter((row) => !row.cukup).map((row) => <p key={row.produkId}>{row.produkId}: {row.isi == null ? 'Isi gudang belum dihitung.' : `Isi gudang kurang ${row.kurang}.`}</p>)}</div>}
     <section className="card"><h2>Daftar nota</h2><button className="button" onClick={() => setDrawer('filter')}>Saring</button>
       <OrderList daftar={daftar} filter={filter} setFilter={setFilter} showDetail={(pesananId) => { setId(pesananId); setDrawer('detail'); }} />

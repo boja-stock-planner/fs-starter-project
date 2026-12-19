@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
@@ -82,4 +82,54 @@ it('memperbarui status kirim dan pembayaran tanpa memuat ulang', async () => {
   fireEvent.change(screen.getByLabelText('Nominal diterima'), { target: { value: '500' } });
   fireEvent.click(screen.getByRole('button', { name: 'Simpan pembayaran' }));
   await screen.findByText(/Dikirim · Lunas/);
+});
+
+it('mengisi formulir dari saran pemesan', async () => {
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } })),
+    http.get('/api/v1/pemesan', () => HttpResponse.json({ data: [{ id: 'pemesan', nama: 'Mitra', aktif: true }] })),
+    http.get('/api/v1/produk', () => HttpResponse.json({ data: [{ id: 'AL', nama: 'Rempah', jenis: 'sachet', harga: 100, aktif: true }] })),
+    http.get('/api/v1/pesanan/saran', () => HttpResponse.json({ data: { dasar: 'rata-rata 3 nota terakhir', baris: [{ produkId: 'AL', qty: 1000 }] } })),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Catat pesanan' }));
+  fireEvent.change(await screen.findByLabelText('Pemesan'), { target: { value: 'pemesan' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Isi dari saran' }));
+  await waitFor(() => expect(screen.getByLabelText('Jumlah Rempah')).toHaveValue(1000));
+});
+it('mencetak nota dari detail', async () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [{ id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, ringkas: 'Rempah', total: 500, statusKirim: 'baru', statusBayar: 'belum' }], meta: { page: 1, limit: 20, total: 1, jumlahNilai: 500 } })),
+    http.get('/api/v1/pesanan/nota', () => HttpResponse.json({ data: { id: 'nota', 'no': '001', tanggal: '2026-12-16', pemesan: { nama: 'Mitra' }, baris: [{ produkId: 'AL', nama: 'Rempah', qty: 5, unit: 'pcs', harga: 100 }], pembayaran: [], diskon: 0, ongkir: 0, total: 500, statusKirim: 'baru', statusBayar: 'belum' } })),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Lihat nota' }))[0]);
+  fireEvent.click(await screen.findByRole('button', { name: 'Cetak / simpan PDF' }));
+  expect(print).toHaveBeenCalledOnce();
+  print.mockRestore();
+});
+it('mengunduh Excel dengan saringan aktif', async () => {
+  let kirim;
+  const originalCreate = URL.createObjectURL;
+  const originalRevoke = URL.revokeObjectURL;
+  URL.createObjectURL = vi.fn(() => 'blob:nota');
+  URL.revokeObjectURL = vi.fn();
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } })),
+    http.get('/api/v1/pemesan', () => HttpResponse.json({ data: [] })),
+    http.get('/api/v1/produk', () => HttpResponse.json({ data: [] })),
+    http.get('/api/v1/pesanan/export.xlsx', ({ request }) => { kirim = new URL(request.url).searchParams.get('kirim'); return new HttpResponse('xlsx'); }),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: 'Saring' }));
+  fireEvent.change(screen.getByLabelText('Kirim'), { target: { value: 'baru' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Tutup' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Unduh Excel' }));
+  await waitFor(() => expect(kirim).toBe('baru'));
+  await waitFor(() => expect(click).toHaveBeenCalledOnce());
+  click.mockRestore();
+  URL.createObjectURL = originalCreate;
+  URL.revokeObjectURL = originalRevoke;
 });

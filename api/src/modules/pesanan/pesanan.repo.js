@@ -15,8 +15,8 @@ export async function nextNomor(db) {
 }
 export async function insertPesanan(db, pesanan) {
   const { rows } = await db.query(`INSERT INTO pesanan (no, pemesan_id, tanggal, status_kirim, status_bayar, diskon, ongkir, kurir, revisi, catatan)
-    VALUES ($1, $2, $3, 'baru', 'belum', $4, $5, $6, 0, $7) RETURNING id`,
-  [pesanan.no, pesanan.pemesanId, pesanan.tanggal, pesanan.diskon, pesanan.ongkir, pesanan.kurir, pesanan.catatan]);
+    VALUES ($1, $2, $3, 'baru', $8, $4, $5, $6, 0, $7) RETURNING id`,
+  [pesanan.no, pesanan.pemesanId, pesanan.tanggal, pesanan.diskon, pesanan.ongkir, pesanan.kurir, pesanan.catatan, pesanan.statusBayar]);
   for (const baris of pesanan.baris) await db.query('INSERT INTO pesanan_baris (pesanan_id, produk_id, qty, unit, harga) VALUES ($1, $2, $3, $4, $5)', [rows[0].id, baris.produkId, baris.qty, baris.unit, baris.harga]);
   return rows[0].id;
 }
@@ -24,7 +24,7 @@ export async function findPesanan(db, id) {
   const { rows } = await db.query(`SELECT ps.id, ps.no, ps.tanggal::text, ps.status_kirim AS "statusKirim", ps.status_bayar AS "statusBayar", ps.diskon, ps.ongkir, ps.kurir, ps.catatan, ps.revisi,
     json_build_object('id', pm.id, 'nama', pm.nama, 'kode', pm.kode) AS pemesan,
     COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'nama', p.nama, 'qty', b.qty, 'unit', b.unit, 'harga', b.harga)) FROM pesanan_baris b JOIN produk p ON p.id = b.produk_id WHERE b.pesanan_id = ps.id), '[]') AS baris,
-    COALESCE((SELECT SUM(b.qty * b.harga) FROM pesanan_baris b WHERE b.pesanan_id = ps.id), 0)::float8 - ps.diskon + ps.ongkir AS total,
+    (COALESCE((SELECT SUM(b.qty * b.harga) FROM pesanan_baris b WHERE b.pesanan_id = ps.id), 0) - ps.diskon + ps.ongkir)::float8 AS total,
     COALESCE((SELECT json_agg(json_build_object('tanggal', py.tanggal, 'nominal', py.nominal, 'cara', py.cara)) FROM pembayaran py WHERE py.pesanan_id = ps.id), '[]') AS pembayaran
     FROM pesanan ps JOIN pemesan pm ON pm.id = ps.pemesan_id WHERE ps.id::text = $1`, [id]);
   return rows[0];
@@ -76,4 +76,35 @@ export async function insertPembayaran(db, { id, tanggal, nominal, cara }) {
 }
 export async function updateStatusBayar(db, id, status) {
   await db.query('UPDATE pesanan SET status_bayar = $2 WHERE id = $1', [id, status]);
+}
+export async function findSaranPesanan(db, pemesanId) {
+  const { rows } = await db.query(`SELECT p.no, p.tanggal::text, COALESCE(json_agg(json_build_object('produkId', b.produk_id, 'qty', b.qty, 'jenis', pr.jenis)) FILTER (WHERE b.produk_id IS NOT NULL), '[]') AS baris
+    FROM pesanan p LEFT JOIN pesanan_baris b ON b.pesanan_id = p.id LEFT JOIN produk pr ON pr.id = b.produk_id
+    WHERE p.pemesan_id = $1 AND p.status_kirim <> 'batal'
+    GROUP BY p.id ORDER BY p.tanggal DESC, p.no DESC LIMIT 3`, [pemesanId]);
+  return rows;
+}
+export async function findExportPesanan(db, filter) {
+  const values = [filter.kirim ?? null, filter.bayar ?? null, filter.pemesanId ?? null, filter.dari ?? null, filter.sampai ?? null];
+  const order = { baru: 'p.tanggal DESC, p.no DESC', lama: 'p.tanggal ASC, p.no ASC', nilai: 'total DESC, p.no DESC' }[filter.urut];
+  const { rows } = await db.query(`SELECT p.no, p.tanggal::text, pm.kode AS "pemesanKode", pm.nama AS "pemesanNama", pm.area,
+    p.status_kirim AS "statusKirim", p.status_bayar AS "statusBayar", p.dikirim_pada AS "dikirimPada", p.diskon, p.ongkir, p.kurir, p.catatan, p.revisi,
+    (COALESCE(SUM(b.qty * b.harga), 0) - p.diskon + p.ongkir)::float8 AS total,
+    COALESCE(json_agg(json_build_object('produkId', b.produk_id, 'nama', pr.nama, 'qty', b.qty::float8, 'unit', b.unit, 'harga', b.harga) ORDER BY b.produk_id) FILTER (WHERE b.produk_id IS NOT NULL), '[]') AS baris,
+    COALESCE((SELECT json_agg(json_build_object('tanggal', py.tanggal::text, 'nominal', py.nominal, 'cara', py.cara) ORDER BY py.tanggal, py.id) FROM pembayaran py WHERE py.pesanan_id = p.id), '[]') AS pembayaran
+    FROM pesanan p JOIN pemesan pm ON pm.id = p.pemesan_id LEFT JOIN pesanan_baris b ON b.pesanan_id = p.id LEFT JOIN produk pr ON pr.id = b.produk_id
+    WHERE ($1::text IS NULL OR p.status_kirim = $1) AND ($2::text IS NULL OR p.status_bayar = $2)
+      AND ($3::uuid IS NULL OR p.pemesan_id = $3) AND ($4::date IS NULL OR p.tanggal >= $4) AND ($5::date IS NULL OR p.tanggal <= $5)
+    GROUP BY p.id, pm.id ORDER BY ${order}`, values);
+  return rows;
+}
+export async function calculateHargaPesanan(db, { baris, diskon, ongkir }) {
+  const { rows } = await db.query(`WITH jumlah AS (
+      SELECT COALESCE(SUM((baris->>'qty')::numeric * (baris->>'harga')::numeric), 0) AS subtotal
+      FROM jsonb_array_elements($1::jsonb) baris
+    ), hitungan AS (
+      SELECT subtotal, CASE WHEN $2 = '%' THEN floor(subtotal * $3::numeric / 100) ELSE floor($3::numeric) END AS diskon FROM jumlah
+    ) SELECT subtotal::float8, diskon::float8, $4::int AS ongkir, (subtotal - diskon + $4::numeric)::float8 AS total FROM hitungan`,
+  [JSON.stringify(baris), diskon.satuan, diskon.nilai, ongkir]);
+  return rows[0];
 }

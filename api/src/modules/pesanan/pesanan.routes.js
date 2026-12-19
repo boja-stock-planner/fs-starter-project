@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { validationError } from '../../shared/httpError.js';
+import { createNotaWorkbook } from '../../shared/notaSpreadsheet.js';
 import { parsePagination, toPaginationMeta } from '../../shared/pagination.js';
-import { findPesananList } from './pesanan.repo.js';
-import { validateQuery, validatePesanan, validateKoreksi, validateBatal, validateKirim, validatePembayaran } from './pesanan.schema.js';
-import { createPesanan, readPesanan, correctPesanan, cancelNota, sendPesanan, addPembayaran } from './pesanan.service.js';
+import { findExportPesanan, findPesananList } from './pesanan.repo.js';
+import { validateQuery, validatePesanan, validateKoreksi, validateBatal, validateKirim, validatePembayaran, validateSaran } from './pesanan.schema.js';
+import { createPesanan, readPesanan, correctPesanan, cancelNota, sendPesanan, addPembayaran, readSaranPesanan } from './pesanan.service.js';
 
 const CREATED_STATUS = 201;
 export function pesananRoutes(db) {
@@ -14,6 +15,11 @@ export function pesananRoutes(db) {
     const daftar = await findPesananList(db, filter, pagination);
     res.json({ data: daftar.rows, meta: { ...toPaginationMeta({ ...pagination, total: daftar.total }), jumlahNilai: daftar.jumlahNilai } });
   });
+  router.get('/export.xlsx', async (req, res) => {
+    const nota = await findExportPesanan(db, validateQuery(req.query));
+    res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('pesanan.xlsx').send(createNotaWorkbook(nota));
+  });
+  router.get('/saran', async (req, res) => res.json({ data: await readSaranPesanan(db, validateSaran(req.query).pemesanId) }));
   router.post('/', async (req, res) => {
     const kunci = req.get('Idempotency-Key');
     if (!kunci?.trim()) throw validationError({ 'Idempotency-Key': 'Wajib diisi.' });

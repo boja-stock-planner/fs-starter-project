@@ -1,9 +1,11 @@
 import { parse } from 'csv-parse/sync';
 import { readSheet, SheetNotFoundError } from 'read-excel-file/node';
 import { Open } from 'unzipper-esm';
+import { XLSX_MAX_EXPANDED_BYTES } from '../../shared/uploadLimits.js';
+import { NOTA_EXPORT_MARKER, NOTA_METADATA_PATH } from '../../shared/notaSpreadsheet.js';
+import { validateNotaMetadata } from './unggah.metadata.js';
 import { InvalidUnggahanError } from './unggah.errors.js';
 
-const XLSX_MAX_EXPANDED_BYTES = 52_428_800;
 const XLSX_MAGIC = Buffer.from('504b0304', 'hex');
 const invalidFile = (message) => new InvalidUnggahanError(message);
 
@@ -33,17 +35,29 @@ async function verifyArchive(buffer) {
       XLSX_MAX_EXPANDED_BYTES - expandedBytes,
     );
   }
+  return archive;
+}
+async function readNotaMetadata(archive) {
+  const entries = archive.files.filter((entry) => entry.path === NOTA_METADATA_PATH);
+  if (entries.length > 1) throw invalidFile('File belum bisa dipakai.');
+  if (!entries.length) return undefined;
+  return validateNotaMetadata(JSON.parse((await entries[0].buffer()).toString('utf8')));
+}
+function createSpreadsheet(rows, metadata) {
+  if (rows[0]?.[0] === NOTA_EXPORT_MARKER && !metadata) throw invalidFile('File belum bisa dipakai. Keterangan nota tidak ditemukan.');
+  if (metadata) return { sheet: 'Dtl_Pesanan', rows, metadata };
+  return { sheet: 'Dtl_Pesanan', rows };
 }
 async function readSpreadsheet(buffer) {
-  if (!buffer.subarray(0, XLSX_MAGIC.length).equals(XLSX_MAGIC))
-    throw invalidFile('File belum bisa dipakai.');
+  if (!buffer.subarray(0, XLSX_MAGIC.length).equals(XLSX_MAGIC)) throw invalidFile('File belum bisa dipakai.');
   try {
-    await verifyArchive(buffer);
-    return { sheet: 'Dtl_Pesanan', rows: await readSheet(buffer, 'Dtl_Pesanan') };
+    const archive = await verifyArchive(buffer);
+    const metadata = await readNotaMetadata(archive);
+    const rows = await readSheet(buffer, 'Dtl_Pesanan');
+    return createSpreadsheet(rows, metadata);
   } catch (error) {
     if (error instanceof InvalidUnggahanError) throw error;
-    if (error instanceof SheetNotFoundError)
-      throw invalidFile('Sheet Dtl_Pesanan tidak ada di file ini.');
+    if (error instanceof SheetNotFoundError) throw invalidFile('Sheet Dtl_Pesanan tidak ada di file ini.');
     throw invalidFile('File belum bisa dipakai.');
   }
 }

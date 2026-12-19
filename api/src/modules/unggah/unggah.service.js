@@ -1,5 +1,8 @@
 import { withTransaction } from '../../shared/db.js';
+import { lockProdukStok } from '../../shared/stockLock.repo.js';
+import { matchesRestoredNota } from './unggah.metadata.js';
 import { refreshForecast } from '../../shared/forecastRefresh.js';
+import { InvalidUnggahanError } from './unggah.errors.js';
 import { readUnggahan } from './unggah.file.js';
 import { validateRows } from './unggah.rules.js';
 import {
@@ -11,6 +14,9 @@ import {
   findPesanan,
   findBaris,
   updateUnggahan,
+  restoreNota,
+  findRestoredNota,
+  findStokImport,
 } from './unggah.repo.js';
 
 function groupPesanan(rows) {
@@ -29,7 +35,14 @@ function recordConflict(parsed, rows) {
 function isDifferentBaris(existing, row) {
   return existing.qty !== row.qty || existing.unit !== row.unit || existing.harga !== row.harga;
 }
-async function previewExistingRows(db, { pesanan, rows, parsed }) {
+async function isDifferentNota(db, pesanan, metadata) {
+  return metadata && !matchesRestoredNota(await findRestoredNota(db, pesanan.id), metadata);
+}
+async function previewExistingRows(db, { pesanan, rows, parsed, metadata }) {
+  if (await isDifferentNota(db, pesanan, metadata)) {
+    recordConflict(parsed, rows);
+    return;
+  }
   if (pesanan.pemesanId !== rows[0].pemesanId || pesanan.tanggal !== rows[0].tanggal) {
     recordConflict(parsed, rows);
     return;
@@ -39,7 +52,7 @@ async function previewExistingRows(db, { pesanan, rows, parsed }) {
     if (existing && isDifferentBaris(existing, row)) recordConflict(parsed, [row]);
   }
 }
-async function previewUnggahan(db, parsed) {
+async function previewUnggahan(db, parsed, metadata) {
   const awalGalat = parsed.galat.length;
   let notaBaru = 0,
     notaSudahAda = 0;
@@ -48,7 +61,7 @@ async function previewUnggahan(db, parsed) {
     if (!pesanan) notaBaru += 1;
     else {
       notaSudahAda += 1;
-      await previewExistingRows(db, { pesanan, rows, parsed });
+      await previewExistingRows(db, { pesanan, rows, parsed, metadata: metadata?.find((nota) => nota.no === rows[0].no) });
     }
   }
   return {
@@ -58,7 +71,11 @@ async function previewUnggahan(db, parsed) {
     barisOk: parsed.valid.length - (parsed.galat.length - awalGalat),
   };
 }
-async function saveExistingRows(tx, { pesanan, rows, parsed }) {
+async function saveExistingRows(tx, { pesanan, rows, parsed, metadata }) {
+  if (await isDifferentNota(tx, pesanan, metadata)) {
+    recordConflict(parsed, rows);
+    return;
+  }
   if (pesanan.pemesanId !== rows[0].pemesanId || pesanan.tanggal !== rows[0].tanggal) {
     recordConflict(parsed, rows);
     return;
@@ -69,18 +86,30 @@ async function saveExistingRows(tx, { pesanan, rows, parsed }) {
     else if (isDifferentBaris(existing, row)) recordConflict(parsed, [row]);
   }
 }
-async function savePesanan(tx, { rows, unggahanId, parsed }) {
+async function validateStokImport(tx, rows, metadata) {
+  if (metadata?.statusKirim !== 'dikirim') return;
+  const sachet = rows.filter((row) => row.unit === 'pcs');
+  const stok = await findStokImport(tx, sachet.map((row) => row.produkId), metadata.dikirimPada);
+  if (stok.some((entry) => entry.isi < sachet.find((row) => row.produkId === entry.produkId).qty))
+    throw new InvalidUnggahanError('File belum bisa dipakai. Isi gudang tidak cukup untuk nota yang dikirim.');
+}
+async function savePesanan(tx, { rows, unggahanId, parsed, metadata }) {
   const pesananId = await insertPesanan(tx, rows[0], unggahanId);
   if (pesananId) {
+    await validateStokImport(tx, rows, metadata);
     for (const row of rows) await insertBaris(tx, pesananId, row);
+    if (metadata) await restoreNota(tx, pesananId, metadata);
     return true;
   }
   const pesanan = await findPesananAndLock(tx, rows[0].no);
-  await saveExistingRows(tx, { pesanan, rows, parsed });
+  await saveExistingRows(tx, { pesanan, rows, parsed, metadata });
   return false;
 }
-async function saveUnggahan(db, file, parsed) {
+async function saveUnggahan(db, { file, parsed, metadata }) {
   return withTransaction(db, async (tx) => {
+    const shipped = new Set((metadata ?? []).filter((nota) => nota.statusKirim === 'dikirim').map((nota) => nota.no));
+    if (shipped.size) for (const nomor of [...new Set(parsed.valid.map((row) => row.no))].sort()) await findPesananAndLock(tx, nomor);
+    await lockProdukStok(tx, parsed.valid.filter((row) => shipped.has(row.no) && row.unit === 'pcs').map((row) => row.produkId));
     const unggahanId = await insertUnggahan(tx, {
       namaFile: file.originalname,
       jumlah: parsed.valid.length,
@@ -90,7 +119,7 @@ async function saveUnggahan(db, file, parsed) {
     let notaBaru = 0,
       notaSudahAda = 0;
     for (const rows of groupPesanan(parsed.valid).values()) {
-      const isNew = await savePesanan(tx, { rows, unggahanId, parsed });
+      const isNew = await savePesanan(tx, { rows, unggahanId, parsed, metadata: metadata?.find((nota) => nota.no === rows[0].no) });
       if (isNew) notaBaru += 1;
       else notaSudahAda += 1;
     }
@@ -112,8 +141,9 @@ export async function importUnggahan(db, { file, mode, mlClient, logger }) {
   const spreadsheet = await readUnggahan(file);
   const { pemesans, produks } = await findMaster(db);
   const parsed = validateRows(spreadsheet, pemesans, produks);
+  if (spreadsheet.metadata && parsed.galat.length) throw new InvalidUnggahanError('File belum bisa dipakai. Keterangan nota tidak cocok.', { galat: parsed.galat });
   const saved =
-    mode === 'pratinjau' ? await previewUnggahan(db, parsed) : await saveUnggahan(db, file, parsed);
+    mode === 'pratinjau' ? await previewUnggahan(db, parsed, spreadsheet.metadata) : await saveUnggahan(db, { file, parsed, metadata: spreadsheet.metadata });
   const perkiraan =
     mode === 'pratinjau'
       ? { status: 'belum_diperbarui' }

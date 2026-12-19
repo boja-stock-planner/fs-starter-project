@@ -1,0 +1,9 @@
+.invoice-table { width: 100%; border-collapse: collapse; }
+.invoice-table th, .invoice-table td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+@media print {
+  html, body { background: white !important; }
+  body * { visibility: hidden; }
+  .drawer:has(.invoice-print) { position: static; height: auto; overflow: visible; }
+  .invoice-print, .invoice-print * { visibility: visible; }
+  .invoice-print { position: absolute; top: 0; left: 0; width: 100%; padding: 12mm; color: black; background: white; }
+}

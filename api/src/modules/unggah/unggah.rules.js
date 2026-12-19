@@ -1,4 +1,5 @@
 import { InvalidUnggahanError } from './unggah.errors.js';
+import { matchMetadataRow } from './unggah.metadata.js';
 import { findHeader, mapRow } from './unggah.rows.js';
 
 const MAX_HARGA_RUPIAH = 2_147_483_647;
@@ -46,6 +47,12 @@ function findMasterMatches(row, master) {
     produks: produkIndex.get(row.produk) || [],
   };
 }
+function findIdentityError(row, pemesan, produk) {
+  if (row.pemesanNama && row.pemesanNama !== pemesan.nama) return 'Keterangan nota tidak cocok.';
+  if (row.produkNama && row.produkNama !== produk.nama) return 'Keterangan nota tidak cocok.';
+  if (row.unit !== (produk.jenis === 'sachet' ? 'pcs' : 'kg')) return 'Unit tidak sesuai.';
+  return null;
+}
 function findRowError(row, master) {
   if (!row.tanggal) return 'Tanggal tidak valid.';
   if (!hasValidValues(row)) return 'Periksa isian.';
@@ -56,7 +63,8 @@ function findRowError(row, master) {
   if (matchesProduk.length > 1) return 'Nama produk tidak unik.';
   const pemesan = matchesPemesan[0];
   const produk = matchesProduk[0];
-  if (row.unit !== (produk.jenis === 'sachet' ? 'pcs' : 'kg')) return 'Unit tidak sesuai.';
+  const identityError = findIdentityError(row, pemesan, produk);
+  if (identityError) return identityError;
   row.pemesanId = pemesan.id;
   row.produkId = produk.id;
   return null;
@@ -102,27 +110,31 @@ function appendRow(summary, { row, baris }, master) {
   }
   summary.valid.push(row);
 }
-export function validateRows({ rows, lineNumbers }, pemesans, produks) {
-  const header = findHeader(rows);
-  const master = indexMaster(pemesans, produks);
-  const summary = {
-    valid: [],
-    galat: [],
-    produkTakDikenal: [],
-    seen: new Map(),
-    unknownIndex: new Map(),
-  };
+function isEmptyRow(row) {
+  return row.every((cell) => cell === null || cell === undefined || String(cell).trim() === '');
+}
+function findBarisNumber(lineNumbers, index) {
+  return lineNumbers?.[index] ?? index + 1;
+}
+function appendSpreadsheetRows({ rows, lineNumbers, metadata }, { header, master, summary }) {
+  const metadataRows = metadata?.flatMap((nota) => nota.baris.map((baris) => ({ nota, baris })));
+  let metadataIndex = 0;
   for (let index = header.index + 1; index < rows.length; index += 1) {
-    if (
-      rows[index].every((cell) => cell === null || cell === undefined || String(cell).trim() === '')
-    )
-      continue;
-    const row = mapRow(rows[index], header);
-    const baris = lineNumbers?.[index] ?? index + 1;
+    if (isEmptyRow(rows[index])) continue;
+    const rawRow = mapRow(rows[index], header);
+    const row = metadataRows ? matchMetadataRow(rawRow, metadataRows[metadataIndex++]) : rawRow;
+    const baris = findBarisNumber(lineNumbers, index);
     row.baris = baris;
     appendRow(summary, { row, baris }, master);
   }
-  if (!summary.valid.length)
+  if (metadataRows && metadataIndex !== metadataRows.length) throw invalidFile('File belum bisa dipakai. Keterangan nota tidak cocok.');
+}
+export function validateRows(spreadsheet, pemesans, produks) {
+  const header = findHeader(spreadsheet.rows);
+  const master = indexMaster(pemesans, produks);
+  const summary = { valid: [], galat: [], produkTakDikenal: [], seen: new Map(), unknownIndex: new Map() };
+  appendSpreadsheetRows(spreadsheet, { header, master, summary });
+  if (!summary.valid.length && !spreadsheet.metadata)
     throw invalidFile(`File belum bisa dipakai. ${summary.galat[0]?.pesan || 'Periksa isian.'}`, {
       galat: summary.galat,
     });

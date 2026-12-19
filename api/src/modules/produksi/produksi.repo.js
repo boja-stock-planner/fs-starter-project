@@ -23,7 +23,8 @@ async function insertBaris(db, id, baris) {
 }
 export async function findProduksi(db, id) {
   const { rows } = await db.query(`SELECT p.id, p.kode, p.mulai::text, p.selesai::text, p.status,
-    COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'nama', pr.nama, 'rencana', b.rencana, 'jadi', b.jadi)) FROM produksi_baris b JOIN produk pr ON pr.id = b.produk_id WHERE b.produksi_id = p.id), '[]') AS baris
+    COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'nama', pr.nama, 'rencana', b.rencana, 'jadi', b.jadi, 'alasan', b.alasan)) FROM produksi_baris b JOIN produk pr ON pr.id = b.produk_id WHERE b.produksi_id = p.id), '[]') AS baris
+    , COALESCE((SELECT json_agg(json_build_object('id', c.id, 'waktu', c.waktu, 'teks', c.teks, 'oleh', c.oleh) ORDER BY c.waktu) FROM produksi_catatan c WHERE c.produksi_id = p.id), '[]') AS catatan
     FROM produksi p WHERE p.id::text = $1`, [id]);
   return rows[0];
 }
@@ -39,4 +40,15 @@ export async function updateProduksi(db, produksi) {
   await db.query('UPDATE produksi SET mulai = $2, selesai = $3 WHERE id = $1', [produksi.id, produksi.mulai, produksi.selesai]);
   await db.query('DELETE FROM produksi_baris WHERE produksi_id = $1', [produksi.id]);
   await insertBaris(db, produksi.id, produksi.baris);
+}
+export async function updateStatusProduksi(db, id, status) {
+  await db.query('UPDATE produksi SET status = $2 WHERE id = $1', [id, status]);
+}
+export async function finishProduksi(db, id, jadi) {
+  for (const row of jadi) await db.query('UPDATE produksi_baris SET jadi = $3, alasan = $4 WHERE produksi_id = $1 AND produk_id = $2', [id, row.produkId, row.jadi, row.alasan ?? null]);
+  await db.query("UPDATE produksi SET status = 'selesai', selesai_pada = now() WHERE id = $1", [id]);
+}
+export async function insertCatatanProduksi(db, { id, teks, oleh }) {
+  const { rows } = await db.query('INSERT INTO produksi_catatan (produksi_id, waktu, teks, oleh) VALUES ($1, now(), $2, $3) RETURNING id, waktu, teks, oleh', [id, teks, oleh]);
+  return rows[0];
 }

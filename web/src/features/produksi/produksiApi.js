@@ -12,3 +12,8 @@ export function useChangeProduksi(id) {
   return useMutation({ mutationFn: async (body) => (await httpClient.patch(`/produksi/${id}`, body)).data,
     onSuccess: () => client.invalidateQueries({ queryKey: ['produksi'] }) });
 }
+export function useProductionAction(id) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async ({ aksi, body }) => (await httpClient.post(`/produksi/${id}/${aksi}`, body)).data.data,
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['produksi'] }), client.invalidateQueries({ queryKey: ['gudang'] }), client.invalidateQueries({ queryKey: ['saran-produksi'] })]) });
+}

@@ -1102,6 +1102,89 @@ paths:
               example: { data: { dibayar: 3000000, sisa: 2535000, statusBayar: sebagian } }
         "400": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
+  /api/v1/produksi/{id}/mulai:
+    post:
+      summary: Mulai produksi yang direncanakan
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Produksi mulai dibuat
+          content:
+            application/json:
+              example: { data: { status: dibuat } }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/produksi/{id}/selesai:
+    post:
+      summary: Selesaikan produksi dan tambahkan hasil ke gudang
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jadi]
+              properties:
+                jadi:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [produkId, jadi]
+                    properties:
+                      produkId: { type: string }
+                      jadi: { type: integer, minimum: 0 }
+                      alasan: { type: string }
+            example:
+              jadi: [ { produkId: SA, jadi: 1500 }, { produkId: AW, jadi: 800, alasan: Plastik kemasan habis } ]
+      responses:
+        "200":
+          description: Produksi selesai
+          content:
+            application/json:
+              example: { data: { status: selesai, tambahGudang: { SA: 1500, AW: 800 } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/produksi/{id}/batal:
+    post:
+      summary: Batalkan produksi dengan alasan
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alasan]
+              properties: { alasan: { type: string } }
+      responses:
+        "200": { description: Produksi dibatalkan dan perubahan dicatat }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/produksi/{id}/catatan:
+    post:
+      summary: Tambahkan catatan produksi
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [teks]
+              properties: { teks: { type: string } }
+            example: { teks: Hasil giling kurang halus }
+      responses:
+        "201": { description: Catatan produksi tersimpan }
+        "400": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     session:

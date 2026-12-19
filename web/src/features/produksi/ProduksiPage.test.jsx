@@ -23,3 +23,26 @@ it('menampilkan dan mengubah rencana dengan alasan', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi' }));
   await waitFor(() => expect(perubahan).toEqual({ mulai: '2026-12-22', baris: [{ produkId: 'SA', rencana: 1000 }], alasan: 'Ubah jumlah' }));
 });
+it('memulai, menyelesaikan, dan mencatat kegiatan produksi', async () => {
+  let status = 'direncanakan';
+  let selesai;
+  let catatan;
+  server.use(
+    http.get('/api/v1/saran-produksi', () => HttpResponse.json({ data: { tanggal: '2026-12-16', produk: [] } })),
+    http.get('/api/v1/produksi', () => HttpResponse.json({ data: [{ id: 'produksi', kode: 'PR-2612-1', mulai: '2026-12-22', selesai: '2026-12-24', status, catatan: [], baris: [{ produkId: 'SA', nama: 'Kapulaga', rencana: 1500, jadi: null }] }] })),
+    http.post('/api/v1/produksi/produksi/mulai', () => { status = 'dibuat'; return HttpResponse.json({ data: { status } }); }),
+    http.post('/api/v1/produksi/produksi/catatan', async ({ request }) => { catatan = await request.json(); return HttpResponse.json({ data: {} }, { status: 201 }); }),
+    http.post('/api/v1/produksi/produksi/selesai', async ({ request }) => { selesai = await request.json(); status = 'selesai'; return HttpResponse.json({ data: { status, tambahGudang: { 'SA': 1400 } } }); }),
+  );
+  render(<MemoryRouter><AppProviders><ProduksiPage /></AppProviders></MemoryRouter>);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Mulai dibuat' }))[0]);
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Catatan' }))[0]);
+  fireEvent.change(screen.getByRole('textbox', { name: 'Catatan produksi' }), { target: { value: 'Kemasan diperiksa' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan catatan' }));
+  await waitFor(() => expect(catatan).toEqual({ teks: 'Kemasan diperiksa' }));
+  fireEvent.click((await screen.findAllByRole('button', { name: 'Tandai selesai' }))[0]);
+  fireEvent.change(screen.getByLabelText('Jadi Kapulaga'), { target: { value: '1400' } });
+  fireEvent.change(screen.getByLabelText(/Alasan kalau/), { target: { value: 'Kemasan rusak' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Simpan, tambahkan ke isi gudang' }));
+  await waitFor(() => expect(selesai).toEqual({ jadi: [{ produkId: 'SA', jadi: 1400, alasan: 'Kemasan rusak' }] }));
+});

@@ -28,3 +28,10 @@
 - Pengiriman mengunci nota dan produk dalam urutan tetap sebelum memeriksa stok; penghitungan rak memakai pengunci produk yang sama. Pembayaran mengunci nota dan menghitung ulang sisa serta status dalam transaksi.
 - Tes dua pengiriman paralel untuk stok yang hanya cukup satu lulus dengan tepat satu 200 dan satu 409; tes juga mencakup nota sebelum hitung rak, produksi selesai, pembayaran bertahap, kelebihan, dan pembayaran paralel. Status pada halaman diperbarui tanpa memuat ulang.
 - RAGU: stok kiloan tidak dicek saat kirim karena view gudang dan mockup memang mengecualikan bubuk kiloan. Tanggal kirim dari body divalidasi; waktu pergerakan yang dipakai stok tetap waktu server sesuai keputusan bawaan.
+
+## P6 — Status dan catatan produksi
+
+- Menambahkan kontrak mulai, selesai, batal, dan catatan; catatan operasional disimpan terpisah. Transisi status dikunci, pembatalan dicatat dalam transaksi, dan hasil yang lebih sedikit mewajibkan alasan.
+- Produksi selesai memakai pengunci produk yang sama dengan pengiriman dan hitung rak, lalu menambah stok lewat view. Pembacaan produksi dalam proses oleh saran sudah ada dan dipertahankan.
+- Tes membuktikan saran turun sesuai rencana, stok naik sebesar hasil jadi, alasan wajib, status tidak sah ditolak, dan catatan/pembatalan tersimpan. Halaman menyediakan aksi status, formulir hasil, serta catatan.
+- RAGU: alasan hasil yang berbeda disimpan pada baris produksi dan dicatat sebagai koreksi; catatan bebas tetap terpisah dari audit sesuai keputusan bawaan.

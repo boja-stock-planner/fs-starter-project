@@ -4,6 +4,7 @@ import { PageHeader } from '../../shared/ui/PageHeader.jsx';
 import { DataTable } from '../../shared/ui/DataTable.jsx';
 import { Drawer } from '../../shared/ui/Drawer.jsx';
 import { ProductionEdit } from './ProductionEdit.jsx';
+import { ProductionActions } from './ProductionActions.jsx';
 import { useProduksi, useTanggalProduksi } from './produksiApi.js';
 import './produksi.css';
 
@@ -26,7 +27,7 @@ function ProductionCalendar({ bulan, produksi }) {
 }
 function ProductionList({ produksi, onEdit }) {
   const columns = [{ key: 'kode', label: 'Kode' }, { key: 'tanggal', label: 'Tanggal' }, { key: 'isi', label: 'Isi' }, { key: 'status', label: 'Keadaan' }, { key: 'aksi', label: 'Aksi' }];
-  const rows = produksi.map((row) => ({ id: row.id, kode: row.kode, tanggal: `${row.mulai} – ${row.selesai}`, isi: row.baris.map((baris) => `${baris.nama} ${baris.rencana}`).join(', '), status: row.status, aksi: row.status === 'direncanakan' ? <button className="button" onClick={() => onEdit(row)}>Ubah</button> : null }));
+  const rows = produksi.map((row) => ({ id: row.id, kode: row.kode, tanggal: `${row.mulai} – ${row.selesai}`, isi: row.baris.map((baris) => `${baris.nama} ${baris.rencana}`).join(', '), status: row.status, aksi: <ProductionActions produksi={row} onEdit={onEdit} /> }));
   return <section className="card"><h2>Daftar produksi</h2><p>Tidak bisa dihapus. Jumlah jadi yang beda dari rencana wajib diberi alasan.</p><DataTable columns={columns} rows={rows} emptyState="Belum ada produksi yang direncanakan." /></section>;
 }
 function ProductionMonth({ tanggal }) {

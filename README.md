@@ -55,7 +55,7 @@ Tes database memakai `boja_test` di port 5433. Untuk lingkungan lain, atur `TEST
 
 ## Deploy
 
-Buat database PostgreSQL dan layanan API dari `render.yaml`. Isi nilai rahasia di dashboard Render. Setelah API tersedia, ganti `https://GANTI-DENGAN-URL-RENDER.onrender.com` di `web/netlify.toml` dengan URL layanan API. Deploy repo ini ke Netlify; aturan `/api/*` harus tetap berada sebelum fallback halaman web.
+Buat database PostgreSQL dan layanan API dari `render.yaml`. Isi nilai rahasia di dashboard Render. Setelah API tersedia, ganti `https://bojastockplanner.onrender.com` di `web/netlify.toml` dengan URL layanan API. Deploy repo ini ke Netlify; aturan `/api/*` harus tetap berada sebelum fallback halaman web.
 
 Dataset dalam repo ini dibuat sintetis untuk pengembangan dan demo. Angka dan nama di dalamnya bukan data pelanggan atau rekomendasi produksi.
 

@@ -5,7 +5,7 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://GANTI-DENGAN-URL-RENDER.onrender.com/api/:splat"
+  to = "https://bojastockplanner.onrender.com/api/:splat"
   status = 200
   force = true
 

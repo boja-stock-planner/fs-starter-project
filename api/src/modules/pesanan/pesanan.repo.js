@@ -21,7 +21,7 @@ export async function insertPesanan(db, pesanan) {
   return rows[0].id;
 }
 export async function findPesanan(db, id) {
-  const { rows } = await db.query(`SELECT ps.id, ps.no, ps.tanggal::text, ps.status_kirim AS "statusKirim", ps.status_bayar AS "statusBayar", ps.diskon, ps.ongkir, ps.kurir, ps.catatan, ps.revisi,
+  const { rows } = await db.query(`SELECT ps.id, ps.no, ps.tanggal::text, ps.status_kirim AS "statusKirim", ps.status_bayar AS "statusBayar", ps.diskon, ps.ongkir, ps.kurir, ps.kurir_kode AS "kurirKode", ps.resi, ps.catatan, ps.revisi,
     json_build_object('id', pm.id, 'nama', pm.nama, 'kode', pm.kode) AS pemesan,
     COALESCE((SELECT json_agg(json_build_object('produkId', b.produk_id, 'nama', p.nama, 'qty', b.qty, 'unit', b.unit, 'harga', b.harga)) FROM pesanan_baris b JOIN produk p ON p.id = b.produk_id WHERE b.pesanan_id = ps.id), '[]') AS baris,
     (COALESCE((SELECT SUM(b.qty * b.harga) FROM pesanan_baris b WHERE b.pesanan_id = ps.id), 0) - ps.diskon + ps.ongkir)::float8 AS total,

@@ -69,3 +69,11 @@ export function validateSaran(query) {
   if (error) throw validationError({ pemesanId: 'Pilih pemesan' });
   return value;
 }
+
+const MAX_RESI_LENGTH = 100;
+const resiSchema = Joi.object({ kurir: Joi.string().valid('jne', 'jnt', 'sicepat').required(), resi: Joi.string().trim().max(MAX_RESI_LENGTH).required() });
+export function validateResi(body) {
+  const { value, error } = resiSchema.validate(body);
+  if (error) throw validationError({ [error.details[0].path[0]]: 'Periksa isian.' });
+  return value;
+}

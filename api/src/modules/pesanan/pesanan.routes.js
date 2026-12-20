@@ -3,7 +3,8 @@ import { validationError } from '../../shared/httpError.js';
 import { createNotaWorkbook } from '../../shared/notaSpreadsheet.js';
 import { parsePagination, toPaginationMeta } from '../../shared/pagination.js';
 import { findExportPesanan, findPesananList } from './pesanan.repo.js';
-import { validateQuery, validatePesanan, validateKoreksi, validateBatal, validateKirim, validatePembayaran, validateSaran } from './pesanan.schema.js';
+import { updateResi, readTracking } from './resi.service.js';
+import { validateResi, validateQuery, validatePesanan, validateKoreksi, validateBatal, validateKirim, validatePembayaran, validateSaran } from './pesanan.schema.js';
 import { createPesanan, readPesanan, correctPesanan, cancelNota, sendPesanan, addPembayaran, readSaranPesanan } from './pesanan.service.js';
 
 const CREATED_STATUS = 201;
@@ -29,6 +30,8 @@ export function pesananRoutes(db) {
   router.patch('/:id', async (req, res) => res.json(await correctPesanan(db, { id: req.params.id, request: validateKoreksi(req.body), oleh: req.user.sub })));
   router.post('/:id/batal', async (req, res) => res.json(await cancelNota(db, { id: req.params.id, alasan: validateBatal(req.body).alasan, oleh: req.user.sub })));
   router.post('/:id/kirim', async (req, res) => { validateKirim(req.body); res.json({ data: await sendPesanan(db, req.params.id) }); });
+  router.post('/:id/resi', async (req, res) => res.json({ data: await updateResi(db, req.params.id, validateResi(req.body)) }));
+  router.get('/:id/lacak', async (req, res) => res.json({ data: await readTracking(db, req.app.locals.ongkirClient, req.params.id) }));
   router.post('/:id/pembayaran', async (req, res) => res.status(CREATED_STATUS).json({ data: await addPembayaran(db, { id: req.params.id, request: validatePembayaran(req.body) }) }));
   router.get('/:id', async (req, res) => res.json({ data: await readPesanan(db, req.params.id) }));
   return router;

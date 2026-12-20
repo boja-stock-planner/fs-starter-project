@@ -1220,6 +1220,43 @@ paths:
                   message: Isi gudang tidak cukup untuk mengirim nota ini.
                   detail:
                     kurang: [ { produkId: SA, nama: Saga, butuh: 500, isi: 300, kurang: 200 } ]
+  /api/v1/pesanan/{id}/resi:
+    post:
+      summary: Simpan resi untuk nota yang sudah dikirim
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kurir, resi]
+              properties:
+                kurir: { type: string, enum: [jne, jnt, sicepat] }
+                resi: { type: string, minLength: 1, maxLength: 100 }
+      responses:
+        "200": { description: Resi tersimpan }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/pesanan/{id}/lacak:
+    get:
+      summary: Lacak resi; cache tiga jam atau selamanya jika terkirim
+      security: [ { session: [] } ]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Posisi paket yang dinormalisasi
+          content:
+            application/json:
+              example:
+                data: { kurir: jne, resi: JNE123, status: dalam_perjalanan, terkirim: false, diperbarui: "2026-12-18T09:00:00+07:00", cache: true, riwayat: [ { waktu: "2026-12-17T15:20:00+07:00", lokasi: SEMARANG, ket: Paket diterima } ] }
+        "404": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+        "503": { $ref: "#/components/responses/Error" }
   /api/v1/pesanan/{id}/pembayaran:
     post:
       summary: Catat pembayaran nota

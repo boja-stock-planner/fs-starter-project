@@ -60,9 +60,38 @@ async function providerTarif(config, { asal, tujuan, beratGram, kurir }) {
     return payload.data.map((rate) => ({ kurir: rate.code, layanan: rate.service, nama: `${rate.name} ${rate.service}`, biaya: rate.cost, estimasi: rate.etd }));
   } catch { throw providerError(response.status, TARIF_ERROR); }
 }
+const TRACKING_ERROR = 'Resi tidak ditemukan di sistem kurir. Cek lagi nomornya atau coba beberapa jam lagi.';
+export function normalizeStatus(value, delivered) {
+  const status = String(value ?? '').toUpperCase();
+  if (delivered || status === 'DELIVERED') return 'terkirim';
+  if (/FAIL|RETURN|CANCEL/.test(status)) return 'gagal';
+  if (/TRANSIT|ON PROCESS|ON DELIVERY|IN DELIVERY/.test(status)) return 'dalam_perjalanan';
+  if (/PICKUP|RECEIVED|PROCESS/.test(status)) return 'diproses';
+  return 'tidak_dikenal';
+}
+async function providerTracking(config, { kurir, resi }) {
+  const url = new URL('track/waybill', PROVIDER_URL);
+  url.searchParams.set('awb', resi);
+  url.searchParams.set('courier', kurir);
+  const response = await fetchProvider(config, url, { method: 'POST', message: TRACKING_ERROR });
+  if (!response.ok) throw providerError(response.status, TRACKING_ERROR);
+  try {
+    const payload = await response.json();
+    if (!payload.data || !Array.isArray(payload.data.manifest)) throw new Error();
+    const status = normalizeStatus(payload.data.delivery_status?.status ?? payload.data.summary?.status, payload.data.delivered === true);
+    const riwayat = payload.data.manifest.map((entry) => ({ waktu: `${entry.manifest_date}T${entry.manifest_time}+07:00`, lokasi: entry.city_name ?? '', ket: entry.manifest_description ?? '' }));
+    return { kurir, resi, status, terkirim: status === 'terkirim', riwayat };
+  } catch { throw providerError(response.status, TRACKING_ERROR); }
+}
+function mockTracking({ kurir, resi }, scenario) {
+  checkMockScenario(scenario, TRACKING_ERROR);
+  if (scenario === 'resi-salah') throw providerError(404, TRACKING_ERROR);
+  return { kurir, resi, status: 'dalam_perjalanan', terkirim: false, riwayat: [{ waktu: '2026-12-18T09:00:00+07:00', lokasi: 'Semarang', ket: 'Dalam perjalanan' }] };
+}
 export function createOngkirClient(config) {
   return {
     assertEnabled: () => assertOngkirEnabled(config),
+    lacak: (input) => config.ongkirMode === 'mock' ? mockTracking(input, config.ongkirMockSkenario) : providerTracking(config, input),
     searchTujuan: (cari) => config.ongkirMode === 'mock' ? searchMockTujuan(cari, config.ongkirMockSkenario) : searchProviderTujuan(config, cari),
     getTarif: (input) => config.ongkirMode === 'mock' ? mockTarif(input, config.ongkirMockSkenario) : providerTarif(config, input),
   };

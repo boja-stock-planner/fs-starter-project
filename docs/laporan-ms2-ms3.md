@@ -82,3 +82,12 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - Tes ditulis dan diamati gagal sebelum implementasi; mencakup berat, tujuan kosong, cache dan kedaluwarsa, permintaan bersamaan, kunci salah, kuota habis, nominal nota, dan ongkir manual. Seluruh panggilan penyedia memakai mock; jaringan penyedia diblokir pada tes API.
 - RAGU: berat 12 gram per sachet termasuk kemasan adalah asumsi yang perlu dikonfirmasi, dan dicantumkan di halaman Cara mencoba. Integrasi tarif penyedia nyata belum diverifikasi sesuai larangan memakai API key asli.
 - Pemeriksaan: `npm run check` lulus (API 239 tes; web 94 tes, 3 todo yang sudah ada).
+
+## B3 — Resi dan lacak
+
+- Menambahkan kolom resi dan hasil pelacakan, endpoint pencatatan resi untuk nota yang sudah dikirim, serta pelacakan dengan status ternormalisasi. Cache berlaku tiga jam dan tidak memanggil penyedia lagi setelah terkirim; mengganti resi menghapus cache lama.
+- Form pengiriman menerima resi opsional; detail nota dapat menyimpan atau memperbaiki resi, mengecek posisi paket, dan menampilkan waktu pembaruan serta pesan kegagalan. Jika penyimpanan resi gagal setelah pengiriman, resi dapat dicoba lagi di detail nota.
+- Tes awal API dan web gagal sebelum implementasi. Tes menggunakan mock ongkir dan memblokir jaringan penyedia; mencakup resi salah, hasil lama tetap tersimpan, cache, paket terkirim, dan normalisasi status.
+- RAGU: [dokumentasi pelacakan RajaOngkir](https://rajaongkir.com/docs/shipping-cost/tracking) menyebut lima digit nomor penerima diperlukan untuk sebagian kurir termasuk JNE; kontrak proyek tidak menyediakan nomor tersebut. Integrasi penyedia nyata belum diuji sesuai instruksi, sehingga kebutuhan ini perlu dikonfirmasi sebelum digunakan.
+- Pemeriksaan pertama `npm run check` gagal karena migrasi belum memiliki rollback; bagian down ditambahkan. Pemeriksaan ulang berikutnya dihentikan setelah ada kegagalan karena tes database lain berjalan bersamaan dan perubahan tes cache masih berlangsung; tes terarah kemudian lulus secara terpisah.
+- Pemeriksaan akhir: `npm run check` lulus (API 248 tes; web 97 tes, 3 todo yang sudah ada).

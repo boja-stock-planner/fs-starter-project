@@ -43,3 +43,11 @@ export function useCekOngkir() {
     return (await httpClient.get('/ongkir', { params: { pemesanId, beratGram } })).data.data;
   } });
 }
+export function useResi(id) {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async (body) => (await httpClient.post(`/pesanan/${id}/resi`, body)).data.data,
+    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+}
+export function useLacak(id) {
+  return useMutation({ mutationFn: async () => (await httpClient.get(`/pesanan/${id}/lacak`)).data.data });
+}

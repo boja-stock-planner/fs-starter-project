@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 import { rateLimit } from 'express-rate-limit';
 import { apiDocs } from './shared/apiDocs.js';
 import { requireAuth } from './shared/requireAuth.js';
+import { blockBotWrites, requireInternalKey } from './shared/requireInternalKey.js';
 import { apiModules } from './modules/index.js';
 import { createAppLogger } from './shared/logger.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
@@ -37,6 +38,14 @@ function registerPublicRoutes(app, config) {
   app.use('/api/v1/auth', authRoutes(config));
 }
 
+function registerProtectedAuthentication(app, config) {
+  app.post('/api/v1/ai/tanya', requireInternalKey(config));
+  app.get('/api/v1/saran-produksi', requireInternalKey(config));
+  app.use('/api/v1', blockBotWrites(config));
+  const sessionAuth = requireAuth(config);
+  app.use('/api/v1', (req, res, next) => req.user ? next() : sessionAuth(req, res, next));
+}
+
 export function createApp({ config, db, mlClient, logger = createAppLogger(config.nodeEnv) }) {
   const app = express();
   app.locals.mlClient = mlClient;
@@ -48,7 +57,7 @@ export function createApp({ config, db, mlClient, logger = createAppLogger(confi
   app.use(express.json({ limit: JSON_BODY_LIMIT }));
   app.use(cookieParser());
   registerPublicRoutes(app, config);
-  app.use('/api/v1', requireAuth(config));
+  registerProtectedAuthentication(app, config);
   for (const modul of apiModules) app.use(`/api/v1${modul.path}`, modul.createRoutes(db));
   app.use((req, res, next) => next(notFound('Alamat tidak ditemukan.')));
   app.use(errorHandler);

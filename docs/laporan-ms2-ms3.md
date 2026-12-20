@@ -91,3 +91,13 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - RAGU: [dokumentasi pelacakan RajaOngkir](https://rajaongkir.com/docs/shipping-cost/tracking) menyebut lima digit nomor penerima diperlukan untuk sebagian kurir termasuk JNE; kontrak proyek tidak menyediakan nomor tersebut. Integrasi penyedia nyata belum diuji sesuai instruksi, sehingga kebutuhan ini perlu dikonfirmasi sebelum digunakan.
 - Pemeriksaan pertama `npm run check` gagal karena migrasi belum memiliki rollback; bagian down ditambahkan. Pemeriksaan ulang berikutnya dihentikan setelah ada kegagalan karena tes database lain berjalan bersamaan dan perubahan tes cache masih berlangsung; tes terarah kemudian lulus secara terpisah.
 - Pemeriksaan akhir: `npm run check` lulus (API 248 tes; web 97 tes, 3 todo yang sudah ada).
+
+## B4 — Jalur internal bot Telegram
+
+- Menambahkan autentikasi `X-Bot-Key` dan `X-Telegram-Chat-Id` sebagai alternatif sesi hanya untuk `POST /ai/tanya` dan `GET /saran-produksi`. Kunci opsional dibaca dari `BOT_INTERNAL_KEY`, minimal 32 karakter jika diisi, dan dibandingkan dengan operasi waktu-konstan.
+- Identitas riwayat dibentuk dari header chat yang tervalidasi (`telegram:<chat_id>`); bot dengan kunci benar ditolak `403` pada route tulis lain. `requireRole` hanya memblokir bot dan tidak menambah tabel akun atau sistem peran. Rate limit AI tetap berlaku.
+- Tes ditulis terlebih dahulu dan diamati gagal; kemudian lulus untuk kunci tidak ada/salah, chat tidak valid, riwayat, akses saran, larangan tulis, konfigurasi, dan batas permintaan AI.
+- Keputusan: kunci bot kosong menonaktifkan akses bot agar instalasi lama tetap dapat berjalan; ID chat dibatasi ke bilangan desimal bertanda opsional. Pembatasan daftar chat dan webhook tetap menjadi tanggung jawab bot AE sesuai K13.
+- RAGU: belum ada pengujian dengan bot Telegram AE yang sesungguhnya; pengujian memakai permintaan internal sintetis tanpa secret asli.
+- Pemeriksaan: `npm run check` lulus (API 252 tes; web 97 tes, 3 todo yang sudah ada).
+- Pemeriksaan browser akhir: `npm run test:e2e` lulus 9 tes, termasuk audit aksesibilitas tema terang/gelap dan alur keyboard.

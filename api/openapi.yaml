@@ -690,6 +690,13 @@ paths:
       summary: Baca saran produksi
       security:
         - session: []
+        - botKey: []
+      parameters:
+        - in: header
+          name: X-Telegram-Chat-Id
+          required: false
+          description: Wajib untuk autentikasi bot; ID chat Telegram berupa angka.
+          schema: { type: string, pattern: '^-?[0-9]{1,20}$' }
       responses:
         "200":
           description: Respons setelah fitur selesai
@@ -889,6 +896,13 @@ paths:
       description: Jika beberapa produk atau pemesan cocok, status tanya_balik menyertakan pilihan berupa nama; pertanyaan dapat diulang dengan nama lengkap.
       security:
         - session: []
+        - botKey: []
+      parameters:
+        - in: header
+          name: X-Telegram-Chat-Id
+          required: false
+          description: Wajib untuk autentikasi bot; ID chat Telegram berupa angka.
+          schema: { type: string, pattern: '^-?[0-9]{1,20}$' }
       requestBody:
         required: true
         content:
@@ -1431,6 +1445,11 @@ paths:
         "400": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
+    botKey:
+      type: apiKey
+      in: header
+      name: X-Bot-Key
+      description: Kunci internal bot minimal 32 karakter; hanya untuk dua endpoint bot.
     session:
       type: apiKey
       in: cookie

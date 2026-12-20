@@ -36,3 +36,10 @@ export function useSaranPesanan() {
 export function useExportPesanan() {
   return useMutation({ mutationFn: async (filter) => (await httpClient.get('/pesanan/export.xlsx', { params: filter, responseType: 'blob' })).data });
 }
+
+export function useCekOngkir() {
+  return useMutation({ mutationFn: async ({ pemesanId, baris }) => {
+    const { beratGram } = (await httpClient.post('/ongkir/berat', { baris })).data.data;
+    return (await httpClient.get('/ongkir', { params: { pemesanId, beratGram } })).data.data;
+  } });
+}

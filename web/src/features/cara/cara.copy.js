@@ -8,7 +8,7 @@ export const TUGAS =[
    {id:'T7',judul:'Catat pesanan dari WA',hal:'pesanan',langkah:['Buka Pesanan, tekan "Pesanan baru".','Pilih Batam 1, isi Areca Lanang 1.000 dan Saga 500.','Tekan "Simpan pesanan", lalu buka notanya.'],cek:'Apakah lebih cepat dari mengetik di spreadsheet? Apakah nota ini bisa menggantikan invoice yang sekarang?'},
    {id:'T8',judul:'Jalankan produksi sampai selesai',hal:'produksi',langkah:['Di Hitung produksi, tekan "Simpan jadi rencana produksi".','Di Produksi, tekan "Mulai dibuat", lalu "Tandai selesai".','Ubah satu jumlah "Jadi" lebih kecil, coba simpan tanpa alasan.','Buka Catatan perubahan.'],cek:'Apakah wajib alasan terasa wajar atau merepotkan? Apakah isi gudang bertambah sesuai?'},
   ];
-export const ASUMSI =['Kemas maksimal ±2.500 sachet per hari','Giling ±30 kg bahan mentah per hari','Susut saat giling ±10%','Bahan luar kantong (kayu secang, kayu manis, daun kayu putih) tidak digiling','Sachet harus sudah dikirim maksimal 30 hari setelah jadi','Produksi 2× sebulan cocok untuk rumah produksi','Kemas bisa mulai sehari setelah giling pertama','Hari kerja Senin–Sabtu','Isi sachet 5 gram','Kebutuhan kafe Boja belum perlu ikut diperkirakan'];
+export const ASUMSI =['Kemas maksimal ±2.500 sachet per hari','Giling ±30 kg bahan mentah per hari','Susut saat giling ±10%','Bahan luar kantong (kayu secang, kayu manis, daun kayu putih) tidak digiling','Sachet harus sudah dikirim maksimal 30 hari setelah jadi','Produksi 2× sebulan cocok untuk rumah produksi','Kemas bisa mulai sehari setelah giling pertama','Hari kerja Senin–Sabtu','Isi sachet 5 gram','[ASUMSI] Berat pengiriman 12 gram per sachet termasuk kemasan, menunggu konfirmasi','Kebutuhan kafe Boja belum perlu ikut diperkirakan'];
 
 export const KEBIASAAN = [
   {

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { OrderShipping } from './OrderShipping.jsx';
 import { useCreatePesanan, usePilihanPesanan, useSaranPesanan } from './pesananApi.js';
 
 const KELIPATAN_SACHET = 500;
+const orderRows = (jumlah) => Object.entries(jumlah).filter(([, qty]) => Number(qty) > 0).map(([produkId, qty]) => ({ produkId, qty: Number(qty) }));
 
 function SaranButton({ pemesanId, setJumlah }) {
   const saran = useSaranPesanan();
@@ -25,8 +27,7 @@ export function OrderForm({ onSaved }) {
   const [catatan, setCatatan] = useState('');
   function submit(event) {
     event.preventDefault();
-    const baris = Object.entries(jumlah).filter(([, qty]) => Number(qty) > 0).map(([produkId, qty]) => ({ produkId, qty: Number(qty) }));
-    save.mutate({ kunci, pesanan: { pemesanId, tanggal, baris, kurir, ongkir: Number(ongkir), diskon: { nilai: Number(diskon), satuan }, catatan } }, { onSuccess: onSaved });
+    save.mutate({ kunci, pesanan: { pemesanId, tanggal, baris: orderRows(jumlah), kurir, ongkir: Number(ongkir), diskon: { nilai: Number(diskon), satuan }, catatan } }, { onSuccess: onSaved });
   }
   if (pilihan.isPending) return <p>Memuat…</p>;
   if (pilihan.isError) return <p role="alert">Periksa isian.</p>;
@@ -37,8 +38,7 @@ export function OrderForm({ onSaved }) {
     <SaranButton pemesanId={pemesanId} setJumlah={setJumlah} />
     {pilihan.data.produk.map((row) => <label key={row.id}>{row.nama} · Rp {row.harga}<input className="input" aria-label={`Jumlah ${row.nama}`} type="number" min="0" step={row.jenis === 'sachet' ? '1' : 'any'} value={jumlah[row.id] ?? ''} onChange={(event) => setJumlah({ ...jumlah, [row.id]: event.target.value })} /></label>)}
     {pilihan.data.produk.filter((row) => row.jenis === 'sachet' && Number(jumlah[row.id]) > 0 && Number(jumlah[row.id]) % KELIPATAN_SACHET !== 0).map((row) => <p key={row.id}>{row.nama}: {jumlah[row.id]} bukan kelipatan {KELIPATAN_SACHET}.</p>)}
-    <label>Kurir<input className="input" value={kurir} onChange={(event) => setKurir(event.target.value)} /></label>
-    <label>Ongkir<input className="input" type="number" min="0" value={ongkir} onChange={(event) => setOngkir(event.target.value)} /></label>
+    <OrderShipping pemesanId={pemesanId} baris={orderRows(jumlah)} kurir={kurir} setKurir={setKurir} ongkir={ongkir} setOngkir={setOngkir} />
     <label>Diskon<input className="input" type="number" min="0" value={diskon} onChange={(event) => setDiskon(event.target.value)} /></label>
     <label>Satuan diskon<select className="input" value={satuan} onChange={(event) => setSatuan(event.target.value)}><option value="rp">Rp</option><option value="%">%</option></select></label>
     <label>Catatan<input className="input" value={catatan} onChange={(event) => setCatatan(event.target.value)} /></label>

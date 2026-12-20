@@ -74,3 +74,11 @@ Koordinasi A1: pemilik AE mengonfirmasi bahwa ia sendiri yang menangani AE, sehi
 - RAGU: integrasi penyedia nyata belum diverifikasi karena tidak memakai akun atau API key asli sesuai instruksi. Dokumentasi penyedia menyebut POST di uraian tetapi contoh dan daftar endpoint memakai GET; implementasi mengikuti contoh GET.
 - Pemeriksaan pertama `npm run check` gagal karena tes ekspor-impor seluruh seed melewati batas 5 detik; pengulangan tes tersebut secara terpisah lulus. Pemeriksaan penuh diulang.
 - Pemeriksaan ulang: `npm run check` lulus (API 232 tes; web 91 tes, 3 todo yang sudah ada).
+
+## B2 — Cek ongkir di form pesanan
+
+- Menambahkan perhitungan berat dari baris produk di backend, pengecekan tarif melalui `ongkirClient`, cache 24 jam dengan penguncian untuk permintaan bersamaan, serta pilihan tarif dan isian manual di form pesanan. Nominal yang dipilih tetap tersimpan pada nota.
+- Keputusan: endpoint `POST /ongkir/berat` menghitung berat agar kontrak `GET /ongkir` yang sudah ditentukan tetap memakai `beratGram`. Mode HTTP tanpa API key tetap nonaktif meski ada tarif dalam cache.
+- Tes ditulis dan diamati gagal sebelum implementasi; mencakup berat, tujuan kosong, cache dan kedaluwarsa, permintaan bersamaan, kunci salah, kuota habis, nominal nota, dan ongkir manual. Seluruh panggilan penyedia memakai mock; jaringan penyedia diblokir pada tes API.
+- RAGU: berat 12 gram per sachet termasuk kemasan adalah asumsi yang perlu dikonfirmasi, dan dicantumkan di halaman Cara mencoba. Integrasi tarif penyedia nyata belum diverifikasi sesuai larangan memakai API key asli.
+- Pemeriksaan: `npm run check` lulus (API 239 tes; web 94 tes, 3 todo yang sudah ada).

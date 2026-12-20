@@ -1197,6 +1197,7 @@ GET /api/v1/ongkir?pemesanId=…&beratGram=12000
 → 409 { "error": { "code": "CONFLICT", "message": "Kota tujuan pemesan Dumai belum diatur. Atur di Pengaturan → Pemesan." } }
 → 502 { "error": { "code": "EXT_API_ERROR", "message": "Tarif kurir sedang tidak bisa diambil. Isi ongkir manual.", "detail": { "penyedia": 429 } } }
 ```
+Berat untuk form nota dihitung Express melalui `POST /api/v1/ongkir/berat { "baris": [{ "produkId": "AL", "qty": 1000 }] }` → `{ "data": { "beratGram": 12000 } }`. Form memakai hasilnya saat memanggil `GET /ongkir`; kontrak tarif tetap menerima `beratGram`.
 
 ### B.3 Cek resi
 

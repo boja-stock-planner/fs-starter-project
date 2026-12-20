@@ -47,6 +47,15 @@ describe('produksi', () => {
     await db.query("UPDATE produksi SET status = 'dibuat' WHERE id = $1", [dibuat.body.data.id]);
     expect((await request(app).patch(url).set('Cookie', cookie).send({ ...ubah, alasan: 'Ubah lagi' })).status).toBe(409);
   });
+  it('menyediakan kalender bulan lengkap dan menolak bulan tidak valid', async () => {
+    const response = await request(app).get('/api/v1/produksi/kalender?bulan=2026-12').set('Cookie', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({ bulan: '2026-12', produksi: expect.any(Array), pesanan: expect.any(Array), prediksi: expect.any(Array), saran: expect.any(Array), hariKerja: expect.any(Array), libur: expect.any(Array) });
+    const jumlah = await db.query("SELECT count(*)::int AS jumlah FROM pesanan WHERE status_kirim <> 'batal' AND tanggal >= '2026-12-01' AND tanggal < '2027-01-01'");
+    expect(response.body.data.pesanan).toHaveLength(jumlah.rows[0].jumlah);
+    expect((await request(app).get('/api/v1/produksi/kalender?bulan=2026-13').set('Cookie', cookie)).status).toBe(400);
+    expect((await request(app).get('/api/v1/produksi/kalender?bulan=2026-12')).status).toBe(401);
+  });
   it('memfilter daftar berdasarkan bulan', async () => {
     const response = await request(app).get('/api/v1/produksi?bulan=2026-12').set('Cookie', cookie);
     expect(response.status).toBe(200);
@@ -103,6 +112,30 @@ describe('produksi', () => {
     const selesai = () => request(app).post(`/api/v1/produksi/${id}/selesai`).set('Cookie', cookie).send({ jadi: [{ produkId: 'SA', jadi: 500 }] });
     const responses = await Promise.all([selesai(), selesai()]);
     expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+  });
+
+  it('memvalidasi Idempotency-Key: replay payload sama, tolak payload berbeda, buat baru dengan kunci baru', async () => {
+    const awal = { mulai: '2026-12-22', baris: [{ produkId: 'SA', rencana: 1000 }] };
+    const beda = { mulai: '2026-12-22', baris: [{ produkId: 'SA', rencana: 1500 }] };
+    const kirim = (kunci, body = awal) => request(app).post('/api/v1/produksi').set('Cookie', cookie).set('Idempotency-Key', kunci).send(body);
+    const sebelum = (await db.query('SELECT count(*)::int AS jumlah FROM produksi')).rows[0].jumlah;
+
+    const pertama = await kirim('idempoten-produksi-1');
+    const ulang = await kirim('idempoten-produksi-1');
+    const konflik = await kirim('idempoten-produksi-1', beda);
+    const baru = await kirim('idempoten-produksi-2', awal);
+    const tanpaKunci = await request(app).post('/api/v1/produksi').set('Cookie', cookie).send(awal);
+
+    expect(pertama.status).toBe(201);
+    expect(ulang.status).toBe(201);
+    expect(ulang.body.data).toEqual(pertama.body.data);
+    expect(konflik.status).toBe(409);
+    expect(baru.status).toBe(201);
+    expect(baru.body.data.id).not.toBe(pertama.body.data.id);
+    expect(baru.body.data.kode).not.toBe(pertama.body.data.kode);
+    expect(tanpaKunci.status).toBe(400);
+    const sesudah = (await db.query('SELECT count(*)::int AS jumlah FROM produksi')).rows[0].jumlah;
+    expect(sesudah - sebelum).toBe(2);
   });
 
 });

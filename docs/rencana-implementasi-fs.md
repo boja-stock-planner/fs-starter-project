@@ -29,9 +29,26 @@
 - **Konstanta bernama dengan satuan** (`SESSION_TTL_DAYS`, `UPLOAD_MAX_BYTES`) di file pemiliknya. Nilai per lingkungan masuk env lewat `config.js`.
 - **Tes database memakai Postgres sungguhan** (`boja_test`), bukan tiruan repo.
 
+## Aturan keterbacaan
+
+Kode harus bisa dibaca programmer junior tanpa komentar dan tanpa membuka file lain. Simpel bukan berarti asal: strukturnya tetap rapi, hanya tanpa trik.
+
+1. **Satu fungsi, satu tugas.** Tidak ada fungsi "monster". Kalau nama fungsinya butuh kata "dan", pecah jadi dua. Fungsi yang hanya mengatur urutan langkah (orkestrator) boleh, asalnya isinya panggilan fungsi lain yang namanya jelas.
+2. **Nama dibaca seperti kalimat.** `hitungKebutuhanBahan`, `isStokCukup`, `pengaturanLama`. Dilarang nama kabur: `data`, `info`, `tmp`, `val`, `res2`, `x`, `flag`, `obj`, `helper`, `util`. Boolean diawali `is`/`has`/`can`/`should`.
+3. **Tidak ada argumen `true`/`false` misterius.** `findPengaturan(tx, true)` diganti dua fungsi bernama jelas, misalnya `findPengaturan(tx)` dan `findPengaturanAndLock(tx)`.
+4. **Keluar cepat (early return).** `if` bersarang maksimal 2 tingkat. Tidak ada ternary bertingkat.
+5. **Tidak ada angka atau teks nyasar.** Angka diberi nama bersatuan (`KELIPATAN_PRODUKSI_SACHET`, `HARI_PERKIRAAN`). Angka yang bisa diatur admin dibaca dari `pengaturan`, bukan konstanta. Teks yang tampil ke admin diambil dari mockup dan disimpan di satu tempat per fitur.
+6. **Tidak ada bahasa mini atau trik.** Pakai library apa adanya: Joi ditulis langsung sebagai Joi, SQL ditulis sebagai SQL. Pakai `for` biasa kalau lebih jelas dari `reduce` berantai. Kondisi diberi nama: `if (hasNoChanges(perubahan))`, bukan `if (!Object.keys(sesudah).length)`.
+7. **Komentar hanya untuk "kenapa".** Kalau perlu komentar untuk menjelaskan "apa", ganti namanya.
+8. **Satu kata satu konsep** di seluruh repo, mengikuti ERD (`pengaturan`, `catatan`, `pemesan`, `pesanan`).
+
+Aturan 1, 2, 4, 5 ditegakkan ESLint (Task 15). Aturan 3, 6, 7, 8 dicek saat review.
+
 ## Yang sengaja belum dikerjakan starter
 
-Semua modul lain di `rencana-teknis.md` §3 (saran, hitung, gudang, perkiraan, unggah, laporan, ai, pesanan, produksi, catatan), klien FastAPI, panel Tanya AI, dan grafik. Peta lanjutannya ada di bagian akhir dokumen ini. Skema tabelnya **sudah** dibuat di Task 3 dan datanya sudah di-seed di Task 4, jadi tim tinggal menulis modulnya.
+**Arah multi-user berikutnya:** tahap awal tetap satu akun dan satu peran, dengan data usaha yang dipakai bersama. Siapkan autentikasi agar kelak setiap akun memiliki ID tetap yang dipakai dalam sesi dan catatan perubahan, tanpa memisahkan data usaha per pengguna. Penyimpanan akun saat ini masih memakai environment dan harus disesuaikan ketika fondasi identitas dikerjakan. Pengelolaan banyak akun, role, dan izin terperinci menyusul sesuai kebutuhan; jangan menganggapnya sudah tersedia.
+
+Semua modul lain di `rencana-teknis.md` §3 (saran, hitung, gudang, perkiraan, unggah, laporan, ai, pesanan, produksi, catatan), panel Tanya AI, dan grafik. **Klien layanan DS/AE sudah disiapkan di Task 14** dalam mode `mock`, jadi modul perkiraan dan ai bisa dibangun sebelum FastAPI siap. Peta lanjutannya ada di bagian akhir dokumen ini. Skema tabelnya **sudah** dibuat di Task 3 dan datanya sudah di-seed di Task 4, jadi tim tinggal menulis modulnya.
 
 ## Hasil akhir yang bisa dilihat
 
@@ -42,6 +59,7 @@ Semua modul lain di `rencana-teknis.md` §3 (saran, hitung, gudang, perkiraan, u
 5. `http://localhost:3000/api/docs` → Swagger.
 6. `npm run check` di root → lint, aturan batas modul, dan semua tes hijau. CI GitHub Actions menjalankan hal yang sama.
 7. Database berisi seluruh data demo sintetis (23 produk, 12 pemesan, 238 nota, 2.413 baris nota).
+8. `GET /api/v1/health` menampilkan `mlMode: "mock"`. Saat FastAPI dari DS/AE siap, cukup ganti env `ML_MODE=http`, `ML_BASE_URL`, dan `ML_INTERNAL_KEY`. Tidak ada kode modul atau web yang berubah.
 
 ## Review focus (kasus yang paling mungkin bikin rusak)
 
@@ -347,6 +365,8 @@ Komponen di sini tidak tahu fitur apa pun. Varian baru ditambah di komponen, buk
 
 ### Task 13: CI, konfigurasi deploy, dan dokumentasi serah terima
 
+**Kriteria starter untuk tim:** anggota baru dapat menjalankan aplikasi dan tes dari clone bersih dengan mengikuti README, lalu membuat fitur baru dengan meniru contoh Pengaturan. Dokumentasi harus menerangkan prasyarat, konfigurasi, migrasi dan seed, perintah tes dan lint, struktur modul, kontrak API, serta cara menangani kendala awal yang umum. Sertakan contoh tes untuk aturan bisnis, endpoint dengan database Postgres sungguhan, dan alur antarmuka; jelaskan cara menjalankan tiap kelompok tes dan syaratnya. CI menjalankan pemeriksaan yang sama agar perubahan anggota bisa diperiksa sebelum digabung.
+
 **Files:**
 - Create: `.github/workflows/ci.yml`, `web/netlify.toml`, `render.yaml`, `api/README.md`, `web/README.md`, `AGENTS.md` (diabaikan git)
 - Modify: `README.md`
@@ -361,22 +381,273 @@ Komponen di sini tidak tahu fitur apa pun. Varian baru ditambah di komponen, buk
 - [ ] **Step 6: Verifikasi** dari clone bersih: ikuti README root langkah demi langkah sampai bisa masuk dan mengubah Angka dasar. `git status` tidak menunjukkan `AGENTS.md`. `git log --format=%B | grep -iE 'co-authored|generated|claude|gpt|codex'` kosong.
 - [ ] **Step 7: Commit** `chore: add ci, deploy config, and handoff docs`
 
+### Task 14: Klien layanan DS/AE dengan mode mock
+
+Model DS dan layanan AE belum siap. Express tetap harus bisa dibangun dan dicoba sekarang, lalu pindah ke FastAPI asli **hanya dengan mengganti env**. Karena memang ada dua penyedia (mock sekarang, FastAPI nanti), di sini interface dibenarkan: dua implementasi, satu kontrak, satu suite tes kontrak yang dijalankan ke keduanya.
+
+**Files:**
+- Create: `api/src/shared/mlClient/createMlClient.js`, `mockMlClient.js`, `httpMlClient.js`, `mlErrors.js`, `fixtures/forecast.json` (salinan `ds/output/sintetis/forecast_contoh.json` dari folder induk, apa adanya)
+- Modify: `api/src/config.js`, `api/.env.example`, `api/src/app.js` (`createApp({ config, db, mlClient })`), `api/src/server.js`, `api/src/modules/health/health.routes.js`, `api/openapi.yaml`
+- Test: `api/src/shared/mlClient/mlClient.contract.test.js`, `httpMlClient.test.js`, `mockMlClient.test.js`
+
+**Interfaces:**
+- Consumes: `Config`, `HttpError` (Task 2)
+- Produces:
+  - Config baru: `mlMode` (`"mock" | "http"`, env `ML_MODE`, default `"mock"`), `mlBaseUrl` (`ML_BASE_URL`, wajib bila `http`), `mlInternalKey` (`ML_INTERNAL_KEY`, ≥32 karakter, wajib bila `http`), `mlTimeoutMs` (`ML_TIMEOUT_MS`, default `20000`).
+  - `createMlClient(config) -> MlClient`. Satu-satunya tempat yang memilih implementasi. Modul lain hanya menerima `mlClient` dari `createApp`, tidak pernah meng-import `httpMlClient`/`mockMlClient` langsung (tambahkan ke aturan dependency-cruiser).
+  - `MlClient` (keempat fungsi async, mengembalikan tipe domain camelCase, bukan bentuk JSON FastAPI):
+    - `checkHealth() -> { isReady: boolean, modelForecast: string, modelIntent: string }`
+    - `requestForecast({ orders: [{ tanggal, produkId, qty }], horizonHari }) -> ForecastRun`, dengan `ForecastRun = { model, dataSampai, metrik: { mae, wape, pembanding }, hasil: [{ produkId, perkiraan, bawah, atas, mae, tren, status }] }`
+    - `classifyQuestion(text) -> { intent, skor, model }`
+    - `askQuestion({ pertanyaan, halaman, intent, konteks }) -> { intent, skor, jawaban, sumber, status, model }`
+  - Kesalahan dilempar sebagai `HttpError` dengan kode dan pesan dari `rencana-teknis.md` Lampiran A.0 dan A.10:
+
+| Kejadian di FastAPI | `HttpError` |
+|---|---|
+| Tidak bisa terhubung / 5xx | 503 `ML_UNAVAILABLE` "Server perkiraan sedang menyala, coba 1 menit lagi." |
+| Lewat `mlTimeoutMs` pada `/forecast`, `/classify` | 504 `ML_TIMEOUT` "Jawaban terlalu lama." |
+| Lewat `mlTimeoutMs` pada `/ask`, atau 504 `AI_TIMEOUT` | 504 `AI_TIMEOUT` "Jawaban terlalu lama, coba lagi." |
+| 429 `AI_QUOTA` | 429 `AI_QUOTA` "Tanya AI sedang tidak bisa menjawab. Kuota hari ini habis. Angka di aplikasi tetap bisa dipakai." |
+| 422 | 500 `INTERNAL` (salah kontrak, bukan salah admin) |
+
+Perilaku **mock** (tidak memanggil jaringan, tidak mengarang angka):
+- `checkHealth` → `{ isReady: true, modelForecast: "mock", modelIntent: "mock-keyword" }`.
+- `requestForecast` → isi `fixtures/forecast.json` diubah ke camelCase; `orders` diabaikan. `model` tetap `"mock"` supaya halaman bisa memberi label contoh.
+- `classifyQuestion` → aturan kata kunci, `model: "mock-keyword"`, `skor: MOCK_INTENT_SKOR` (konstanta `0.5`). Kata kunci diambil dari cabang `aiAnswer()` mockup lalu dipetakan ke enam intent `rencana-teknis.md` §6.2: pola "kapan / pesan lagi / jarak / omzet / lunas" → `data_bisnis`; "percaya / meleset / akurat / naik / turun / tren / perkiraan" → `data_perkiraan`; "resep / takaran / gram per" → `data_resep`; "cara / gimana / bagaimana / langkah" → `cara_sop`; "bahan / giling / jadwal / selesai / stok / gudang / perlu dibuat / produksi" → `data_produksi`; selain itu `luar`. Urutan cek mengikuti urutan ini.
+- `askQuestion` → intent `luar`: `status: "ditolak"`, jawaban persis teks penolakan Lampiran A.10. Intent lain: `status: "template"`, `sumber: []`, `model: "mock"`, jawaban "Ini jawaban contoh. Tanya AI asli akan menjawab memakai data di aplikasi setelah layanan AI tersambung." Tanpa angka apa pun.
+
+Perilaku **http**: `fetch` bawaan Node dengan `AbortSignal.timeout(config.mlTimeoutMs)`, header `X-Internal-Key: config.mlInternalKey`, path dan bentuk body sesuai `rencana-teknis.md` §5.4, §6.4, dan A.14 (`produk_id`, `horizon_hari`, `data_sampai` di kabel; camelCase di domain). Pemetaan snake_case ↔ camelCase hanya ada di `httpMlClient.js`.
+
+- [ ] **Step 1: Tulis tes kontrak** `mlClient.contract.test.js`: satu `describe.each` yang dijalankan ke `mockMlClient` dan ke `httpMlClient` yang diarahkan ke server FastAPI tiruan (Express kecil di dalam tes, port acak) yang mengembalikan contoh persis dari §5.4 dan §6.4. Untuk keduanya: `requestForecast` mengembalikan `hasil[0]` yang punya `produkId`, `perkiraan`, `bawah`, `atas`, `status`; `classifyQuestion("brp kg jahe buat produksi ini?").intent` adalah salah satu dari enam intent; `askQuestion` mengembalikan `status` salah satu dari `ok | template | ditolak`; `checkHealth().isReady === true`. Bila env `ML_CONTRACT_URL` diisi, suite yang sama juga dijalankan ke FastAPI asli di URL itu (dengan `ML_CONTRACT_KEY`); tanpa env itu bagian ini dilewati. Tambah npm script `test:contract` yang hanya menjalankan file ini.
+- [ ] **Step 2: Tulis tes http** `httpMlClient.test.js` dengan server tiruan yang sama: header `X-Internal-Key` terkirim; respons 429 `AI_QUOTA` → `HttpError` 429 `AI_QUOTA`; server tidak menyala → 503 `ML_UNAVAILABLE`; server menunda lebih lama dari `mlTimeoutMs = 100` → 504 `ML_TIMEOUT` di `requestForecast` dan 504 `AI_TIMEOUT` di `askQuestion`; 422 → 500 `INTERNAL`; `produk_id` di kabel menjadi `produkId` di hasil.
+- [ ] **Step 3: Tulis tes mock** `mockMlClient.test.js`: `classifyQuestion("Siapa presiden Indonesia?").intent === "luar"` dan `askQuestion` untuknya `status === "ditolak"`; `classifyQuestion("Kapan Kedai Purnama pesan lagi?").intent === "data_bisnis"`; `classifyQuestion("resep rempah pagi berapa gram per sachet")` → `data_resep`; jawaban `template` tidak mengandung digit (`/\d/`); `requestForecast` mengembalikan `model === "mock"` dan 14 baris `hasil`: 13 berstatus `ok` dan 1 berstatus `data_kurang` dengan `perkiraan === null`.
+- [ ] **Step 4: Tambah tes config dan health**: `ML_MODE=http` tanpa `ML_BASE_URL` → `loadConfig` throw dengan nama env itu; `ML_MODE=lain` → throw; default `mlMode === "mock"`. `GET /api/v1/health` → `data.mlMode === "mock"`.
+- [ ] **Step 5: Jalankan** `npm test -w api`. Harus gagal.
+- [ ] **Step 6: Implementasikan.** Tidak menambah dependency HTTP baru (pakai `fetch` bawaan).
+- [ ] **Step 7: Jalankan** `npm run check -w api`. Harus PASS.
+- [ ] **Step 8: Tambah ke `api/README.md`** bagian "Menyambungkan layanan DS/AE": kontrak yang harus dipenuhi FastAPI (tautan ke §5.4, §6.4, A.14), tiga env yang diganti, dan cara memastikan sambungan (`GET /api/v1/health` memperlihatkan `mlMode: "http"`, lalu jalankan tes kontrak ke URL FastAPI asli dengan `ML_CONTRACT_URL=<url> npm run test:contract -w api`).
+- [ ] **Step 9: Commit** `feat(api): add ds/ae service client with mock mode`
+
+### Task 15: Kunci aturan keterbacaan dan rapikan kode yang sudah ada
+
+Tidak ada perilaku baru. Semua tes yang ada harus tetap hijau tanpa diubah isinya (boleh diubah hanya nama fungsi yang di-import).
+
+**Files:**
+- Modify: `api/eslint.config.js`, `web/eslint.config.js`, `AGENTS.md` (diabaikan git), lalu semua file sumber yang dilaporkan lint
+- Modify (temuan review yang sudah pasti): `api/src/modules/pengaturan/pengaturan.repo.js`, `pengaturan.service.js`, `pengaturan.rules.js`, `pengaturan.schema.js`
+
+- [ ] **Step 1: Tambah aturan ESLint** di `api` dan `web`, berlaku untuk kode sumber (tes dikecualikan dari `max-lines-per-function`, `max-statements`, dan `no-magic-numbers`):
+
+| Aturan | Nilai |
+|---|---|
+| `complexity` | 8 |
+| `max-depth` | 2 |
+| `max-params` | 3 (lebih dari itu, kirim satu objek bernama) |
+| `max-lines-per-function` | 40 untuk `.js`, 60 untuk komponen `.jsx` (abaikan baris kosong dan komentar) |
+| `max-statements` | 15 |
+| `max-lines` | 200 per file |
+| `no-nested-ternary` | error |
+| `no-magic-numbers` | sudah ada dari Task 7/12 |
+| `id-length` | min 3, kecuali `i`, `id`, `db`, `tx` |
+| `id-denylist` | `data` (kecuali di web, lihat Task 7), `info`, `item`, `obj`, `tmp`, `val`, `res2`, `flag`, `helper`, `util`, `manager` |
+| `no-param-reassign` | error |
+| `prefer-const` | error |
+
+- [ ] **Step 2: Jalankan** `npm run check` di root. Catat semua pelanggaran. Harus gagal.
+- [ ] **Step 3: Rapikan temuan review di modul `pengaturan`** (contoh acuan untuk tim):
+  - `findPengaturan(tx, true)` → `findPengaturan(db)` dan `findPengaturanAndLock(tx)`.
+  - `if (Object.keys(sesudah).length)` → early return dengan `hasNoChanges(perubahan)`.
+  - Hapus bahasa mini `PENGATURAN_FIELDS` (`type: 'weekdays'`, `exclusive: true`, dll.) dan konversinya. `pengaturan.schema.js` menulis aturan langsung sebagai Joi, satu baris per kunci, dengan batas di tabel Task 6 dan konstanta bernama (`MAX_PERSEN = 100`, `HARI_TERAKHIR_DALAM_MINGGU = 6`). Joi schema itu satu-satunya sumber aturan.
+  - Nama di service dibuat terbaca: `pengaturanLama`, `perubahan`, `permintaan`.
+- [ ] **Step 4: Rapikan sisa pelanggaran lint** di semua file. Fungsi atau komponen yang terlalu panjang dipecah per tugas dengan nama yang jelas (contoh: `AngkaDasarTab.jsx` dipecah jadi daftar field, form hari kerja, dan tombol simpan). Jangan mematikan aturan dengan `eslint-disable`; kalau benar-benar perlu, tulis alasannya di baris yang sama dan sebutkan di pesan commit.
+- [ ] **Step 5: Perbarui `AGENTS.md`** dengan bagian "Aturan keterbacaan" dari dokumen ini.
+- [ ] **Step 6: Jalankan** `npm run check` di root. Harus PASS, dan jumlah tes sama dengan sebelum Step 1.
+- [ ] **Step 7: Commit** `refactor: enforce readability rules` (pisah per folder bila besar: `refactor(api): …`, `refactor(web): …`).
+
+### Task 16: Sesi siap multi-user dan tes E2E smoke
+
+Dua bagian kecil yang menyiapkan masa depan tanpa membangunnya sekarang.
+
+**Bagian A: identitas sesi.** Sekarang `requireAuth` membandingkan token langsung dengan `config.adminUsername`, dan sesi hanya berisi username. Setelah task ini, sesi memakai **ID akun** dan setiap request tahu **peran**-nya. Asal akun dikumpulkan di satu file. Nanti, saat tabel akun dibuat, hanya file itu yang berubah.
+
+Yang **tidak** dibuat sekarang: tabel akun, halaman kelola akun, middleware `requireRole` (baru dibuat saat peran kedua benar-benar ada), dan pemisahan data per pengguna (data usaha tetap dipakai bersama).
+
+**Files:**
+- Create: `api/src/modules/auth/akun.source.js`
+- Modify: `api/src/shared/session.js`, `api/src/shared/requireAuth.js`, `api/src/modules/auth/auth.service.js`, `auth.routes.js`, `api/openapi.yaml`, `web/src/features/auth/authApi.js` (dan pemakainya)
+- Test: `api/src/modules/auth/auth.test.js` (tambah), `api/src/modules/pengaturan/pengaturan.test.js` (sesuaikan bila perlu)
+
+**Interfaces:**
+- Produces:
+  - `ROLE_ADMIN = "admin"` di `api/src/shared/session.js`.
+  - `Akun = { id, username, role, passwordHash }`.
+  - `findAkunByUsername(config, username) -> Akun | null` dan `findAkunById(config, id) -> Akun | null` di `akun.source.js`. Satu-satunya file yang tahu akun disimpan di mana. Sekarang membaca env: satu akun dengan `id = ENV_ADMIN_AKUN_ID` (konstanta `"admin"`, agar `catatan.oleh` lama tetap cocok), `username = config.adminUsername`, `role = ROLE_ADMIN`, `passwordHash = config.adminPasswordHash`.
+  - `verifyCredentials(config, credentials) -> Akun | null` (bukan boolean lagi). Perbandingan waktu-konstan dan pesan salah yang sama tetap dipertahankan.
+  - `createSession(config, akun) -> token`, JWT `sub = akun.id`, payload `{ ver }`. Peran **tidak** disimpan di token; dibaca dari `findAkunById` di setiap request supaya perubahan peran langsung berlaku.
+  - `req.user = { sub: akun.id, role: akun.role }`.
+  - `GET /api/v1/auth/saya` → `{ data: { id, username, role } }`. `POST /auth/masuk` mengembalikan bentuk yang sama.
+  - Web: hook `useCurrentAdmin` diganti nama `useCurrentAkun` (satu kata satu konsep: `akun`), mengembalikan `{ id, username, role }`.
+
+- [ ] **Step 1: Tambah tes** di `auth.test.js`: masuk → `data.role === "admin"` dan `data.id === "admin"`; `GET /auth/saya` → bentuk yang sama; token valid dengan `sub` yang tidak dikenal `findAkunById` → 401; `PATCH /pengaturan` tetap menulis `catatan.oleh = "admin"` (ID akun, bukan isi body). Semua tes auth lama tetap lulus.
+- [ ] **Step 2: Jalankan** `npm test -w api`, harus gagal.
+- [ ] **Step 3: Implementasikan.** `requireAuth`: verifikasi token → cek `ver` → `findAkunById(config, token.sub)` → bila `null`, 401 → isi `req.user`. Tidak ada lagi perbandingan dengan `config.adminUsername` di luar `akun.source.js`.
+- [ ] **Step 4: Tambah ke `api/README.md`** bagian "Nanti: banyak akun dan peran". Langkahnya: (1) migrasi tabel `akun (id uuid, username unik, password_hash, role, aktif)`, (2) ganti isi `akun.source.js` agar membaca tabel, (3) buat `requireRole(...roles)` saat peran kedua ada, (4) buat halaman kelola akun. Modul lain tidak perlu diubah karena hanya memakai `req.user`.
+- [ ] **Step 5: Jalankan** `npm run check` di root. Harus PASS.
+- [ ] **Step 6: Commit** `refactor(api): identify sessions by account id and role`
+
+**Bagian B: tes E2E smoke.** Tes unit dan endpoint sudah ada; yang belum ada adalah satu tes yang membuka browser sungguhan dan melewati web → Express → Postgres sekaligus.
+
+**Files:**
+- Create: `e2e/package.json`, `e2e/playwright.config.js`, `e2e/tests/smoke.spec.js`, `e2e/README.md`
+- Modify: `package.json` root (workspace `e2e`, script `test:e2e`), `scripts/init-databases.sql` (tambah database `boja_e2e`), `.github/workflows/ci.yml` (job terpisah `e2e`)
+
+**Interfaces:**
+- Produces: `npm run test:e2e` di root. Sebelum tes, Playwright `globalSetup` menjalankan `migrate` dan `seed:demo` ke `boja_e2e`. `webServer` menyalakan API (`DATABASE_URL` ke `boja_e2e`, akun demo dari `api/.env.example`) dan web (Vite). Hanya browser Chromium. Folder `e2e/` tidak meng-import kode `api/` atau `web/`; ia hanya memakai URL dan perintah npm.
+
+- [ ] **Step 1: Tulis tiga skenario** di `smoke.spec.js` memakai selektor berbasis peran/label (`getByRole`, `getByLabel`), bukan kelas CSS:
+  - **Masuk dan ubah angka dasar:** buka `/` → diarahkan ke `/masuk` → isi username `admin` dan sandi demo → masuk → buka menu Pengaturan → ubah "Giling per hari" dari `30` ke `35` → Simpan → isi alasan "Uji E2E" → konfirmasi → toast berhasil tampil → muat ulang halaman → nilai masih `35`.
+  - **Sandi salah:** isi sandi salah → teks "Username atau sandi salah." tampil, tetap di `/masuk`.
+  - **Tampilan HP:** viewport 375×812 setelah masuk → bottom nav tampil berisi 5 menu utama dari `PRIMARY_NAV`.
+- [ ] **Step 2: Jalankan** `npm run test:e2e`, harus gagal sebelum konfigurasi lengkap, lalu lengkapi konfigurasi sampai lulus.
+- [ ] **Step 3: CI.** Job `e2e` terpisah dari `check`: service Postgres, `npx playwright install --with-deps chromium`, `npm run test:e2e`. Unggah laporan Playwright sebagai artifact hanya bila gagal.
+- [ ] **Step 4: `e2e/README.md`**: tujuan tes ini, cara menjalankan lokal, dan cara menambah skenario dari tugas T1–T8 di halaman Cara mencoba (`rencana-teknis.md` Lampiran D.2 langkah 5) saat fitur-fiturnya sudah dibangun.
+- [ ] **Step 5: Jalankan** `npm run check` dan `npm run test:e2e` di root. Keduanya harus PASS.
+- [ ] **Step 6: Commit** `test(e2e): add browser smoke tests`
+
+---
+
+### Task 17: Lengkapi fondasi yang biasanya ada di boilerplate
+
+Hasil audit starter setelah Task 13. Setiap poin di bawah dibutuhkan oleh hampir semua fitur, jadi dikerjakan sekali di sini supaya tim tidak membuatnya masing-masing.
+
+**Files (API):**
+- Create: `api/src/shared/logger.js`, `api/src/shared/pagination.js`, `api/src/modules/index.js`, `api/migrations/002_kolom_wajib.sql`
+- Modify: `api/src/app.js`, `api/src/server.js`, `api/src/shared/errorHandler.js`
+- Test: `api/src/shared/logger.test.js`, `api/src/shared/pagination.test.js`, `api/src/app.test.js` (tambah), `api/migrations/skema.test.js` (tambah)
+
+**Files (Web):**
+- Create: `web/src/shared/format.js`, `web/src/shared/ui/` → `Card.jsx`, `Drawer.jsx`, `Tabs.jsx`, `DataTable.jsx`, `Callout.jsx`; `web/src/app/NotFoundPage.jsx`, `web/src/app/AppErrorBoundary.jsx`, `web/src/shared/usePageTitle.js`
+- Modify: `web/src/app/router.jsx`, `web/src/shared/api/httpClient.js`, `web/src/features/pengaturan/PengaturanPage.jsx` (pakai `Tabs` bersama), komponen yang memformat angka/tanggal sendiri
+- Test: `web/src/shared/format.test.js`, `web/src/shared/ui/layout.test.jsx`, `web/src/app/router.test.jsx`
+
+**Interfaces:**
+- API:
+  - `logInfo(event, fields)`, `logError(event, error, fields)` di `logger.js`: satu baris JSON ke stdout/stderr (`{ waktu, level, event, requestId, ... }`). Tidak pernah mencatat cookie, header `Authorization`, body request, sandi, atau token (K16). Senyap saat `NODE_ENV=test`.
+  - `errorHandler` memanggil `logError("request_failed", error, { requestId, method, path })` untuk setiap 500, lengkap dengan stack. Middleware akses mencatat `{ method, path, status, durasiMs, requestId }` per request.
+  - `apiModules` di `modules/index.js`: daftar `[{ path: "/pengaturan", createRoutes: pengaturanRoutes }]`. `app.js` memasang route publik (`/health`, `/auth`, `/api/docs`) lebih dulu, lalu `app.use("/api/v1", requireAuth(config))` **sekali**, lalu semua `apiModules`. Modul baru otomatis wajib login.
+  - `parsePagination(query) -> { page, limit, offset }` (Joi, `DEFAULT_PAGE_LIMIT = 20`, `MAX_PAGE_LIMIT = 100`, salah format → 400) dan `toPaginationMeta({ page, limit, total }) -> { page, limit, total }` sesuai Lampiran A.0.
+  - `server.js`: saat `SIGTERM`/`SIGINT`, berhenti menerima request, tunggu yang berjalan, tutup pool DB, lalu keluar.
+- Web:
+  - `format.js`, port langsung dari helper mockup (`fmt`, `fmt1`, `rp`, `rpFull`, `tgl`, `tglPanjang`, `tglRel`): `formatAngka(n)`, `formatDesimal(n)`, `formatRupiahRingkas(n)`, `formatRupiah(n)`, `formatTanggal(date)`, `formatTanggalPanjang(date)`, `formatTanggalRelatif(date, hariIni)`. Nilai `null`/`undefined` → `"–"` seperti mockup.
+  - `<Card>`, `<Callout tone="info|warning|danger">`, `<Tabs items value onChange>` (tab di laptop, `<select>` di HP, seperti `pagePengaturan()`), `<Drawer open title onClose>` (panel kanan di laptop, panel bawah di HP, seperti `.drawer` mockup, fokus terkunci, tutup dengan Esc), `<DataTable columns rows emptyState>` (tabel di laptop, daftar kartu di HP, seperti `.tbl` mockup).
+  - `usePageTitle(judul)` → `document.title = "<judul> · Boja Factory"`. Semua halaman memakainya.
+  - `httpClient`: request yang belum selesai setelah `SLOW_SERVER_NOTICE_MS = 4000` memunculkan toast sekali "Menyiapkan server, tunggu sebentar…" (server Render bangun dari tidur, `rencana-teknis.md` §1). Toast hilang saat request selesai.
+
+- [ ] **Step 1: Tulis tes API.**
+  - Route yang melempar error → baris log memuat `"level":"error"`, `requestId` yang sama dengan header `X-Request-Id`, dan stack; tidak memuat isi cookie.
+  - Modul uji yang didaftarkan lewat `apiModules` tanpa memasang `requireAuth` sendiri → 401 tanpa cookie, 200 dengan cookie.
+  - `parsePagination({})` → `{ page: 1, limit: 20, offset: 0 }`; `{ page: "3", limit: "10" }` → offset 20; `limit: "500"` → 400; `page: "0"` → 400.
+  - Skema: setelah migrasi 002, `INSERT INTO produk (id) VALUES ('ZZ')` ditolak (`nama` wajib), seed demo tetap termuat utuh.
+- [ ] **Step 2: Tulis tes web.**
+  - `formatAngka(1500) === "1.500"`, `formatRupiah(2500) === "Rp 2.500"`, `formatRupiahRingkas(1500000) === "Rp 1,5 jt"`, `formatAngka(null) === "–"`, `formatTanggalRelatif` untuk hari ini/besok/kemarin sama dengan `tglRel` mockup.
+  - Membuka `/tidak-ada` setelah masuk → halaman 404 dengan tautan ke Beranda.
+  - Komponen anak yang melempar error → `AppErrorBoundary` menampilkan pesan dan tombol "Muat ulang", menu tetap tampil.
+  - `Drawer` tertutup dengan Esc dan fokus kembali ke tombol pembuka; `Tabs` merender `<select>` pada lebar 375 px; `DataTable` tanpa baris menampilkan `emptyState`.
+  - Request MSW yang ditunda 5 detik (timer palsu) memunculkan toast "Menyiapkan server…" sekali.
+- [ ] **Step 3: Jalankan** `npm test` di root, harus gagal.
+- [ ] **Step 4: Migrasi 002 `kolom_wajib`.** Kolom menjadi `NOT NULL` kecuali yang memang boleh kosong. Patokannya: kolom yang di seed `seed_web` pernah kosong, atau yang di ERD diberi keterangan null (`pesanan.unggahan_id`, `produksi.selesai`, `produksi_baris.jadi`, `hitung_rak_baris.alasan`, `forecast.mae`, `catatan.objek_id`, `ai_riwayat.skor`, dll.). Daftar akhirnya ditulis di pesan commit.
+- [ ] **Step 5: Implementasikan** semua di atas. Teks halaman 404 dan error boundary ikut gaya kalimat mockup (pendek, bahasa admin), contoh: "Halaman ini tidak ada." dan "Ada yang tidak beres di halaman ini. Data tidak berubah."
+- [ ] **Step 6: Jalankan** `npm run check` di root. Harus PASS.
+- [ ] **Step 7: Commit** per bagian: `feat(api): add logging, global auth, pagination, graceful shutdown`, `feat(api): enforce required columns`, `feat(web): add formatters, layout components, 404, and error boundary`.
+
+### Task 18: Generator ala artisan, kit fitur MVP, dan alat bantu tim
+
+Tujuannya: anggota FS **tidak mulai dari file kosong**. Setiap fitur MVP sudah punya kontrak, endpoint stub, halaman kerangka, mock, teks, dan daftar tugas yang bisa dijalankan. Isi logikanya tetap dikerjakan tim.
+
+**Aturan kit:**
+- Stub tidak berisi logika bisnis. Endpoint stub mengembalikan `501 { error: { code: "NOT_IMPLEMENTED", message: "Fitur ini belum dibuat." } }` (tambahkan kode ini ke katalog error).
+- Daftar tugas ditulis sebagai `it.todo("…")` yang diambil dari `docs/checklist-pengembangan.md`, jadi sisa pekerjaan terlihat di setiap `npm test`.
+- Tes yang sudah punya angka harapan (rumus saran dan hitung) ditulis lengkap tetapi dalam `describe.skip("… (hapus .skip saat mulai mengerjakan)")`, supaya CI tetap hijau.
+- Hanya fitur MVP. Pesanan, Produksi, dan Catatan (MS1) dibuat dengan generator saat waktunya.
+
+#### Bagian A: generator
+
+**Files:**
+- Create: `api/scripts/make/` → `makeModule.js`, `makeMigration.js`, `makeSeeder.js`, `templates/`; `web/scripts/make/` → `makeFeature.js`, `makeComponent.js`, `templates/`
+- Modify: `api/package.json`, `web/package.json` (scripts), `api/scripts/seedDemo.js` (opsi `--skenario`)
+- Test: `api/scripts/make/make.test.js`, `web/scripts/make/make.test.js`
+
+**Interfaces (perintah):**
+
+| Perintah | Membuat |
+|---|---|
+| `npm run make:module -w api -- gudang` | `src/modules/gudang/` 6 file sesuai pola `pengaturan`: route stub 501, schema Joi kosong, rules, service, repo, tes berisi satu `it.todo`. Mencetak satu baris yang perlu ditambahkan ke `modules/index.js` |
+| `npm run make:migration -w api -- tambah_kolom_kurir` | `migrations/<nomor berikutnya, 3 digit>_tambah_kolom_kurir.sql` dengan bagian `-- Up Migration` dan `-- Down Migration`, mengikuti format `001_skema_awal.sql` |
+| `npm run make:seeder -w api -- gudang-belum-dihitung` | `seeds/skenario/gudang-belum-dihitung.js` yang mengekspor `applySkenario(db)`. Dijalankan dengan `npm run seed:demo -w api -- --skenario gudang-belum-dihitung` (seed demo dulu, lalu skenario, dalam satu transaksi) |
+| `npm run make:feature -w web -- gudang` | `src/features/gudang/`: `GudangPage.jsx` (`PageHeader` + `usePageTitle`), `gudangApi.js` (hook TanStack Query kosong), `gudang.copy.js`, `gudang.mocks.js` (handler MSW), `GudangPage.test.jsx` (satu `it.todo`). Mencetak baris yang perlu ditambahkan ke `router.jsx`, `navigation.js`, dan daftar mock |
+| `npm run make:component -w web -- Drawer` | `src/shared/ui/Drawer.jsx` + tes kosong, memakai token |
+
+Aturan semua generator: nama divalidasi (modul/fitur/seeder `kebab-case` huruf kecil, komponen `PascalCase`, migrasi `snake_case`); file yang sudah ada **tidak pernah ditimpa** (keluar dengan pesan jelas); hanya memakai pustaka bawaan Node (`node:fs`, `node:path`); setiap fungsi generator menerima `targetDir` supaya bisa diuji di folder sementara.
+
+- [ ] **Step 1: Tulis tes generator**: setiap perintah membuat file yang tepat di folder sementara; nama tidak valid (`Gudang Baru`, `../x`) ditolak; menjalankan dua kali menolak menimpa; nomor migrasi berikutnya setelah `001` adalah `002`; **file hasil generator lolos ESLint dan dependency-cruiser** (jalankan ESLint lewat Node API pada folder sementara); `seed:demo --skenario tidak-ada` → keluar dengan pesan "Skenario tidak-ada tidak ditemukan" tanpa mengubah database.
+- [ ] **Step 2: Jalankan** tes, harus gagal. **Step 3: Implementasikan.** **Step 4: Jalankan**, harus PASS.
+- [ ] **Step 5: Commit** `feat: add make generators for modules, migrations, seeders, features, and components`
+
+#### Bagian B: kit fitur MVP (dibuat memakai generator dari Bagian A)
+
+| Modul API | Endpoint (Lampiran A) | Fitur web | `it.todo` dari checklist |
+|---|---|---|---|
+| `master` | A.3 | tab Daftar pemesan & produk, Resep racikan | MVP 2 |
+| `unggah` | A.4 | tab Unggah data pesanan | MVP 3 |
+| `perkiraan` | A.6 | `perkiraan`, tab Kualitas perkiraan | MVP 4 |
+| `gudang` | A.5 | `gudang` | MVP 5 |
+| `saran` | A.7 | `beranda` | MVP 5 |
+| `hitung` | A.8 | `hitung` | MVP 6 |
+| `laporan` | A.9 | `laporan` | MVP 7 |
+| `ai` | A.10 | `tanya-ai` (panel, dipasang di `AppShell` sebagai tombol yang membuka `Drawer`) | MVP 8 |
+| – | – | `cara` (isi statis dari `pageCara()` mockup) | MVP 9 |
+
+- [ ] **Step 1: Kontrak.** Tambahkan semua endpoint di tabel ke `openapi.yaml` dengan contoh request/response dan error **persis** dari Lampiran A. Swagger di `/api/docs` jadi daftar lengkap pekerjaan API.
+- [ ] **Step 2: Stub API.** Jalankan `make:module` untuk tiap modul, daftarkan di `modules/index.js`, pasang route sesuai kontrak dengan validasi Joi untuk bentuk request (validasi boleh dibuat sekarang karena bentuknya sudah pasti), lalu balikan 501. Tes: setiap endpoint di kontrak membalas 501 untuk request valid, 400 untuk request salah bentuk, dan 401 tanpa sesi.
+- [ ] **Step 3: Tes rumus inti (yang paling berharga).**
+  - Salin `../ds/output/sintetis/uji_rumus.json` ke `api/test/fixtures/uji_rumus.json` apa adanya.
+  - `saran.rules.js`: deklarasikan `calculateSaran({ perkiraan30, isiGudang, dalamProses, pengaturan }) -> { perHari, target, perlu, status }` yang melempar `NOT_IMPLEMENTED`. `saran.rules.test.js`: `describe.skip` berisi satu tes per kasus fixture (acuan rencana → perlu 1500 status `perlu`; stok kosong → 2500 `segera`; stok berlebih → 0 `lebih`; belum hitung rak → `perlu: null` `belum-hitung`; produksi berjalan → 500 `perlu`; stok cukup → 0 `aman`), plus kasus produk tanpa perkiraan → status `belum`. Rumus acuannya `rencana-teknis.md` §3.1 dan `plan()` di mockup.
+  - `hitung.rules.js`: `calculateKebutuhanBahan({ jumlahSachet, porsiGiling, pengaturan }) -> { bubukKg, mentahKg, hariGiling, hariKemas }` melempar `NOT_IMPLEMENTED`. Tes `describe.skip` dari kasus "hitung bahan contoh" (`bubukKg` 7,5; `mentahKg` ≈ 8,3333 dengan toleransi 4 desimal; `hariGiling` 1; `hariKemas` 1), plus satu kasus yang membaca `gilingKgPerHari` dan `susutGiling` dari `pengaturan` yang diubah (bukan konstanta).
+- [ ] **Step 4: `it.todo` per modul dan fitur** dari bagian checklist di tabel, satu `it.todo` per butir checklist yang bisa diuji, kata-katanya disalin.
+- [ ] **Step 5: Kerangka halaman.** Jalankan `make:feature` untuk tiap fitur. Isi tiap halaman dengan komponen bagian yang namanya dari `rencana-teknis.md` §4.2 (contoh Beranda: `GreetingSummary`, `PlanList`, `WhyPanel`, `UpcomingOrders`). Tiap komponen bagian hanya menampilkan `Card` berjudul dan `EmptyState` "Bagian ini sedang dibangun.", disertai komentar *kenapa* satu baris yang menunjuk fungsi mockup acuannya (contoh: `// Acuan tampilan: pageBeranda() dan todoItem() di mockup/index.html`).
+- [ ] **Step 6: Teks.** Isi `<fitur>.copy.js` dengan judul, label tombol, pesan kosong, dan pesan error dari fungsi `page*()` mockup yang bersangkutan. Disalin, tidak ditulis ulang.
+- [ ] **Step 7: Mock di browser.** Isi `<fitur>.mocks.js` dengan response contoh Lampiran A. `npm run dev:mock -w web` menyalakan MSW di browser dengan semua handler, dan menampilkan pita kecil "Mode data contoh" supaya tidak tertukar dengan data asli. Mode ini hanya aktif lewat skrip itu, tidak pernah di build produksi (cek di tes: `vite build` tidak memuat `msw`).
+- [ ] **Step 8: Seed skenario.** Buat dengan `make:seeder`: `gudang-belum-dihitung` (hapus hitung rak), `riwayat-pendek` (produk dengan riwayat < 2 bulan), `produksi-berjalan`. Tambahkan contoh file unggahan salah di `api/test/fixtures/unggahan/` (kolom Qty hilang, bukan xlsx/csv, baris tanggal rusak) untuk modul `unggah` nanti. Tambahkan ke mock klien ML env `ML_MOCK_SKENARIO=normal|lambat|kuota-habis|mati` (dibaca di `config.js`) supaya keadaan "AI gagal" bisa dicoba tanpa FastAPI.
+- [ ] **Step 9: Jalankan** `npm run check` di root. Harus PASS, dengan tes rumus terhitung *skipped* dan sisa pekerjaan terhitung *todo*.
+- [ ] **Step 10: Commit** per modul atau per kelompok: `feat(api): scaffold <modul> contract and stub`, `feat(web): scaffold <fitur> page`, `test(api): add formula cases for saran and hitung`.
+
+#### Bagian C: alat bantu tim
+
+**Files:**
+- Create: `web/src/dev/KomponenPage.jsx`, `e2e/scripts/captureMockupRefs.js`, `docs/ref/` (hasil), `CONTRIBUTING.md`, `.github/pull_request_template.md`
+
+- [ ] **Step 1: Halaman `/dev/komponen`** (hanya saat `import.meta.env.DEV`): semua komponen `shared/ui` dengan setiap varian dan keadaan (normal, loading, error, kosong), plus tombol tema. Tes: route tidak ada di build produksi.
+- [ ] **Step 2: Screenshot acuan mockup.** `npm run ref:screenshots` (Playwright dari workspace `e2e`) membuka `mockup/index.html` dan menyimpan tiap halaman (`#beranda`, `#pesanan`, `#produksi`, `#gudang`, `#pola`, `#perkiraan`, `#hitung`, `#catatan`, `#pengaturan`, `#cara`) di lebar 375 dan 1280, tema terang dan gelap (`data-theme`), ke `docs/ref/<halaman>-<lebar>-<tema>.png`. Bisa dijalankan ulang kapan pun mockup berubah. Commit hasilnya.
+- [ ] **Step 3: `CONTRIBUTING.md`** (bahasa Indonesia, pendek): alur kerja berdua (branch `fitur/<nama>`, PR kecil, satu reviewer), cara memulai fitur ("jalankan `make:feature`/`make:module`, hapus `.skip`, ubah `it.todo` jadi tes, isi sampai hijau"), aturan keterbacaan, perintah yang wajib hijau sebelum PR, dan larangan jejak alat bantu AI di commit.
+- [ ] **Step 4: Template PR** berisi checklist: tes ditambah, `npm run check` hijau, dicek di lebar 375 px dan mode gelap, dibandingkan dengan `docs/ref/`, teks dari mockup, `openapi.yaml` diperbarui bila endpoint berubah.
+- [ ] **Step 5: Commit** `chore: add component gallery, mockup references, and contribution guide`
+
 ---
 
 ## Peta lanjutan untuk tim FS
 
-Setelah starter selesai, kerjakan modul berikut dengan pola yang sama (API: 6 file per modul; Web: satu folder `features/<nama>`). Urutan dan rincian tugas ada di `docs/checklist-pengembangan.md`.
+Setelah starter selesai (sampai Task 18), setiap modul MVP sudah punya kontrak, stub, halaman kerangka, mock, dan daftar `it.todo`. Cara mulai mengerjakan satu fitur: buka Swagger dan `docs/ref/`, hapus `.skip` di tes rumus bila ada, ubah `it.todo` menjadi tes sungguhan, lalu isi kode sampai hijau. Modul di luar MVP dibuat dengan `make:module` dan `make:feature`. Urutan dan rincian tugas ada di `docs/checklist-pengembangan.md`.
 
 | Urutan | Modul API → halaman web | Checklist | Catatan penting |
 |---|---|---|---|
 | 1 | `master` (produk, pemesan, bahan, resep) → tab Daftar & Resep | MVP 2 | Pakai `recordCatatan` untuk perubahan |
 | 2 | `unggah` → tab Unggah data pesanan | MVP 3 | Batas 5 MB, cek ekstensi dan magic bytes (K15) |
-| 3 | `shared/mlClient.js` + `perkiraan` → Perkiraan | MVP 4 | Satu-satunya file yang memanggil FastAPI (satu service). Timeout → `ML_TIMEOUT`, baca run terakhir dari DB saat FastAPI tidur |
+| 3 | `perkiraan` → Perkiraan | MVP 4 | Panggil `mlClient.requestForecast` (Task 14), simpan ke `forecast_run` + `forecast`. Saat FastAPI tidur, tampilkan run terakhir dari DB. Bila `model === "mock"`, halaman menampilkan label "Perkiraan contoh, belum dari model DS" |
 | 4 | `gudang` (+ view `v_isi_gudang`) → Isi gudang | MVP 5 | Isi gudang dihitung, tidak disimpan (§2.3) |
 | 5 | `saran` → Beranda | MVP 5 | Rumus di `saran.rules.js`, diuji dengan `ds/output/sintetis/uji_rumus.json` dan contoh manual (3.000 / 1.000 → 1.500) |
 | 6 | `hitung` → Hitung produksi | MVP 6 | Baca `gilingKgPerHari` dan `susutGiling` dari `pengaturan`, jangan konstanta |
 | 7 | `laporan` → Laporan | MVP 7 | |
-| 8 | `ai` → panel Tanya AI | MVP 8 | Lewat `mlClient`, simpan `ai_riwayat` |
+| 8 | `ai` → panel Tanya AI | MVP 8 | `mlClient.classifyQuestion` lalu `mlClient.askQuestion` (Task 14), simpan `ai_riwayat` termasuk yang gagal. Jawaban `status: "template"` ditampilkan dengan label contoh |
 | 9 | `pesanan`, `produksi`, `catatan` → halaman masing-masing | MS1 | Pesanan dicatat di aplikasi sesuai mockup; tanpa DELETE, koreksi/batal dengan alasan |
 
 Modul tidak saling meng-import. Kalau `saran` butuh isi gudang dan perkiraan, `saran.repo.js` membaca tabel/view yang diperlukan langsung dengan SQL-nya sendiri, bukan memanggil service modul lain. Logika yang dipakai lebih dari dua modul baru dipindah ke `shared/`.

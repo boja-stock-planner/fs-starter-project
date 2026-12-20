@@ -2,60 +2,94 @@ import { describe, expect, it } from 'vitest';
 import * as aiRules from './ai.rules.js';
 
 const daftar = {
-  produk: [{ id: 'RP', nama: 'Jamu Rempah Pagi', alias: 'RP special;rempah unggulan' }, { id: 'KR', nama: 'Kopi Rempah' }, { id: 'KA', nama: 'Kunyit Asam' }, { id: 'JS', nama: 'Jahe Segar' }],
-  pemesan: [{ id: 'p1', nama: 'Kedai Purnama', area: 'Palembang' }, { id: 'p2', nama: 'Warung Melati', area: 'Bandung' }, { id: 'p3', nama: 'Toko Pelangi', area: 'Surabaya' }, { id: 'p4', nama: 'Kafe Nusantara', area: 'Bogor' }],
+  produk: [
+    { id: 'RP', nama: 'Jamu Rempah Pagi', alias: 'RP special;rempah unggulan' },
+    { id: 'KA', nama: 'Jamu Kunyit Asam', alias: '' },
+    { id: 'ZZ', nama: 'Bubuk Kunyit Asam', alias: '' },
+  ],
+  pemesan: [
+    { id: 'p1', nama: 'Warung Mawar', area: 'Bogor' },
+    { id: 'p2', nama: 'Kedai Mawar', area: 'Bandung' },
+  ],
 };
 const hariIni = '2026-12-19';
-const cases = [
-  ['omzet hari ini', 'data_bisnis', '2026-12-19', '2026-12-19'],
-  ['nota tadi', 'data_bisnis', '2026-12-19', '2026-12-19'],
-  ['omzet kemarin', 'data_bisnis', '2026-12-18', '2026-12-18'],
-  ['nota kmrn', 'data_bisnis', '2026-12-18', '2026-12-18'],
-  ['omzet minggu ini', 'data_bisnis', '2026-12-14', '2026-12-19'],
-  ['nota pekan ini', 'data_bisnis', '2026-12-14', '2026-12-19'],
-  ['omzet minggu lalu', 'data_bisnis', '2026-12-07', '2026-12-13'],
-  ['nota minggu kmrn', 'data_bisnis', '2026-12-07', '2026-12-13'],
-  ['omzet bulan ini', 'data_bisnis', '2026-12-01', '2026-12-19'],
-  ['nota bln ini', 'data_bisnis', '2026-12-01', '2026-12-19'],
-  ['omzet bulan lalu', 'data_bisnis', '2026-11-01', '2026-11-30'],
-  ['nota bln lalu', 'data_bisnis', '2026-11-01', '2026-11-30'],
-  ['omzet bulan kemarin', 'data_bisnis', '2026-11-01', '2026-11-30'],
-  ['nota tahun ini', 'data_bisnis', '2026-01-01', '2026-12-19'],
-  ['omzet tahun lalu', 'data_bisnis', '2025-01-01', '2025-12-31'],
-  ['nota 7 hari terakhir', 'data_bisnis', '2026-12-13', '2026-12-19'],
-  ['omzet Maret 2025', 'data_bisnis', '2025-03-01', '2025-03-31'],
-  ['perkiraan bulan depan', 'data_perkiraan', '2027-01-01', '2027-01-31'],
-  ['perkiraan 30 hari ke depan', 'data_perkiraan', '2026-12-19', '2027-01-17'],
-  ['perkiraan', 'data_perkiraan', '2026-12-19', '2027-01-17'],
-];
-describe('pengenalan filter pertanyaan', () => {
-  it.each(cases.map(([pertanyaan, intent, dari, sampai], index) => ({ pertanyaan, intent, dari, sampai, index })))('$pertanyaan', ({ pertanyaan, intent, dari, sampai, index }) => {
-    const entry = intent === 'data_bisnis' ? daftar.pemesan[index % daftar.pemesan.length] : daftar.produk[index % daftar.produk.length];
-    const nama = entry.nama;
-    const identitas = intent === 'data_bisnis' ? { pemesanId: entry.id } : { produkId: entry.id };
-    expect(aiRules.findAiFilter({ pertanyaan: `${pertanyaan} ${nama}`, intent, daftar, hariIni })).toMatchObject({ dari, sampai, ...identitas });
+
+describe('prepareExtractMaster', () => {
+  it('splits alias strings and excludes recipe fields', () => {
+    expect(aiRules.prepareExtractMaster(daftar)).toEqual({
+      produk: [
+        { id: 'RP', nama: 'Jamu Rempah Pagi', alias: ['RP special', 'rempah unggulan'] },
+        { id: 'KA', nama: 'Jamu Kunyit Asam', alias: [] },
+        { id: 'ZZ', nama: 'Bubuk Kunyit Asam', alias: [] },
+      ],
+      pemesan: [
+        { id: 'p1', nama: 'Warung Mawar', area: 'Bogor' },
+        { id: 'p2', nama: 'Kedai Mawar', area: 'Bandung' },
+      ],
+    });
   });
-  it('returns matching product names for ambiguous short names', () => {
-    const names = { produk: [{ id: 'A', nama: 'Jamu Kunyit Asam' }, { id: 'B', nama: 'Bubuk Kunyit Asam' }], pemesan: [] };
-    expect(aiRules.findAiFilter({ pertanyaan: 'kunyit asam', intent: 'data_perkiraan', daftar: names, hariIni })).toMatchObject({ pilihanProduk: ['Jamu Kunyit Asam', 'Bubuk Kunyit Asam'] });
-    expect(aiRules.findAiFilter({ pertanyaan: 'Bubuk Kunyit Asam', intent: 'data_perkiraan', daftar: names, hariIni })).toMatchObject({ produkId: 'B' });
+
+  it('redacts ingredient names in nama and alias without modifying UUID ids', () => {
+    const uuid = '11111111-2222-4000-8000-000000000001';
+    const raw = {
+      produk: [{ id: 'AL', nama: 'Jamu Jahe Merah', alias: 'jahe merah;unggulan' }],
+      pemesan: [{ id: uuid, nama: 'Kedai Jahe Merah', area: 'Bogor' }],
+    };
+    const secrets = [{ nama: 'Jahe merah', jumlah: '1' }, { nama: 'Kunyit', jumlah: '2' }];
+    expect(aiRules.redactExtractMaster(raw, secrets)).toEqual({
+      produk: [{ id: 'AL', nama: 'Jamu [bahan]', alias: ['[bahan]', 'unggulan'] }],
+      pemesan: [{ id: uuid, nama: 'Kedai [bahan]', area: 'Bogor' }],
+    });
   });
-  it('returns matching customer names for ambiguous names', () => {
-    const names = { produk: [], pemesan: [{ id: 'p1', nama: 'Warung Mawar', area: 'Bogor' }, { id: 'p2', nama: 'Kedai Mawar', area: 'Bandung' }] };
-    expect(aiRules.findAiFilter({ pertanyaan: 'omzet Mawar', intent: 'data_bisnis', daftar: names, hariIni })).toMatchObject({ pilihanPemesan: ['Warung Mawar', 'Kedai Mawar'] });
+});
+
+describe('buildFilterFromExtraction', () => {
+  it('uses the first period and stores its label', () => {
+    const filter = aiRules.buildFilterFromExtraction(
+      {
+        produkId: 'RP',
+        pemesanId: 'p1',
+        area: 'Bogor',
+        periode: [
+          { dari: '2026-12-14', sampai: '2026-12-19', label: 'minggu ini' },
+          { dari: '2026-12-07', sampai: '2026-12-13', label: 'minggu lalu' },
+        ],
+        jumlah: [{ nilai: 1500, satuan: 'sachet' }],
+        ambigu: [],
+      },
+      { intent: 'data_bisnis', daftar, hariIni },
+    );
+    expect(filter).toEqual({
+      dari: '2026-12-14',
+      sampai: '2026-12-19',
+      periodeLabel: 'minggu ini',
+      produkId: 'RP',
+      pemesanId: 'p1',
+      area: 'Bogor',
+    });
   });
-  it('recognizes a product alias from the database', () => {
-    expect(aiRules.findAiFilter({ pertanyaan: 'perkiraan rempah unggulan', intent: 'data_perkiraan', daftar, hariIni })).toMatchObject({ produkId: 'RP' });
+
+  it('uses the first valid production quantity and rejects invalid sachet counts', () => {
+    expect(aiRules.buildFilterFromExtraction(
+      { produkId: 'RP', periode: [], jumlah: [{ nilai: 60, satuan: 'kg' }, { nilai: 5, satuan: 'gram' }], ambigu: [] },
+      { intent: 'data_produksi', daftar, hariIni },
+    )).toMatchObject({ produkId: 'RP', jumlah: 60, unit: 'kg', dari: '2026-12-01', sampai: '2026-12-19' });
+    expect(aiRules.buildFilterFromExtraction(
+      { produkId: 'RP', periode: [], jumlah: [{ nilai: 1.5, satuan: 'sachet' }], ambigu: [] },
+      { intent: 'data_produksi', daftar, hariIni },
+    )).not.toHaveProperty('jumlah');
   });
-  it('recognizes production quantities and units', () => {
-    expect(aiRules.findAiFilter({ pertanyaan: 'buat rempah pagi 1.500 sachet', intent: 'data_produksi', daftar, hariIni })).toMatchObject({ produkId: 'RP', jumlah: 1500, unit: 'pcs' });
-    expect(aiRules.findAiFilter({ pertanyaan: 'buat kopi rempah 20 kg', intent: 'data_produksi', daftar, hariIni })).toMatchObject({ produkId: 'KR', jumlah: 20, unit: 'kg' });
-    expect(aiRules.findAiFilter({ pertanyaan: 'buat rempah pagi 3rb', intent: 'data_produksi', daftar, hariIni })).toMatchObject({ produkId: 'RP', jumlah: 3000, unit: 'pcs' });
-  });
-  it('recognizes product, customer and city names including a small typo', () => {
-    expect(aiRules.findAiFilter({ pertanyaan: 'Kedai Purnama memesan rempah pagi bulan ini', intent: 'data_bisnis', daftar, hariIni })).toMatchObject({ produkId: 'RP', pemesanId: 'p1' });
-    expect(aiRules.findAiFilter({ pertanyaan: 'omzet Palembang', intent: 'data_bisnis', daftar, hariIni })).toMatchObject({ area: 'Palembang' });
-    expect(aiRules.findAiFilter({ pertanyaan: 'perkiraan rempahh pagi', intent: 'data_perkiraan', daftar, hariIni })).toMatchObject({ produkId: 'RP' });
+
+  it('maps ambiguous candidate ids to display names and defaults forecast range', () => {
+    expect(aiRules.buildFilterFromExtraction(
+      { produkId: 'KA', pemesanId: 'p1', periode: [], jumlah: [], ambigu: [{ jenis: 'produk', kandidat: ['KA', 'ZZ'] }, { jenis: 'pemesan', kandidat: ['p1', 'p2'] }] },
+      { intent: 'data_perkiraan', daftar, hariIni },
+    )).toEqual({
+      dari: '2026-12-19',
+      sampai: '2027-01-17',
+      pilihanProduk: ['Jamu Kunyit Asam', 'Bubuk Kunyit Asam'],
+      pilihanPemesan: ['Warung Mawar', 'Kedai Mawar'],
+    });
   });
 });
 

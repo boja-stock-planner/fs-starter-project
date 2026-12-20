@@ -1,3 +1,4 @@
+import { readKalender } from '../kalender.js';
 import { catatanRoutes } from './catatan/catatan.routes.js';
 import { produksiRoutes } from './produksi/produksi.routes.js';
 import { pesananRoutes } from './pesanan/pesanan.routes.js';
@@ -10,11 +11,12 @@ import { saranRoutes } from './saran/saran.routes.js';
 import { hitungRoutes } from './hitung/hitung.routes.js';
 import { laporanRoutes } from './laporan/laporan.routes.js';
 import { aiRoutes } from './ai/ai.routes.js';
+import { botRoutes } from './ai/bot.routes.js';
 import { ongkirRoutes } from './ongkir/ongkir.routes.js';
 
 export const apiModules = [
   { path: '/catatan', createRoutes: catatanRoutes },
-  { path: '/produksi', createRoutes: produksiRoutes },
+  { path: '/produksi', createRoutes: (db) => produksiRoutes(db, readKalender) },
   { path: '/pesanan', createRoutes: pesananRoutes },
   { path: '/pengaturan', createRoutes: pengaturanRoutes },
   { path: '/', createRoutes: masterRoutes },
@@ -25,5 +27,6 @@ export const apiModules = [
   { path: '/hitung-produksi', createRoutes: hitungRoutes },
   { path: '/laporan', createRoutes: laporanRoutes },
   { path: '/ai', createRoutes: aiRoutes },
+  { path: '/bot', createRoutes: botRoutes },
   { path: '/ongkir', createRoutes: ongkirRoutes },
 ];

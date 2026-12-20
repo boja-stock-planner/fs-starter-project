@@ -69,3 +69,17 @@ export async function readProductForecast(db, id) {
     alasan: [],
   };
 }
+
+export async function readProductExplanation(db, mlClient, id) {
+  const product = await findProduct(db, id);
+  if (!product) throw notFound('Produk tidak ditemukan.');
+  const run = await findRun(db);
+  const forecast = run ? (await findForecast(db, run.id)).find((row) => row.produkId === id) : null;
+  const tren = describeTrend(forecast?.tren ?? null);
+  if (!forecast || forecast.status === 'data_kurang') {
+    return { produkId: id, nama: product.nama, perkiraan: null, bawah: null, atas: null, tren, penjelasan: 'Perkiraan muncul setelah ada minimal 3 bulan data.', faktor: [], sumber: [], status: 'data_kurang', templateGuard: false };
+  }
+  const riwayat = await findHistory(db, id);
+  const explanation = await mlClient.explainForecast({ produkId: id, nama: product.nama, perkiraan: forecast.perkiraan, bawah: forecast.bawah, atas: forecast.atas, mae: forecast.mae, tren, riwayat, faktor: [] });
+  return { produkId: id, nama: product.nama, perkiraan: forecast.perkiraan, bawah: forecast.bawah, atas: forecast.atas, tren, ...explanation };
+}

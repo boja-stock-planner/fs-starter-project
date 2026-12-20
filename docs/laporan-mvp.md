@@ -1,5 +1,19 @@
 # Laporan MVP
 
+## Tindak lanjut pengujian M4–M5 — 20 Desember 2026
+
+- Tiga `todo` lama pada tes Gudang ditutup. Ringkasan saran, tombol Kenapa, langkah dari server, dan tautan Hitung sudah memiliki tes aktif pada fitur Beranda; tidak perlu membuat ulang fiturnya.
+- Menambahkan tes Beranda untuk rak belum dihitung, perkiraan belum tersedia, dan kegagalan API. Keadaan tanpa saran tidak menampilkan jumlah sachet atau tombol alasan kosong.
+- Menambahkan tes kegagalan masing-masing API Gudang dan Produk: pesan tampil sebagai alert dan formulir hitung rak tidak ditampilkan tanpa data yang diperlukan.
+- Pemeriksaan terarah: 9 tes Beranda/Gudang lulus; lint dan pemeriksaan batas modul web lulus. Suite web: 98 tes lulus, 4 gagal karena lingkungan menolak proses anak (`spawnSync EPERM`) pada tes pemeriksa lint dan generator; tidak ada `todo` tersisa. Pemeriksaan proyek lengkap belum dinyatakan lulus. Tidak ada perubahan kode produksi.
+
+### Catatan lintas tahap
+
+- Catatan M1 tentang tujuan ongkir sudah ditangani pada B1 di laporan MS2–MS3.
+- Batas pergerakan stok M4 sudah ditangani pada P3 dan P6 di laporan MS1: waktu kirim dan produksi selesai kini masuk perhitungan stok.
+- Tautan Pesanan dan Produksi pada M9 sudah memiliki implementasi serta tes alur MS1 P9. Catatan MVP di bawah dipertahankan sebagai riwayat keadaan saat tahap tersebut selesai.
+- Keputusan usaha yang masih perlu dikonfirmasi: pembulatan total rupiah untuk kiloan pecahan (MS1 P4) dan asumsi berat 12 gram per sachet (MS3 B2). Integrasi AE, penyedia ongkir/pelacakan nyata, dan deploy masih memerlukan pemeriksaan tersendiri.
+
 ## M1 — selesai
 
 - API produk, pemesan, bahan, dan resep serta tab daftar dan resep telah dihubungkan. Tes API memakai PostgreSQL terisolasi; tes halaman menggunakan MSW.

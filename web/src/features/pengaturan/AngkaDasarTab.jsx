@@ -158,7 +158,7 @@ function AngkaDasarFields({ draft, fields, changeField, toggleWeekday }) {
           />
         ))}
         <HariKerjaField draft={draft} fields={fields} toggleWeekday={toggleWeekday} />
-        <div className="set-item"><label>ID asal ongkir<input className="input" value={draft.asalOngkirId ?? ''} onChange={(event) => { setNamaAsal(''); changeField('asalOngkirId', event.target.value || null); }} /></label><OngkirLocationSearch jenis="asal" nama={namaAsal} onChange={(tujuan) => { setNamaAsal(tujuan?.nama ?? ''); changeField('asalOngkirId', tujuan?.id ?? null); }} /></div>
+        <div className="set-item pengaturan-ongkir-field"><label>ID asal ongkir<input className="input" value={draft.asalOngkirId ?? ''} onChange={(event) => { setNamaAsal(''); changeField('asalOngkirId', event.target.value || null); }} /></label><OngkirLocationSearch jenis="asal" nama={namaAsal} onChange={(tujuan) => { setNamaAsal(tujuan?.nama ?? ''); changeField('asalOngkirId', tujuan?.id ?? null); }} /></div>
       </div>
   );
 }

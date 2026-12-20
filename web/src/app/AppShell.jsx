@@ -1,4 +1,6 @@
+import { AiQuestionProvider, useAiQuestion } from '../shared/ui/AiQuestionContext.jsx';
 import { TanyaAiPanel } from '../features/tanya-ai/TanyaAiPanel.jsx';
+import { AiProductionReview } from './AiProductionReview.jsx';
 import { AppErrorBoundary } from './AppErrorBoundary.jsx';
 import { LogoutButton } from '../features/auth/LogoutButton.jsx';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -8,49 +10,43 @@ import { PRIMARY_NAV, SECONDARY_NAV } from './navigation.js';
 
 function NavigationLink({ entry, short = false }) {
   return (
-    <NavLink to={entry.path} end={entry.path === '/'} aria-label={entry.label}>
+    <NavLink to={entry.path} end={entry.path === '/'} aria-label={entry.label} onClick={(event) => event.currentTarget.closest('details')?.removeAttribute('open')}>
       <Icon name={entry.icon} />
       <span>{short ? entry.shortLabel : entry.label}</span>
     </NavLink>
   );
 }
 
+function AiProposalHost() {
+  const context = useAiQuestion();
+  if (!context?.proposal) return null;
+  return (
+    <AiProductionReview
+      key={context.proposal.draftKey}
+      proposal={context.proposal}
+      onClose={context.clearProposal}
+      onSaved={(produksi) => context.markProposalSaved(context.proposal.draftKey, produksi)}
+    />
+  );
+}
+
 export function AppShell() {
   const location = useLocation();
-  const page = [...PRIMARY_NAV, ...SECONDARY_NAV].find((entry) => entry.path === location.pathname);
   return (
-    <div className="shell">
-      <aside className="side">
-        <div className="logo">
-          <img className="logo-image" src="/boja.png" alt="Boja Bhumi" />
-          <div>
-            <b>Stock Planner</b>
-            <span>Boja Factory</span>
-          </div>
-        </div>
-        <nav id="sideNav" aria-label="Semua menu">
-          {PRIMARY_NAV.map((entry) => (
-            <NavigationLink key={entry.path} entry={entry} />
-          ))}
-          <div className="sep" />
-          {SECONDARY_NAV.map((entry) => (
-            <NavigationLink key={entry.path} entry={entry} />
-          ))}
-        </nav>
-      </aside>
+    <AiQuestionProvider><div className="shell">
       <div className="main">
         <header className="topbar">
-          <div className="mobile-logo">
+          <div className="logo">
             <img className="logo-image" src="/boja.png" alt="Boja Bhumi" />
+            <div><b>Stock Planner</b><span>Boja Factory</span></div>
           </div>
-          <div id="crumb">Boja Factory / {page?.label}</div>
           <nav id="topNav" aria-label="Menu utama">
             {PRIMARY_NAV.map((entry) => (
               <NavigationLink key={entry.path} entry={entry} />
             ))}
           </nav>
-          <TanyaAiPanel />
           <ThemeToggle />
+          <TanyaAiPanel />
           <details className="account-menu">
             <summary aria-label="Menu akun">A</summary>
             <nav aria-label="Menu lainnya">
@@ -61,7 +57,7 @@ export function AppShell() {
             </nav>
           </details>
         </header>
-        <main id="page">
+        <main id="page" tabIndex={-1}>
           <AppErrorBoundary key={location.pathname}><Outlet /></AppErrorBoundary>
         </main>
       </div>
@@ -70,6 +66,6 @@ export function AppShell() {
           <NavigationLink key={entry.path} entry={entry} short />
         ))}
       </nav>
-    </div>
+    </div><AiProposalHost /></AiQuestionProvider>
   );
 }

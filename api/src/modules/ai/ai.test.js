@@ -113,7 +113,7 @@ describe('ai', () => {
     expect(JSON.stringify(payload)).not.toContain('BahanRahasiaUnik');
     expect(JSON.stringify(payload)).not.toContain('98765.4321');
     const history = await db.query('SELECT filter FROM ai_riwayat ORDER BY waktu DESC LIMIT 1');
-    expect(history.rows[0].filter).toMatchObject({ dari: expect.any(String), sampai: expect.any(String), pemesanId: expect.any(String) });
+    expect(history.rows[0].filter).toMatchObject({ dari: expect.any(String), sampai: expect.any(String), periodeLabel: 'bulan lalu', pemesanId: expect.any(String) });
   });
   it.each([
     ['data_produksi', 'Berapa bahan produksi?', ['pengaturan', 'saran']],
@@ -187,11 +187,11 @@ describe('ai', () => {
     await db.query("INSERT INTO resep_bahan (produk_id, bahan_id, jumlah) SELECT (SELECT id FROM produk LIMIT 1), id, 87654.321 FROM bahan WHERE nama = 'RahasiaBahanUnik'");
     const mock = createMockMlClient();
     const classifyQuestion = vi.fn(mock.classifyQuestion);
+    const extractEntities = vi.fn(mock.extractEntities);
     const askQuestion = vi.fn(mock.askQuestion);
-    app.locals.mlClient = { ...mock, classifyQuestion, askQuestion };
+    app.locals.mlClient = { ...mock, classifyQuestion, extractEntities, askQuestion };
     expect((await ask('Berapa bahan produksi RahasiaBahanUnik 87654.321?')).status).toBe(200);
-    expect(JSON.stringify(classifyQuestion.mock.calls)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
-    expect(JSON.stringify(askQuestion.mock.calls)).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
+    expect(JSON.stringify([classifyQuestion.mock.calls, extractEntities.mock.calls, askQuestion.mock.calls])).not.toMatch(/RahasiaBahanUnik|87654[.,]321/i);
   });
   it('rejects overly long questions', async () => {
     expect((await ask('x'.repeat(501))).status).toBe(400);

@@ -7,8 +7,8 @@ export function usePesanan(filter) {
 export function useDetailPesanan(id) {
   return useQuery({ queryKey: ['pesanan', id], queryFn: async () => (await httpClient.get(`/pesanan/${id}`)).data.data, enabled: Boolean(id) });
 }
-export function usePilihanPesanan() {
-  return useQuery({ queryKey: ['pilihan-pesanan'], queryFn: async () => {
+export function usePilihanPesanan({ enabled = true } = {}) {
+  return useQuery({ queryKey: ['pilihan-pesanan'], enabled, queryFn: async () => {
     const [pemesan, produk] = await Promise.all([httpClient.get('/pemesan'), httpClient.get('/produk')]);
     return { pemesan: pemesan.data.data.filter((row) => row.aktif), produk: produk.data.data.filter((row) => row.aktif) };
   } });
@@ -16,19 +16,21 @@ export function usePilihanPesanan() {
 export function useCreatePesanan() {
   const client = useQueryClient();
   return useMutation({ mutationFn: async ({ pesanan, kunci }) => (await httpClient.post('/pesanan', pesanan, { headers: { 'Idempotency-Key': kunci } })).data.data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['pesanan'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
 }
 export function useChangePesanan(id) {
   const client = useQueryClient();
   return useMutation({ mutationFn: async ({ aksi, body }) => {
     if (aksi === 'batal') return (await httpClient.post(`/pesanan/${id}/batal`, body)).data;
     return (await httpClient.patch(`/pesanan/${id}`, body)).data;
-  }, onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+  }, onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['pesanan'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
 }
 export function useFulfillment(id) {
   const client = useQueryClient();
-  return useMutation({ mutationFn: async ({ aksi, body }) => (await httpClient.post(`/pesanan/${id}/${aksi}`, body)).data.data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+  return useMutation({ mutationFn: async ({ aksi, body, kunci }) => {
+    const config = kunci ? { headers: { 'Idempotency-Key': kunci } } : undefined;
+    return (await httpClient.post(`/pesanan/${id}/${aksi}`, body, config)).data.data;
+  }, onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['pesanan'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
 }
 export function useSaranPesanan() {
   return useMutation({ mutationFn: async (pemesanId) => (await httpClient.get('/pesanan/saran', { params: { pemesanId } })).data.data });
@@ -46,8 +48,12 @@ export function useCekOngkir() {
 export function useResi(id) {
   const client = useQueryClient();
   return useMutation({ mutationFn: async (body) => (await httpClient.post(`/pesanan/${id}/resi`, body)).data.data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['pesanan'] }) });
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['pesanan'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
 }
 export function useLacak(id) {
   return useMutation({ mutationFn: async () => (await httpClient.get(`/pesanan/${id}/lacak`)).data.data });
+}
+
+export function useRingkasanPesanan() {
+  return useQuery({ queryKey: ['pesanan', 'ringkasan'], queryFn: async () => (await httpClient.get('/pesanan/ringkasan')).data.data });
 }

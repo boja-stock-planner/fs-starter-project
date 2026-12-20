@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { parse } from 'csv-parse/sync';
@@ -7,6 +7,7 @@ import request from 'supertest';
 import { resetTestDatabase } from '../../../test/dbTestSetup.js';
 import { seedDemo } from '../../../scripts/seedDemo.js';
 import { createApp } from '../../app.js';
+import { createMockMlClient } from '../../shared/mlClient/mockMlClient.js';
 const config = {
   adminUsername: 'admin',
   jwtSecret: 'test-secret-with-at-least-32-characters',
@@ -40,6 +41,19 @@ afterAll(async () => {
   await db?.end();
 });
 describe('laporan', () => {
+  it('aggregates unique notes and quantities for each kind and customer filter', async () => {
+    const customers = await db.query('SELECT pemesan_id AS id FROM pesanan GROUP BY pemesan_id ORDER BY count(*) DESC LIMIT 1');
+    for (const jenis of ['sachet', 'kiloan']) {
+      const filter = { dari: '2023-01-01', sampai: '2023-12-31', jenis, pemesanId: customers.rows[0].id };
+      const expected = await db.query(`SELECT count(DISTINCT p.id)::int AS "jumlahNota", COALESCE(sum(b.qty), 0)::float AS qty, COALESCE(sum(b.qty * b.harga), 0)::float AS "nilaiPesanan" FROM pesanan p JOIN pesanan_baris b ON b.pesanan_id = p.id JOIN produk pr ON pr.id = b.produk_id WHERE p.status_kirim <> 'batal' AND p.tanggal BETWEEN $1 AND $2 AND pr.jenis = $3 AND p.pemesan_id = $4`, [filter.dari, filter.sampai, jenis, filter.pemesanId]);
+      const response = await request(app).get('/api/v1/laporan/ringkasan').query(filter).set('Cookie', cookie);
+      expect(response.status).toBe(200);
+      const summary = expected.rows[0];
+      expect(response.body.data.ringkasan).toEqual({ ...summary, unit: jenis === 'sachet' ? 'pcs' : 'kg', rataPerNota: summary.jumlahNota ? summary.qty / summary.jumlahNota : null });
+      const empty = await request(app).get('/api/v1/laporan/ringkasan').query({ ...filter, dari: '2000-01-01', sampai: '2000-01-31' }).set('Cookie', cookie);
+      expect(empty.body.data.ringkasan).toEqual({ qty: 0, unit: jenis === 'sachet' ? 'pcs' : 'kg', jumlahNota: 0, nilaiPesanan: 0, rataPerNota: null });
+    }
+  });
   it('returns top products and production rhythm for the selected dates and kind', async () => {
     for (const jenis of ['sachet', 'kiloan']) {
       const filter = { dari: '2023-12-01', sampai: '2023-12-31', jenis };
@@ -117,5 +131,24 @@ describe('laporan', () => {
       .get('/api/v1/laporan/pola-pemesan')
       .set('Cookie', cookie);
     expect(empty.body.data.every((row) => row.pola === 'belum_ada')).toBe(true);
+  });
+  it('sends contiguous Monday weeks including qty 0 gaps to /insight and handles empty or invalid filters', async () => {
+    const mock = createMockMlClient();
+    const summarizeInsights = vi.fn(mock.summarizeInsights);
+    app.locals.mlClient = { ...mock, summarizeInsights };
+    const response = await request(app).get('/api/v1/laporan/insight').query({ dari: '2023-12-01', sampai: '2023-12-31', jenis: 'sachet' }).set('Cookie', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({ status: 'template', templateGuard: false, temuan: [], sumber: ['pesanan'] });
+    const sent = summarizeInsights.mock.calls[0][0].mingguan;
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.every((row) => new Date(`${row.minggu}T00:00:00Z`).getUTCDay() === 1)).toBe(true);
+    expect(sent.some((row) => row.qty === 0)).toBe(true);
+    summarizeInsights.mockClear();
+    const empty = await request(app).get('/api/v1/laporan/insight').query({ dari: '2000-01-01', sampai: '2000-01-31' }).set('Cookie', cookie);
+    expect(empty.status).toBe(200);
+    expect(empty.body.data.status).toBe('data_kurang');
+    expect(summarizeInsights).not.toHaveBeenCalled();
+    expect((await request(app).get('/api/v1/laporan/insight').query({ dari: '2023-12-31', sampai: '2023-12-01' }).set('Cookie', cookie)).status).toBe(400);
+    app.locals.mlClient = undefined;
   });
 });

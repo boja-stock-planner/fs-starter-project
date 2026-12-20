@@ -1,0 +1,40 @@
+.hitung-grid { align-items: start; }
+.hitung-grid > .stack { min-width: 0; }
+.hitung-editor .card-h { align-items: start; }
+.hitung-editor .card-h > .btn { flex-shrink: 0; }
+.hitung-editor-table { min-width: 360px; }
+.hitung-editor-table td:first-child { width: 65%; }
+.hitung-editor .qty { width: 110px; text-align: right; }
+.hitung-remove { min-width: 44px; min-height: 44px; }
+.hitung-editor .tbl-wrap + .btn { margin-top: 6px; }
+.hitung-materials h3 { margin-top: 16px; margin-bottom: 4px; }
+.hitung-materials table { min-width: 380px; }
+.hitung-materials .r, .hitung-editor .r { text-align: right; }
+.hitung-mini-list { margin-top: 12px; }
+.hitung-mini-list > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hitung-schedule { border-color: var(--brand); }
+.hitung-schedule > label { display: grid; gap: 6px; margin-top: 12px; }
+.hitung-schedule .callout { margin-top: 14px; }
+.hitung-schedule details { margin: 12px 0; }
+.hitung-schedule summary { cursor: pointer; }
+.hitung-schedule > button { width: 100%; margin-top: 8px; }
+@media (max-width: 560px) { .hitung-editor .card-h { flex-wrap: wrap; } }
+.hitung-schedule .hitung-schedule-title { font-size: 19.5px; font-weight: 500; }
+.hitung-schedule .callout.ok { background: var(--green-soft); }
+@media (max-width: 560px) { .hitung-editor .tbl-wrap::after, .hitung-materials .tbl-wrap::after { content: 'Geser tabel untuk melihat semua kolom'; display: block; color: var(--muted); font-size: 12px; margin-top: 6px; } }
+.hitung-schedule .callout.info { background: var(--slate-soft); border-color: transparent; }
+@media (max-width: 560px) {
+  .hitung-editor-table { min-width: 0; table-layout: fixed; }
+  .hitung-editor-table td:first-child { width: auto; }
+  .hitung-editor-table th, .hitung-editor-table td { padding-left: 4px; padding-right: 4px; }
+  .hitung-editor .qty { width: 100%; min-width: 0; }
+  .hitung-editor-table select { width: 100%; min-width: 0; }
+  .hitung-editor-table th:last-child { width: 52px; }
+  .hitung-editor .tbl-wrap::after { content: none; }
+}
+@media (max-width: 560px) {
+  .hitung-editor-table th:first-child { width: 50%; }
+  .hitung-materials table { min-width: 0; width: 100%; table-layout: fixed; }
+  .hitung-materials th, .hitung-materials td { padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
+  .hitung-materials .tbl-wrap::after { content: none; }
+}

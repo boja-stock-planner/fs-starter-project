@@ -16,6 +16,10 @@ it('menampilkan catatan dan menyaring berdasarkan bagian', async () => {
   }));
   render(<MemoryRouter><AppProviders><CatatanPage /></AppProviders></MemoryRouter>);
   expect((await screen.findAllByText('No. 031 · Rempah 10 → 5')).length).toBeGreaterThan(0);
-  fireEvent.change(screen.getByLabelText('Saring catatan'), { target: { value: 'Pesanan' } });
+  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Pesanan' } });
   await waitFor(() => expect(bagian).toBe('Pesanan'));
+  expect(screen.getByText(/09.00 WIB/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Produksi' }));
+  await waitFor(() => expect(bagian).toBe('Produksi'));
+  expect(screen.getByRole('button', { name: 'Produksi' })).toHaveAttribute('aria-pressed', 'true');
 });

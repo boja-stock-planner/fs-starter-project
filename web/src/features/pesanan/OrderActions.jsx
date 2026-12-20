@@ -22,10 +22,12 @@ export function OrderActions({ pesanan }) {
     change.mutate({ aksi, body }, { onSuccess: () => { setAksi(''); setIsEditing(false); toast.success('Perubahan tersimpan.'); } });
   }
   return <>
-    <button className="button" onClick={() => setIsEditing(!isEditing)}>Koreksi</button>
-    <button className="button" onClick={() => setAksi('batal')}>Batalkan nota</button>
-    {isEditing && <div>{pesanan.baris.map((row) => <label key={row.produkId}>Jumlah {row.nama}<input className="input" type="number" min="0" value={jumlah[row.produkId]} onChange={(event) => setJumlah({ ...jumlah, [row.produkId]: event.target.value })} /></label>)}<button className="button" onClick={() => setAksi('koreksi')}>Simpan koreksi</button></div>}
+    <div className="drawer-actions">
+      <button className="button" onClick={() => setIsEditing(!isEditing)}>Koreksi</button>
+      <button className="button" onClick={() => setAksi('batal')}>Batalkan nota</button>
+    </div>
+    {isEditing && <div className="drawer-form">{pesanan.baris.map((row) => <label key={row.produkId}>Jumlah {row.nama}<input className="input" type="number" min="0" value={jumlah[row.produkId]} onChange={(event) => setJumlah({ ...jumlah, [row.produkId]: event.target.value })} /></label>)}<div className="drawer-actions"><button className="button-primary" onClick={() => setAksi('koreksi')}>Simpan koreksi</button></div></div>}
     {change.isError && <p role="alert">{getChangeError(change.error)}</p>}
-    <ReasonDialog open={Boolean(aksi)} title={aksi === 'batal' ? 'Batalkan nota' : 'Koreksi pesanan'} description="Alasan wajib diisi." pending={change.isPending} onCancel={() => setAksi('')} onConfirm={confirm} />
+    <ReasonDialog open={Boolean(aksi)} title={aksi === 'batal' ? 'Batalkan nota' : 'Koreksi pesanan'} description={`Nota No. ${pesanan.no} · Alasan wajib diisi.`} pending={change.isPending} onCancel={() => setAksi('')} onConfirm={confirm} />
   </>;
 }

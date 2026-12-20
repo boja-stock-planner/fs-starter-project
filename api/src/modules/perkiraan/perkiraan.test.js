@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcrypt';
 import request from 'supertest';
@@ -102,6 +102,36 @@ describe('perkiraan', () => {
       (await request(app).get('/api/v1/perkiraan').set('Cookie', cookie)).body
         .data.run.id,
     ).toBe(response.body.data.runId);
+    app.locals.mlClient = createMockMlClient({ mlMockSkenario: 'mati' });
+  });
+  it('explains a forecast with normalized tren object and skips ML for data_kurang', async () => {
+    await db.query(`UPDATE forecast SET tren = '"naik"'::jsonb WHERE produk_id = 'AL'`);
+    const mock = createMockMlClient();
+    const explainForecast = vi.fn(mock.explainForecast);
+    app.locals.mlClient = { ...mock, explainForecast };
+    const response = await request(app).get('/api/v1/perkiraan/AL/penjelasan').set('Cookie', cookie);
+    expect(response.status).toBe(200);
+    expect(response.body.data).toMatchObject({
+      produkId: 'AL',
+      status: 'template',
+      templateGuard: false,
+      tren: { arah: 'naik', persen: null, label: 'naik dari biasanya' },
+      penjelasan: expect.any(String),
+      faktor: expect.any(Array),
+      sumber: expect.any(Array),
+    });
+    expect(explainForecast.mock.calls[0][0].tren).toEqual({ arah: 'naik', persen: null, label: 'naik dari biasanya' });
+    expect((await request(app).get('/api/v1/perkiraan/tidak-ada/penjelasan').set('Cookie', cookie)).status).toBe(404);
+    explainForecast.mockClear();
+    await db.query("UPDATE forecast SET status = 'data_kurang', perkiraan = NULL, bawah = NULL, atas = NULL WHERE produk_id = 'AL'");
+    const insufficient = await request(app).get('/api/v1/perkiraan/AL/penjelasan').set('Cookie', cookie);
+    expect(insufficient.status).toBe(200);
+    expect(insufficient.body.data.status).toBe('data_kurang');
+    expect(explainForecast).not.toHaveBeenCalled();
+    app.locals.mlClient = createMockMlClient({ mlMockSkenario: 'ai-gagal' });
+    expect((await request(app).get('/api/v1/perkiraan/BE/penjelasan').set('Cookie', cookie)).status).toBe(502);
+    app.locals.mlClient = createMockMlClient({ mlMockSkenario: 'kuota-habis' });
+    expect((await request(app).get('/api/v1/perkiraan/BE/penjelasan').set('Cookie', cookie)).status).toBe(429);
     app.locals.mlClient = createMockMlClient({ mlMockSkenario: 'mati' });
   });
 });

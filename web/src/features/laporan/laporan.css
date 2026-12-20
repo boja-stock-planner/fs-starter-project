@@ -1,0 +1,192 @@
+.laporan-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.laporan-filters label,
+.laporan-period,
+.laporan-kind {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.laporan-filters [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.laporan-filters button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.laporan-filters button[aria-pressed='true'] {
+  background: var(--button-primary);
+  color: var(--brand-ink);
+  border-color: var(--button-primary);
+}
+.laporan-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.laporan-grid > .card:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+.laporan-grid > .card:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+.laporan-grid > .card:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1;
+}
+.laporan-grid > .card:nth-child(4) {
+  grid-column: 2;
+  grid-row: 2;
+}
+.laporan-insights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.laporan-insights > section {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.laporan-insights h3 {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0;
+}
+.laporan-insights b {
+  font: 500 22px/1.2 var(--f-mono);
+  letter-spacing: -0.02em;
+}
+.laporan-insights p {
+  margin: 0;
+}
+.laporan-chart {
+  width: 100%;
+  min-width: 520px;
+  display: block;
+}
+.laporan-chart line,
+.laporan-timeline line {
+  stroke: var(--line);
+}
+.laporan-chart text,
+.laporan-timeline text {
+  fill: var(--muted);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.laporan-chart rect {
+  fill: var(--brand-soft);
+  stroke: var(--brand);
+}
+.laporan-month-detail {
+  margin-top: 12px;
+}
+.laporan-month-detail summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--brand-text);
+  font-weight: 500;
+}
+.laporan-month-detail .tbl-wrap {
+  margin-top: 12px;
+}
+.laporan-timeline {
+  display: block;
+  width: 100%;
+  min-width: 540px;
+}
+.laporan-timeline circle {
+  fill: var(--brand);
+}
+.laporan-timeline .timeline-next {
+  fill: var(--surface);
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.laporan-timeline .timeline-today {
+  stroke: var(--gold);
+  stroke-dasharray: 3 3;
+}
+.laporan-timeline-legend {
+  margin: 10px 0 12px;
+}
+.laporan-products {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.laporan-products li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  align-items: center;
+}
+.laporan-product-name {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.laporan-product-qty {
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+}
+.laporan-track {
+  height: 8px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  overflow: hidden;
+}
+.laporan-track > span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+  border-radius: 99px;
+}
+.laporan-recommended {
+  background: var(--brand-soft);
+}
+.laporan-rhythm-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 1023px) {
+  .laporan-grid {
+    grid-template-columns: 1fr;
+  }
+  .laporan-grid > .card:nth-child(n) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+@media (max-width: 767px) {
+  .laporan-filters button {
+    min-height: 44px;
+  }
+}

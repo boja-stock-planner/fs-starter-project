@@ -1,1 +1,37 @@
-.catatan-intro { color: var(--band-sub); }
+.catatan-card .card-h {
+  flex-wrap: wrap;
+}
+.catatan-segment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.catatan-segment [aria-pressed='true'] {
+  background: var(--button-primary);
+  border-color: var(--button-primary);
+  color: var(--brand-ink);
+}
+.catatan-select {
+  display: none;
+}
+.catatan-card table {
+  min-width: 780px;
+}
+.catatan-pagination {
+  margin-top: 16px;
+}
+.catatan-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+@media (max-width: 767px) {
+  .catatan-segment {
+    display: none;
+  }
+  .catatan-select {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+  }
+}

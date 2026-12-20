@@ -1,4 +1,4 @@
-import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
@@ -8,6 +8,7 @@ import { PesananPage } from './PesananPage.jsx';
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => { cleanup(); server.resetHandlers(); });
 afterAll(() => server.close());
+beforeEach(() => server.use(http.get('/api/v1/pesanan/ringkasan', () => HttpResponse.json({ data: { belumDikirim: { jumlahNota: 40 }, belumLunas: { jumlahNota: 3, nominal: 1200 }, bulanIni: { bulan: '2026-12', jumlahNota: 52, nominal: 5000 } } }))));
 it('mencatat pesanan dengan satu kunci permintaan', async () => {
   let submitted;
   server.use(
@@ -132,4 +133,57 @@ it('mengunduh Excel dengan saringan aktif', async () => {
   click.mockRestore();
   URL.createObjectURL = originalCreate;
   URL.revokeObjectURL = originalRevoke;
+});
+it('mengonsumsi shortcut catat pesanan dari beranda', async () => {
+  server.use(
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } })),
+    http.get('/api/v1/pemesan', () => HttpResponse.json({ data: [] })),
+    http.get('/api/v1/produk', () => HttpResponse.json({ data: [] })),
+  );
+  render(<MemoryRouter initialEntries={['/pesanan?baru=1']}><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  expect(await screen.findByRole('button', { name: 'Simpan pesanan' })).toBeInTheDocument();
+});
+it('mengonsumsi saringan kirim dari beranda dan menghapus chip', async () => {
+  const saringan = [];
+  server.use(http.get('/api/v1/pesanan', ({ request }) => {
+    saringan.push(new URL(request.url).searchParams.get('kirim'));
+    return HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } });
+  }));
+  render(<MemoryRouter initialEntries={['/pesanan?kirim=baru']}><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  await waitFor(() => expect(saringan).toContain('baru'));
+  fireEvent.click(screen.getByRole('button', { name: 'Hapus saringan kirim' }));
+  await waitFor(() => expect(saringan).toContain(null));
+});
+
+it('menampilkan ringkasan global lalu menyaring seluruh tagihan belum lunas', async () => {
+  let bayar;
+  server.use(http.get('/api/v1/pesanan', ({ request }) => {
+    bayar = new URL(request.url).searchParams.get('bayar');
+    return HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } });
+  }));
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  expect(await screen.findByText('40 nota')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /Belum lunas Rp 1.200/ }));
+  await waitFor(() => expect(bayar).toBe('belum-lunas'));
+  expect(screen.getByRole('button', { name: 'Hapus saringan bayar' })).toBeInTheDocument();
+});
+it('menyaring seluruh bulan dari KPI dengan batas tanggal yang benar', async () => {
+  let rentang;
+  server.use(http.get('/api/v1/pesanan', ({ request }) => {
+    const query = new URL(request.url).searchParams;
+    rentang = [query.get('dari'), query.get('sampai'), query.get('page')];
+    return HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } });
+  }));
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  fireEvent.click(await screen.findByRole('button', { name: /Bulan ini · 2026-12/ }));
+  await waitFor(() => expect(rentang).toEqual(['2026-12-01', '2026-12-31', '1']));
+});
+it('gagal ringkasan tetap menampilkan daftar nota', async () => {
+  server.use(
+    http.get('/api/v1/pesanan/ringkasan', () => new HttpResponse(null, { status: 500 })),
+    http.get('/api/v1/pesanan', () => HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, jumlahNilai: 0 } })),
+  );
+  render(<MemoryRouter><AppProviders><PesananPage /></AppProviders></MemoryRouter>);
+  expect(await screen.findByText('Ringkasan nota gagal dimuat.')).toBeInTheDocument();
+  expect(screen.getByText('Tidak ada nota untuk saringan ini.')).toBeInTheDocument();
 });

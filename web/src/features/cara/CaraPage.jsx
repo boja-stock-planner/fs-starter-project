@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import './cara.css';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../shared/ui/PageHeader.jsx';
+import { Icon } from '../../shared/ui/Icon.jsx';
 import { StatusChip } from '../../shared/ui/StatusChip.jsx';
 import { DataTable } from '../../shared/ui/DataTable.jsx';
 import { Card } from '../../shared/ui/Card.jsx';
@@ -16,7 +18,7 @@ const paths = {
 };
 function Choices({ label, options, value, select }) {
   return (
-    <div role="group" aria-label={label}>
+    <div className="cara-choices" role="group" aria-label={label}>
       {options.map((option) => (
         <button
           className="btn"
@@ -33,13 +35,13 @@ function Choices({ label, options, value, select }) {
 }
 function TaskCard({ tugas, rating, setRating, note, setNote }) {
   return (
-    <Card>
-      <h3>
+    <Card className="cara-task">
+      <div className="card-h"><h3>
         {tugas.id}. {tugas.judul}
       </h3>
-      <Link className="btn" to={paths[tugas.hal]}>
+      <Link className="btn sm" to={`${paths[tugas.hal]}${tugas.tab ? `?tab=${tugas.tab}` : ''}`}>
         Mulai tugas
-      </Link>
+      </Link></div>
       <ol>
         {tugas.langkah.map((langkah) => (
           <li key={langkah}>{langkah}</li>
@@ -68,9 +70,9 @@ function AssumptionList({ choices, setChoices }) {
   return (
     <Card>
       <h2>Apakah anggapan ini benar?</h2>
-      <p>Angka-angka ini dipakai di hitungan. Mohon dicek.</p>
+      <p className="muted small">Ini anggapan untuk ditinjau, bukan pembacaan pengaturan aktif. Cocokkan nilainya dengan Pengaturan sebelum dipakai.</p>
       {ASUMSI.map((asumsi, index) => (
-        <div key={asumsi}>
+        <div className="cara-assumption" key={asumsi}>
           <p>{asumsi}</p>
           <Choices
             label={asumsi}
@@ -107,9 +109,11 @@ function CopyNotes({ ratings, notes, choices }) {
         Menyalin semua catatan dan jawaban, lalu tempel di WhatsApp ke tim
         A26-CS232.
       </p>
-      <button className="btn" type="button" onClick={copy}>
-        Salin catatan
-      </button>
+      <div className="cara-copy-actions">
+        <button className="btn primary" type="button" onClick={copy}>
+          <Icon name="copy" />Salin catatan
+        </button>
+      </div>
       <p role="status">{message}</p>
       {message === 'Salin manual' && (
         <label>
@@ -125,27 +129,29 @@ export function CaraPage() {
   const [notes, setNotes] = useState({});
   const [choices, setChoices] = useState({});
   return (
-    <>
-      <PageHeader eyebrow="Cara mencoba" title="Coba contoh tampilan ini" />
-      <p>
-        Ini aplikasi contoh dengan data sintetis. Perubahan angka dasar
-        tersimpan.
-      </p>
+    <div className="cara-page">
+      <PageHeader eyebrow="Cara mencoba" title="Coba alur kerja aplikasi">
+      <p className="lead">Pesanan, produksi, hitung rak, dan perubahan pengaturan yang disimpan akan tercatat. Penilaian dan catatan mencoba di halaman ini hanya bertahan selama halaman terbuka.</p></PageHeader>
       <Card>
         <h2>Arti warna</h2>
-        <div>
+        <div className="row cara-legend">
           {['segera', 'perlu', 'aman', 'lebih', 'belum'].map((status) => (
             <StatusChip key={status} status={status} />
           ))}
-          <span>Hasil AI</span>
+          <span className="chip cara-ai-chip"><Icon name="spark" />Hasil AI</span>
         </div>
-        <p>Perkiraan · Perlu dibuat · Cukup untuk ±X hari · Kebanyakan</p>
+        <dl className="cara-terms">
+          <div><dt>Perkiraan</dt><dd>kira-kira laku berapa dalam 30 hari ke depan</dd></div>
+          <div><dt>Perlu dibuat</dt><dd>sachet yang sebaiknya diproduksi sekarang</dd></div>
+          <div><dt>Cukup untuk ±X hari</dt><dd>isi gudang habis kira-kira dalam X hari</dd></div>
+          <div><dt>Kebanyakan</dt><dd>isi gudang lebih lama dari batas simpan, bisa apek</dd></div>
+        </dl>
       </Card>
       <Card>
-        <h2>Contoh keadaan khusus</h2>
-        <p>Untuk melihat tampilan saat ada masalah.</p>
-        <Link to="/gudang">Isi gudang belum pernah dihitung</Link>
-        <Link to="/pengaturan">Unggah file salah</Link>
+        <h2>Periksa keadaan khusus</h2>
+        <p className="muted">Buka halaman terkait untuk melihat keadaan data saat ini.</p>
+        <div className="row"><Link className="btn" to="/gudang">Buka Isi gudang</Link>
+        <Link className="btn" to="/pengaturan?tab=unggah">Buka Unggah data pesanan</Link></div>
       </Card>
       <Card>
         <h2>Dari kebiasaan sekarang ke aplikasi</h2>
@@ -158,7 +164,7 @@ export function CaraPage() {
           rows={KEBIASAAN}
         />
       </Card>
-      <h2>Tugas</h2>
+      <h2>Tugas</h2><div className="cara-tasks">
       {TUGAS.map((tugas) => (
         <TaskCard
           key={tugas.id}
@@ -169,8 +175,8 @@ export function CaraPage() {
           setNote={(note) => setNotes({ ...notes, [tugas.id]: note })}
         />
       ))}
-      <AssumptionList choices={choices} setChoices={setChoices} />
+      </div><AssumptionList choices={choices} setChoices={setChoices} />
       <CopyNotes ratings={ratings} notes={notes} choices={choices} />
-    </>
+    </div>
   );
 }

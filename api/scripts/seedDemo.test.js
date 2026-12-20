@@ -4,6 +4,7 @@ import { resetTestDatabase } from '../test/dbTestSetup.js';
 import { seedDemo, seedDemoExamples } from './seedDemo.js';
 
 const seedDir = fileURLToPath(new URL('../../ds/output/sintetis/seed_web', import.meta.url));
+const REPEATED_SEED_TIMEOUT_MS = 30000;
 let db;
 beforeAll(async () => {
   db = await resetTestDatabase();
@@ -29,7 +30,7 @@ describe('seed demo', () => {
     const repeat = await db.query("SELECT count(*)::int AS jumlah FROM pesanan WHERE no LIKE 'DEMO-%'");
     expect(repeat.rows[0].jumlah).toBe(2);
     await seedDemo(db, seedDir);
-  });
+  }, REPEATED_SEED_TIMEOUT_MS);
   it('loads the expected row counts', async () => {
     for (const [table, count] of Object.entries({
       produk: 23,

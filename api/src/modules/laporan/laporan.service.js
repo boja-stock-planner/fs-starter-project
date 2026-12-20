@@ -1,10 +1,12 @@
-import { calculatePattern } from './laporan.rules.js';
+import { mlUnavailable } from '../../shared/mlClient/mlErrors.js';
+import { buildWeeklySeries, calculatePattern } from './laporan.rules.js';
 import {
   findReportOrders,
   findPatternOrders,
   findWarehouseValue,
   findTopProducts,
   findRhythmSettings,
+  findWeeklyOrders,
 } from './laporan.repo.js';
 function groupMonthly(rows, jenis) {
   const monthly = new Map();
@@ -112,13 +114,19 @@ function calculateCards(rows, perBulan, warehouseValue) {
     pemesanTerbesar: top ? { nama: top[0], porsi: top[1] / total } : null,
   };
 }
+function summarizeOrders(rows, jenis) {
+  const jumlahNota = new Set(rows.map((row) => row.id)).size;
+  const qty = rows.reduce((sum, row) => sum + row.qty, 0);
+  const nilaiPesanan = rows.reduce((sum, row) => sum + row.qty * row.harga, 0);
+  return { qty, unit: jenis === 'kiloan' ? 'kg' : 'pcs', jumlahNota, nilaiPesanan, rataPerNota: jumlahNota ? qty / jumlahNota : null };
+}
 export async function readSummary(db, filter) {
   const [rows, warehouseValue] = await Promise.all([
     findReportOrders(db, filter),
     findWarehouseValue(db),
   ]);
   const perBulan = groupMonthly(rows, filter.jenis ?? 'sachet');
-  return { kartu: calculateCards(rows, perBulan, warehouseValue), perBulan };
+  return { kartu: calculateCards(rows, perBulan, warehouseValue), perBulan, ringkasan: summarizeOrders(rows, filter.jenis) };
 }
 export async function readPatterns(db) {
   const rows = await findPatternOrders(db);
@@ -126,4 +134,14 @@ export async function readPatterns(db) {
   for (const row of rows)
     groups.set(row.pemesanId, [...(groups.get(row.pemesanId) ?? []), row]);
   return [...groups.values()].map(calculatePattern);
+}
+export async function readInsight(db, mlClient, filter) {
+  const rows = await findWeeklyOrders(db, filter);
+  const mingguan = buildWeeklySeries(rows, filter);
+  if (!mingguan.length) {
+    return { ringkasan: 'Belum ada pesanan pada periode ini.', temuan: [], mingguan: [], sumber: [], status: 'data_kurang', templateGuard: false };
+  }
+  if (!mlClient) throw mlUnavailable();
+  const insight = await mlClient.summarizeInsights({ mingguan });
+  return { ...insight, mingguan };
 }

@@ -102,21 +102,43 @@ export async function sendPesanan(pool, id) {
     return { statusKirim: 'dikirim' };
   });
 }
-export async function addPembayaran(pool, { id, request }) {
+function buildPaymentSnapshot(request) {
+  return { tanggal: request.tanggal, nominal: request.nominal, cara: request.cara.trim() };
+}
+function isSamePaymentRequest(tersimpan, sekarang) {
+  if (!tersimpan) return false;
+  return tersimpan.tanggal === sekarang.tanggal && tersimpan.nominal === sekarang.nominal && tersimpan.cara === sekarang.cara;
+}
+function replayPembayaran(sebelumnya, endpoint, snapshot) {
+  if (sebelumnya.endpoint !== endpoint) throw conflict('Kunci permintaan sudah digunakan.');
+  if (!isSamePaymentRequest(sebelumnya.respons?.permintaan, snapshot)) throw conflict('Kunci pembayaran sudah dipakai untuk data pembayaran berbeda.');
+  return sebelumnya.respons.respons;
+}
+async function recordPembayaran(db, { id, request }) {
+  const pesanan = await readLockedPesanan(db, id);
+  const dibayar = pesanan.pembayaran.reduce((jumlah, row) => jumlah + row.nominal, 0);
+  const sisa = pesanan.total - dibayar;
+  if (request.nominal > sisa) {
+    const error = validationError({ nominal: `Maks ${sisa}` });
+    error.message = `Nominal melebihi sisa tagihan (Rp ${new Intl.NumberFormat('id-ID').format(sisa)}).`;
+    throw error;
+  }
+  await insertPembayaran(db, { id, ...request });
+  const jumlahBayar = dibayar + request.nominal;
+  const statusBayar = calculateStatusBayar(jumlahBayar, pesanan.total);
+  await updateStatusBayar(db, id, statusBayar);
+  return { dibayar: jumlahBayar, sisa: pesanan.total - jumlahBayar, statusBayar };
+}
+export async function addPembayaran(pool, { id, request, identitas = null }) {
   return withTransaction(pool, async (db) => {
-    const pesanan = await readLockedPesanan(db, id);
-    const dibayar = pesanan.pembayaran.reduce((jumlah, row) => jumlah + row.nominal, 0);
-    const sisa = pesanan.total - dibayar;
-    if (request.nominal > sisa) {
-      const error = validationError({ nominal: `Maks ${sisa}` });
-      error.message = `Nominal melebihi sisa tagihan (Rp ${new Intl.NumberFormat('id-ID').format(sisa)}).`;
-      throw error;
-    }
-    await insertPembayaran(db, { id, ...request });
-    const jumlahBayar = dibayar + request.nominal;
-    const statusBayar = calculateStatusBayar(jumlahBayar, pesanan.total);
-    await updateStatusBayar(db, id, statusBayar);
-    return { dibayar: jumlahBayar, sisa: pesanan.total - jumlahBayar, statusBayar };
+    if (!identitas) return recordPembayaran(db, { id, request });
+    const endpoint = `/pesanan/${id}/pembayaran`;
+    const snapshot = buildPaymentSnapshot(request);
+    const sebelumnya = await lockPermintaan(db, identitas.akunId, identitas.kunci);
+    if (sebelumnya) return replayPembayaran(sebelumnya, endpoint, snapshot);
+    const respons = await recordPembayaran(db, { id, request });
+    await savePermintaan(db, { ...identitas, endpoint, respons: { permintaan: snapshot, respons } });
+    return respons;
   });
 }
 export async function readSaranPesanan(db, pemesanId) {

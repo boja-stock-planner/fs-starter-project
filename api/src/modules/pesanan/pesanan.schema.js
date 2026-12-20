@@ -24,7 +24,7 @@ export function validatePesanan(body) {
 const date = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).isoDate();
 const querySchema = Joi.object({
   kirim: Joi.string().valid('baru', 'dikirim', 'batal'),
-  bayar: Joi.string().valid('belum', 'sebagian', 'lunas'),
+  bayar: Joi.string().valid('belum', 'sebagian', 'lunas', 'belum-lunas'),
   pemesanId: Joi.string().guid(),
   dari: date,
   sampai: date,

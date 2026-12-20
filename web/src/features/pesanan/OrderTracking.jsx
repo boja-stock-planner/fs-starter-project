@@ -20,9 +20,9 @@ function EditResi({ pesanan }) {
   const [resi, setResi] = useState(pesanan.resi ?? '');
   const save = useResi(pesanan.id);
   return <>
-    <form onSubmit={(event) => { event.preventDefault(); save.mutate({ kurir, resi }); }}>
+    <form className="drawer-form" onSubmit={(event) => { event.preventDefault(); save.mutate({ kurir, resi }); }}>
       <ResiFields kurir={kurir} setKurir={setKurir} resi={resi} setResi={setResi} />
-      <button className="button" type="submit" disabled={!resi.trim() || save.isPending}>Simpan resi</button>
+      <div className="drawer-actions"><button className="button" type="submit" disabled={!resi.trim() || save.isPending}>Simpan resi</button></div>
     </form>
     {save.isError && <ResiError error={save.error} />}
   </>;

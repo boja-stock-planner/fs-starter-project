@@ -25,6 +25,8 @@ export async function captureMockupRefs() {
       await page.addInitScript((selectedTheme) => { try { localStorage.setItem('boja-theme', selectedTheme); } catch {} }, theme);
       await page.goto(mockupUrl, { waitUntil: 'domcontentloaded' });
       await page.evaluate(() => document.fonts.ready);
+      // The mockup opens on its login overlay, which would cover every page in the screenshot.
+      await page.evaluate(() => { document.getElementById('login').hidden = true; });
       for (const reference of listReferenceScreenshots().filter((entry) => entry.width === width && entry.theme === theme)) {
         await page.evaluate((name) => { location.hash = name; }, reference.page);
         await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

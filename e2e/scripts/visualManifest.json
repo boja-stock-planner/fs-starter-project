@@ -1,0 +1,2050 @@
+{
+  "generatedAt": "2026-12-20T14:38:40.894Z",
+  "fixedTime": "2026-12-16 09:00 WIB",
+  "locale": "id-ID",
+  "timezone": "Asia/Jakarta",
+  "auditNote": "Data mockup dan aplikasi pada docs/revisi-visual/evidence/audit-2026-12-20/ tidak identik.",
+  "captures": [
+    {
+      "route": "/",
+      "state": "beranda",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/beranda-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/beranda-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pesanan-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-375-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/produksi-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/gudang",
+      "state": "gudang",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/gudang-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/gudang-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/hitung",
+      "state": "hitung",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/hitung-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/hitung-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "pola",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pola-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pola-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/perkiraan",
+      "state": "perkiraan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/perkiraan-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/perkiraan-375-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/catatan",
+      "state": "catatan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/catatan-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/catatan-375-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/cara",
+      "state": "cara",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/cara-375-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/cara-375-light.png",
+      "fixtureHitCount": 1,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/masuk",
+      "state": "masuk",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/masuk-375-light.png",
+      "fixtureHitCount": 0,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=angka",
+      "state": "pengaturan-angka",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-angka-375-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=daftar",
+      "state": "pengaturan-daftar",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-daftar-375-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=resep",
+      "state": "pengaturan-resep",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-resep-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=unggah",
+      "state": "pengaturan-unggah",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-unggah-375-light.png",
+      "fixtureHitCount": 1,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=kualitas",
+      "state": "pengaturan-kualitas",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-kualitas-375-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "akun-open",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/akun-open-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-baru",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-baru-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-detail",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-detail-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-produksi-detail",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-produksi-detail-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-kalender-hari",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-kalender-hari-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "dialog-alasan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/dialog-alasan-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "beranda",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/beranda-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/beranda-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pesanan-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-375-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/produksi-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/gudang",
+      "state": "gudang",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/gudang-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/gudang-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/hitung",
+      "state": "hitung",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/hitung-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/hitung-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "pola",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pola-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pola-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/perkiraan",
+      "state": "perkiraan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/perkiraan-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/perkiraan-375-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/catatan",
+      "state": "catatan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/catatan-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/catatan-375-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/cara",
+      "state": "cara",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/cara-375-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/cara-375-dark.png",
+      "fixtureHitCount": 1,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/masuk",
+      "state": "masuk",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/masuk-375-dark.png",
+      "fixtureHitCount": 0,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=angka",
+      "state": "pengaturan-angka",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-angka-375-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=daftar",
+      "state": "pengaturan-daftar",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-daftar-375-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=resep",
+      "state": "pengaturan-resep",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-resep-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=unggah",
+      "state": "pengaturan-unggah",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-unggah-375-dark.png",
+      "fixtureHitCount": 1,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=kualitas",
+      "state": "pengaturan-kualitas",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-kualitas-375-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "akun-open",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/akun-open-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-baru",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-baru-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-detail",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-detail-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-produksi-detail",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-produksi-detail-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-kalender-hari",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-kalender-hari-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "dialog-alasan",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/dialog-alasan-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "beranda",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/beranda-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/beranda-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pesanan-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-1280-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/produksi-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/gudang",
+      "state": "gudang",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/gudang-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/gudang-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/hitung",
+      "state": "hitung",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/hitung-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/hitung-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "pola",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pola-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pola-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/perkiraan",
+      "state": "perkiraan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/perkiraan-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/perkiraan-1280-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/catatan",
+      "state": "catatan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/catatan-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/catatan-1280-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/cara",
+      "state": "cara",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/cara-1280-light.png",
+      "actualPng": "docs/revisi-visual/evidence/final/cara-1280-light.png",
+      "fixtureHitCount": 1,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/masuk",
+      "state": "masuk",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/masuk-1280-light.png",
+      "fixtureHitCount": 0,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=angka",
+      "state": "pengaturan-angka",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-angka-1280-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=daftar",
+      "state": "pengaturan-daftar",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-daftar-1280-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=resep",
+      "state": "pengaturan-resep",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-resep-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=unggah",
+      "state": "pengaturan-unggah",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-unggah-1280-light.png",
+      "fixtureHitCount": 1,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=kualitas",
+      "state": "pengaturan-kualitas",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-kualitas-1280-light.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "akun-open",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/akun-open-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-baru",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-baru-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-detail",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-detail-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-produksi-detail",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-produksi-detail-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-kalender-hari",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-kalender-hari-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "dialog-alasan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/dialog-alasan-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "beranda",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/beranda-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/beranda-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pesanan-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-1280-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/produksi-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/gudang",
+      "state": "gudang",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/gudang-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/gudang-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/hitung",
+      "state": "hitung",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/hitung-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/hitung-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "pola",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/pola-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/pola-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/perkiraan",
+      "state": "perkiraan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/perkiraan-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/perkiraan-1280-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/catatan",
+      "state": "catatan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/catatan-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/catatan-1280-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/cara",
+      "state": "cara",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": "docs/ref/cara-1280-dark.png",
+      "actualPng": "docs/revisi-visual/evidence/final/cara-1280-dark.png",
+      "fixtureHitCount": 1,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/masuk",
+      "state": "masuk",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/masuk-1280-dark.png",
+      "fixtureHitCount": 0,
+      "hasData": false,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=angka",
+      "state": "pengaturan-angka",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-angka-1280-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=daftar",
+      "state": "pengaturan-daftar",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-daftar-1280-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=resep",
+      "state": "pengaturan-resep",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-resep-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=unggah",
+      "state": "pengaturan-unggah",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-unggah-1280-dark.png",
+      "fixtureHitCount": 1,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pengaturan?tab=kualitas",
+      "state": "pengaturan-kualitas",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pengaturan-kualitas-1280-dark.png",
+      "fixtureHitCount": 2,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "akun-open",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/akun-open-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-baru",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-baru-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "drawer-pesanan-detail",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-pesanan-detail-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-produksi-detail",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-produksi-detail-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "drawer-kalender-hari",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/drawer-kalender-hari-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "dialog-alasan",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/dialog-alasan-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-kosong-375-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-kosong-375-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "laporan-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/laporan-kosong-375-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-kosong-375-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-kosong-375-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "laporan-kosong",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/laporan-kosong-375-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-kosong-1280-light.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-kosong-1280-light.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "laporan-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/laporan-kosong-1280-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/pesanan",
+      "state": "pesanan-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/pesanan-kosong-1280-dark.png",
+      "fixtureHitCount": 3,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/produksi",
+      "state": "produksi-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/produksi-kosong-1280-dark.png",
+      "fixtureHitCount": 4,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/laporan",
+      "state": "laporan-kosong",
+      "viewport": {
+        "width": 1280,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "kosong",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/laporan-kosong-1280-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 768,
+        "height": 812
+      },
+      "theme": "light",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-768-light.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    },
+    {
+      "route": "/",
+      "state": "ai-open",
+      "viewport": {
+        "width": 768,
+        "height": 812
+      },
+      "theme": "dark",
+      "fixedTime": "2026-12-16 09:00 WIB",
+      "locale": "id-ID",
+      "timezone": "Asia/Jakarta",
+      "browserName": "chromium",
+      "browserVersion": "160.0.8195.19",
+      "fixtureName": "ramai",
+      "referencePng": null,
+      "actualPng": "docs/revisi-visual/evidence/final/ai-open-768-dark.png",
+      "fixtureHitCount": 5,
+      "hasData": true,
+      "notes": "Dataset mockup dan aplikasi pada bukti audit 2026-12-20 tidak identik; baseline memakai fixture sintetis terisolasi."
+    }
+  ],
+  "captureErrors": []
+}

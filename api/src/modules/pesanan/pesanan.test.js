@@ -158,4 +158,29 @@ describe('pesanan', () => {
   });
 
 
+  it('menyimpan satu pembayaran saat retry berkunci sama berjalan bersamaan', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'nota-bayar-paralel-idempoten').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 2 }] });
+    const id = dibuat.body.data.id;
+    const bayar = () => request(app).post(`/api/v1/pesanan/${id}/pembayaran`).set('Cookie', cookie).set('Idempotency-Key', 'bayar-paralel-sama').send({ tanggal: '2026-12-18', nominal: 100, cara: 'transfer' });
+    const [pertama, kedua] = await Promise.all([bayar(), bayar()]);
+    expect([pertama.status, kedua.status]).toEqual([201, 201]);
+    expect(kedua.body).toEqual(pertama.body);
+    const pembayaran = await db.query('SELECT count(*)::int AS jumlah FROM pembayaran WHERE pesanan_id = $1', [id]);
+    expect(pembayaran.rows[0].jumlah).toBe(1);
+  });
+
+  it('retries payments with a stable key and rejects changed payloads', async () => {
+    const dibuat = await request(app).post('/api/v1/pesanan').set('Cookie', cookie).set('Idempotency-Key', 'nota-bayar-idempoten').send({ pemesanId, tanggal: '2026-12-16', baris: [{ produkId: 'AL', qty: 2 }] });
+    const id = dibuat.body.data.id;
+    const requestBody = { tanggal: '2026-12-18', nominal: 100, cara: 'transfer' };
+    const bayar = (key, body = requestBody) => request(app).post(`/api/v1/pesanan/${id}/pembayaran`).set('Cookie', cookie).set('Idempotency-Key', key).send(body);
+    const pertama = await bayar('bayar-satu');
+    expect(pertama.status).toBe(201);
+    expect((await bayar('bayar-satu')).body).toEqual(pertama.body);
+    expect((await bayar('bayar-satu', { ...requestBody, nominal: 101 })).status).toBe(409);
+    expect((await bayar('bayar-dua')).status).toBe(201);
+    const pembayaran = await db.query('SELECT count(*)::int AS jumlah, sum(nominal)::int AS nominal FROM pembayaran WHERE pesanan_id = $1', [id]);
+    expect(pembayaran.rows[0]).toEqual({ jumlah: 2, nominal: 200 });
+  });
+
 });

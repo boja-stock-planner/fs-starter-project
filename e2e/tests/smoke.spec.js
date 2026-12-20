@@ -10,7 +10,8 @@ async function login(page, password = 'boja-demo') {
 
 test('masuk dan mengubah angka dasar', async ({ page }) => {
   await login(page);
-  await page.getByRole('navigation', { name: 'Semua menu' }).getByRole('link', { name: 'Pengaturan' }).click();
+  await page.getByLabel('Menu akun').click();
+  await page.getByRole('navigation', { name: 'Menu lainnya' }).getByRole('link', { name: 'Pengaturan' }).click();
   const giling = page.getByLabel('Giling per hari');
   await expect(giling).toHaveValue('30');
   await giling.fill('35');

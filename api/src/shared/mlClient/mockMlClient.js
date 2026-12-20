@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { mlResponseError, mlTimeout, mlUnavailable } from './mlErrors.js';
+import { mlAiError, mlResponseError, mlTimeout, mlUnavailable } from './mlErrors.js';
+import { extractMockEntities } from './mockExtract.rules.js';
 
 const MOCK_INTENT_SKOR = 0.91;
 const MOCK_AMBIGU_SKOR = 0.5;
@@ -39,6 +40,31 @@ function askQuestion({ intent }) {
     jawaban: intent === 'luar' ? PENOLAKAN : JAWABAN_CONTOH,
     sumber: MOCK_SUMBER[intent] ?? [],
     status: intent === 'luar' ? 'ditolak' : 'template',
+    templateGuard: false,
+    model: 'mock',
+  };
+}
+
+function explainForecast({ nama, perkiraan, tren }) {
+  const arah = tren?.label ?? 'mirip biasanya';
+  return {
+    penjelasan: `${nama ?? 'Produk ini'} diperkirakan ${perkiraan ?? 0} untuk 30 hari ke depan (${arah}).`,
+    faktor: tren?.label ? [`Tren: ${tren.label}`] : [],
+    sumber: ['perkiraan'],
+    status: 'template',
+    templateGuard: false,
+    model: 'mock',
+  };
+}
+
+function summarizeInsights({ mingguan }) {
+  const jumlahProduk = new Set((mingguan ?? []).map((baris) => baris.produkId)).size;
+  return {
+    ringkasan: `Ringkasan contoh untuk ${jumlahProduk} produk.`,
+    temuan: [],
+    sumber: ['pesanan'],
+    status: 'template',
+    templateGuard: false,
     model: 'mock',
   };
 }
@@ -46,6 +72,7 @@ function askQuestion({ intent }) {
 async function simulateSkenario(config, isAsk) {
   if (config.mlMockSkenario === 'mati') throw mlUnavailable();
   if (config.mlMockSkenario === 'kuota-habis' && isAsk) throw mlResponseError(429, 'AI_QUOTA');
+  if (config.mlMockSkenario === 'ai-gagal' && isAsk) throw mlAiError();
   if (config.mlMockSkenario === 'lambat') {
     await new Promise((resolve) => setTimeout(resolve, config.mlTimeoutMs));
     throw mlTimeout(isAsk);
@@ -60,6 +87,9 @@ export function createMockMlClient(config = {}) {
     },
     async requestForecast() { await simulateSkenario(config, false); return requestForecast(); },
     async classifyQuestion(text) { await simulateSkenario(config, false); return classifyQuestion(text, config.mlMockSkenario); },
+    async extractEntities(payload) { await simulateSkenario(config, false); return extractMockEntities(payload); },
     async askQuestion(question) { await simulateSkenario(config, true); return askQuestion(question); },
+    async explainForecast(input) { await simulateSkenario(config, true); return explainForecast(input); },
+    async summarizeInsights(payload) { await simulateSkenario(config, true); return summarizeInsights(payload); },
   };
 }

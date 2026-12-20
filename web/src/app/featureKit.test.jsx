@@ -15,7 +15,7 @@ describe('kit fitur', () => {
     );
     expect(
       screen.getByText(
-        'Ini aplikasi contoh dengan data sintetis. Perubahan angka dasar tersimpan.',
+        'Pesanan, produksi, hitung rak, dan perubahan pengaturan yang disimpan akan tercatat. Penilaian dan catatan mencoba di halaman ini hanya bertahan selama halaman terbuka.',
       ),
     ).toBeInTheDocument();
     expect(

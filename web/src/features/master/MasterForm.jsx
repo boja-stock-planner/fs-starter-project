@@ -1,13 +1,18 @@
+import { formatRupiah } from '../../shared/format.js';
 import { OngkirLocationSearch } from '../../shared/ongkir/OngkirLocationSearch.jsx';
 
-export function MasterRows({ rows, columns, onEdit }) {
+function formatMasterValue(key, value) {
+  if (key === 'harga') return formatRupiah(value);
+  return value == null || value === '' ? '–' : value;
+}
+export function MasterRows({ rows, columns, onEdit, title }) {
   return (
-    <div className="master-table-wrap">
+    <div className="master-table-wrap" tabIndex={0} role="region" aria-label={`${title} dapat digeser`}>
       <table className="master-table">
         <thead>
           <tr>
             {columns.map(([key, label]) => (
-              <th key={key}>{label}</th>
+              <th key={key} className={key === 'harga' ? 'r' : undefined}>{label}</th>
             ))}
           </tr>
         </thead>
@@ -15,13 +20,13 @@ export function MasterRows({ rows, columns, onEdit }) {
           {rows.map((row) => (
             <tr key={row.id}>
               {columns.map(([key], index) => (
-                <td key={key}>
+                <td key={key} className={key === 'harga' ? 'r num' : undefined}>
                   {index === 0 ? (
                     <button type="button" onClick={() => onEdit(row)}>
-                      {String(row[key])}
+                      {(row[key] ?? '–')}
                     </button>
                   ) : (
-                    String(row[key])
+                    formatMasterValue(key, row[key])
                   )}
                 </td>
               ))}
@@ -90,12 +95,14 @@ export function MasterForm({ path, columns, draft, setDraft, editing, fields, pe
           />
         ))}
       {path === '/pemesan' && <OngkirLocationSearch nama={draft.tujuanOngkirNama} onChange={(tujuan) => setDraft({ ...draft, tujuanOngkirId: tujuan?.id ?? null, tujuanOngkirNama: tujuan?.nama ?? null })} />}
-      <button type="submit" disabled={pending}>
-        {pending && <span className="spinner" aria-hidden="true" />}Simpan perubahan
-      </button>
-      <button type="button" onClick={() => setDraft(null)}>
-        Batal
-      </button>
+      <div className="row master-form-actions">
+        <button className="button button-primary" type="submit" disabled={pending}>
+          {pending && <span className="spinner" aria-hidden="true" />}Simpan perubahan
+        </button>
+        <button className="button" type="button" onClick={() => setDraft(null)}>
+          Batal
+        </button>
+      </div>
     </form>
   );
 }

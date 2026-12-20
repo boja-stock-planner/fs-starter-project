@@ -778,7 +778,7 @@ MVP dianggap selesai jika: bisa dibuka publik di HP, data tersimpan, unggah file
 
 ## 11. Pertanyaan yang perlu diputuskan tim
 
-1. Pesanan dicatat di aplikasi (MS1) atau cukup unggah Excel mingguan? Ini menentukan apakah MS1 FS fokus ke Pesanan atau ke polishing.
+1. ~~Pesanan dicatat di aplikasi (MS1) atau cukup unggah Excel mingguan?~~ **Diputuskan 18 Des 2026:** pesanan dicatat di aplikasi (MS1). Unggah Excel tetap ada untuk memasukkan riwayat awal. MS1 FS fokus ke Pesanan.
 2. Intent final 4 atau 5 kelas?
 3. FastAPI digabung satu service (forecast + AI) atau dipisah DS/AE? Usulan: satu service, dua router. Lebih murah di free tier.
 4. Kapasitas giling per hari & susut giling asli dari klien?
@@ -887,7 +887,7 @@ GET /produk?jenis=sachet
 POST /produk
 { "id": "RP", "nama": "Raga Prima", "jenis": "sachet", "harga": 3500 }
 → 201 { "data": { "id": "RP", ... } }
-→ 409 { "error": { "code": "DUPLICATE", "message": "Kode RP sudah dipakai.", "fields": { "id": "Sudah dipakai" } } }
+→ 409 { "error": { "code": "CONFLICT", "message": "Kode RP sudah dipakai.", "fields": { "id": "Sudah dipakai" } } }
 
 PATCH /produk/OR   { "harga": 2500, "alasan": "Harga baru Januari" }
 → 200  (nota lama tidak berubah karena harga dibekukan di pesanan_baris)
@@ -1150,14 +1150,17 @@ GET /catatan?bagian=Pesanan&page=1
 
 ### A.14 Kontrak FastAPI (dipakai Express, didokumentasikan di `/docs` FastAPI)
 
-| Endpoint | Request | Response sukses | Error |
-|---|---|---|---|
-| `GET /health` | – | `{ "ok": true, "modelForecast": "holt-v3", "modelIntent": "tfidf-logreg-v2" }` | – |
-| `POST /forecast` | §5.4 | §5.4 | `422` data kosong · `500` |
-| `POST /classify` | `{ "text" }` | `{ "intent": string atau null, "skor": number, "model": string, "aksi": "jawab" atau "tanya_balik", "pilihan": string[] }` (sesuai AE; pilihan berisi dua intent saat tanya balik) | `422` text kosong |
-| `POST /ask` | A.10 | A.10 | `429 AI_QUOTA` · `504 AI_TIMEOUT` |
+| Endpoint | Alias | Request | Response sukses | Error |
+|---|---|---|---|---|
+| `GET /health` | – | – | `{ "ok": true, "modelForecast": "holt-v3", "modelIntent": "tfidf-logreg-v2" }` | – |
+| `POST /forecast` | – | §5.4 | §5.4 | `422` data kosong · `500` |
+| `POST /classify` | `/intent` | `{ "text" }` (1–500 huruf) | `{ "intent": string\|null, "skor": number, "model": string, "aksi": "jawab"\|"tanya_balik", "pilihan": string[] }` | `422` text kosong |
+| `POST /extract` | `/parse-order` | `{ "text", "hari_ini", "produk": [{ "id", "nama", "alias": string[] }], "pemesan": [{ "id", "nama", "area" }] }` (tanpa resep) | `{ "produk_id": string\|null, "pemesan_id": string\|null, "area": string\|null, "periode": [{ "dari", "sampai", "label" }], "jumlah": [{ "nilai", "satuan" }], "ambigu": [{ "jenis", "kandidat": string[] }] }` | `422` |
+| `POST /ask` | – | `{ "pertanyaan", "halaman", "intent", "skor"?, "konteks" }` (A.10) | `{ "intent", "skor", "jawaban", "sumber": string[], "status": "ok"\|"template"\|"ditolak", "model", "template_guard": boolean }` | `429 AI_QUOTA` · `502 AI_ERROR` · `504 AI_TIMEOUT` |
+| `POST /explain` | – | `{ "produk_id", "nama", "perkiraan", "bawah", "atas", "mae", "tren": { "arah", "persen", "label" }, "riwayat", "faktor" }` | `{ "penjelasan": string, "faktor": string[], "sumber": string[], "status": "ok"\|"template", "model", "template_guard": boolean }` | `429 AI_QUOTA` · `502 AI_ERROR` · `504 AI_TIMEOUT` |
+| `POST /insight` | – | `{ "mingguan": [{ "minggu", "produk_id", "nama", "qty" }] }` (minggu Senin, minggu kosong diisi `qty: 0`) | `{ "ringkasan": string, "temuan": [{ "produk_id", "jenis", "pesan" }], "sumber": string[], "status": "ok"\|"template", "model", "template_guard": boolean }` | `429 AI_QUOTA` · `502 AI_ERROR` · `504 AI_TIMEOUT` |
 
-Express memanggil `/health` saat start dan tiap 10 menit (sekalian membangunkan service Render).
+Batas global: body maksimal 2 MB (`413`), `/classify` teks 1–500 huruf, `/docs` ditutup di production, header wajib `X-Internal-Key`. Express memetakan `422` dari FastAPI menjadi `500 INTERNAL`, `502 AI_ERROR` diteruskan apa adanya, dan timeout pada `/ask`, `/explain`, `/insight` menjadi `504 AI_TIMEOUT`. Express memanggil `/health` saat start dan tiap 10 menit (sekalian membangunkan service Render).
 
 ---
 

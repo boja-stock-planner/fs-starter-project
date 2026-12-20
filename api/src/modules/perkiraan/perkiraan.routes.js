@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { refreshForecast } from '../../shared/forecastRefresh.js';
 import { validateEmptyBody } from '../../shared/emptyBody.js';
-import { readForecast, readProductForecast } from './perkiraan.service.js';
+import { readForecast, readProductExplanation, readProductForecast } from './perkiraan.service.js';
 const ACCEPTED_STATUS = 202;
 export function perkiraanRoutes(db) {
   const router = Router();
@@ -17,6 +17,9 @@ export function perkiraanRoutes(db) {
         },
       });
   });
+  router.get('/:id/penjelasan', async (req, res) =>
+    res.json({ data: await readProductExplanation(db, req.app.locals.mlClient, req.params.id) }),
+  );
   router.get('/:id', async (req, res) =>
     res.json({ data: await readProductForecast(db, req.params.id) }),
   );

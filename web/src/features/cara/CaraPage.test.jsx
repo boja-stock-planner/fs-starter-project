@@ -24,3 +24,11 @@ it('records task ratings and assumptions for copying', async () => {
   expect(writeText.mock.calls[0][0]).toContain('Sudah jelas');
   expect(writeText.mock.calls[0][0]).toContain('Sesuai');
 });
+
+it('opens the real upload tab and explains what is saved', () => {
+  render(<MemoryRouter><CaraPage /></MemoryRouter>);
+  expect(screen.getByRole('link', { name: 'Buka Unggah data pesanan' })).toHaveAttribute('href', '/pengaturan?tab=unggah');
+  expect(screen.getAllByRole('link', { name: 'Mulai tugas' })[5]).toHaveAttribute('href', '/pengaturan?tab=unggah');
+  expect(screen.getByText(/hanya bertahan selama halaman terbuka/)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: 'Isi gudang belum pernah dihitung' })).not.toBeInTheDocument();
+});

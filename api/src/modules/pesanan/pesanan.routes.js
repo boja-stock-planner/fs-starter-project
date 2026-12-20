@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { validationError } from '../../shared/httpError.js';
 import { createNotaWorkbook } from '../../shared/notaSpreadsheet.js';
 import { parsePagination, toPaginationMeta } from '../../shared/pagination.js';
-import { findExportPesanan, findPesananList } from './pesanan.repo.js';
+import { findExportPesanan, findPesananList, findRingkasanPesanan } from './pesanan.repo.js';
 import { updateResi, readTracking } from './resi.service.js';
 import { validateResi, validateQuery, validatePesanan, validateKoreksi, validateBatal, validateKirim, validatePembayaran, validateSaran } from './pesanan.schema.js';
 import { createPesanan, readPesanan, correctPesanan, cancelNota, sendPesanan, addPembayaran, readSaranPesanan } from './pesanan.service.js';
@@ -20,6 +20,7 @@ export function pesananRoutes(db) {
     const nota = await findExportPesanan(db, validateQuery(req.query));
     res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').attachment('pesanan.xlsx').send(createNotaWorkbook(nota));
   });
+  router.get('/ringkasan', async (_req, res) => res.json({ data: await findRingkasanPesanan(db) }));
   router.get('/saran', async (req, res) => res.json({ data: await readSaranPesanan(db, validateSaran(req.query).pemesanId) }));
   router.post('/', async (req, res) => {
     const kunci = req.get('Idempotency-Key');
@@ -32,7 +33,12 @@ export function pesananRoutes(db) {
   router.post('/:id/kirim', async (req, res) => { validateKirim(req.body); res.json({ data: await sendPesanan(db, req.params.id) }); });
   router.post('/:id/resi', async (req, res) => res.json({ data: await updateResi(db, req.params.id, validateResi(req.body)) }));
   router.get('/:id/lacak', async (req, res) => res.json({ data: await readTracking(db, req.app.locals.ongkirClient, req.params.id) }));
-  router.post('/:id/pembayaran', async (req, res) => res.status(CREATED_STATUS).json({ data: await addPembayaran(db, { id: req.params.id, request: validatePembayaran(req.body) }) }));
+  router.post('/:id/pembayaran', async (req, res) => {
+    const kunci = req.get('Idempotency-Key')?.trim() || null;
+    const identitas = kunci ? { akunId: req.user.sub, kunci } : null;
+    const pembayaran = await addPembayaran(db, { id: req.params.id, request: validatePembayaran(req.body), identitas });
+    res.status(CREATED_STATUS).json({ data: pembayaran });
+  });
   router.get('/:id', async (req, res) => res.json({ data: await readPesanan(db, req.params.id) }));
   return router;
 }

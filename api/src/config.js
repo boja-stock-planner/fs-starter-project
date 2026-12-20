@@ -17,7 +17,7 @@ const schema = Joi.object({
   JWT_SECRET: Joi.string().min(JWT_SECRET_MIN_LENGTH).required(),
   SESSION_VERSION: Joi.number().integer().min(1).default(1),
   SESSION_TTL_DAYS: Joi.number().integer().min(1).default(DEFAULT_SESSION_TTL_DAYS),
-  ML_MOCK_SKENARIO: Joi.string().valid('normal', 'lambat', 'kuota-habis', 'mati', 'ambigu', 'resep').default('normal'),
+  ML_MOCK_SKENARIO: Joi.string().valid('normal', 'lambat', 'kuota-habis', 'ai-gagal', 'mati', 'ambigu', 'resep').default('normal'),
   ML_MODE: Joi.string().valid('mock', 'http').default('mock'),
   ML_BASE_URL: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().uri({ scheme: ['http', 'https'] }).required(), otherwise: Joi.string().empty('') }),
   ML_INTERNAL_KEY: Joi.when('ML_MODE', { ['is']: 'http', then: Joi.string().min(ML_INTERNAL_KEY_MIN_LENGTH).required(), otherwise: Joi.string().empty('') }),

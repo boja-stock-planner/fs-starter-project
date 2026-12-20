@@ -41,6 +41,8 @@ function registerPublicRoutes(app, config) {
 function registerProtectedAuthentication(app, config) {
   app.post('/api/v1/ai/tanya', requireInternalKey(config));
   app.get('/api/v1/saran-produksi', requireInternalKey(config));
+  app.get('/api/v1/bot/ringkas', requireInternalKey(config));
+  app.post('/api/v1/bot/tanya', requireInternalKey(config));
   app.use('/api/v1', blockBotWrites(config));
   const sessionAuth = requireAuth(config);
   app.use('/api/v1', (req, res, next) => req.user ? next() : sessionAuth(req, res, next));

@@ -8,7 +8,7 @@ test('pemesan dapat disimpan saat kunci ongkir kosong', async ({ page }) => {
   await expect(page).not.toHaveURL(/\/masuk/);
   await page.goto('/pengaturan');
   await page.getByRole('tab', { name: 'Daftar pemesan & produk' }).click();
-  const card = page.getByRole('heading', { name: 'Pemesan' }).locator('..').locator('..');
+  const card = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Pemesan', exact: true }) });
   await card.getByRole('button', { name: 'Tambah' }).click();
   await card.getByLabel('Nama', { exact: true }).fill('Warung Tanpa Ongkir');
   await card.getByLabel('Kode', { exact: true }).fill('E2E-ONGKIR');

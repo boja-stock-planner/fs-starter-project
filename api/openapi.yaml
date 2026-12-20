@@ -632,6 +632,37 @@ paths:
         "400": *a1
         "401": *a1
         "501": *a2
+  /api/v1/perkiraan/{id}/penjelasan:
+    parameters:
+      - *a4
+    get:
+      summary: Penjelasan perkiraan produk
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Penjelasan angka perkiraan dari layanan AI atau status data_kurang
+          content:
+            application/json:
+              example:
+                data:
+                  produkId: AL
+                  nama: Rempah Pagi
+                  perkiraan: 4500
+                  bawah: 3000
+                  atas: 6000
+                  tren: { arah: naik, persen: null, label: naik dari biasanya }
+                  penjelasan: Rempah Pagi diperkirakan 4500 untuk 30 hari ke depan.
+                  faktor: [Tren: naik dari biasanya]
+                  sumber: [perkiraan]
+                  status: template
+                  templateGuard: false
+        "401": *a1
+        "404": *a1
+        "429": *a1
+        "502": *a1
+        "503": *a1
+        "504": *a1
   /api/v1/perkiraan/{id}:
     parameters:
       - *a4
@@ -791,7 +822,16 @@ paths:
   /api/v1/laporan/ringkasan:
     get:
       summary: Ringkasan laporan
-      description: Baris perBulan berisi sachet untuk jenis sachet atau kg untuk jenis kiloan.
+      description: >-
+        Semua agregat pesanan mengikuti filter tanggal, jenis dan pemesanId; nota batal tidak dihitung.
+        ringkasan menghitung nota unik yang memiliki baris jenis terpilih. nilaiPesanan adalah nilai
+        barang jenis terpilih sebelum diskon/ongkir; rataPerNota adalah kuantitas per nota (null bila kosong).
+        perBulan berisi sachet atau kg. kartu.uangDiGudang adalah posisi gudang saat ini.
+      parameters:
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: jenis, schema: { type: string, enum: [sachet, kiloan], default: sachet } }
+        - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
       security:
         - session: []
       responses:
@@ -813,6 +853,12 @@ paths:
                     pemesanTerbesar:
                       nama: Kedai Purnama
                       porsi: 0.41
+                  ringkasan:
+                    qty: 11235
+                    unit: pcs
+                    jumlahNota: 7
+                    nilaiPesanan: 39000000
+                    rataPerNota: 1605
                   perBulan:
                     - bulan: 2026-07
                       sachet: 11235
@@ -861,6 +907,36 @@ paths:
                     - { kali: 1, perKali: 12000, hariKemas: 5, umur: 35, disarankan: false }
         "400": *a1
         "401": *a1
+  /api/v1/laporan/insight:
+    get:
+      summary: Ringkasan pola mingguan pesanan
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: dari, schema: { type: string, format: date } }
+        - { in: query, name: sampai, schema: { type: string, format: date } }
+        - { in: query, name: jenis, schema: { type: string, enum: [sachet, kiloan], default: sachet } }
+        - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Ringkasan pola dari agregat mingguan (minggu kosong diisi qty 0)
+          content:
+            application/json:
+              example:
+                data:
+                  ringkasan: Ringkasan contoh untuk 1 produk.
+                  temuan: []
+                  mingguan:
+                    - { minggu: 2026-12-07, produkId: AL, nama: Rempah Pagi, qty: 0 }
+                  sumber: [pesanan]
+                  status: template
+                  templateGuard: false
+        "400": *a1
+        "401": *a1
+        "429": *a1
+        "502": *a1
+        "503": *a1
+        "504": *a1
   /api/v1/laporan/pola-pemesan:
     get:
       summary: Pola pemesan
@@ -893,7 +969,9 @@ paths:
   /api/v1/ai/tanya:
     post:
       summary: Tanya AI
-      description: Jika beberapa produk atau pemesan cocok, status tanya_balik menyertakan pilihan berupa nama; pertanyaan dapat diulang dengan nama lengkap.
+      description: >-
+        Jika beberapa produk atau pemesan cocok, status tanya_balik menyertakan pilihan berupa nama; pertanyaan dapat diulang dengan nama lengkap.
+        Bila permintaan membuat rencana produksi memuat produk, jumlah, dan satuan yang sah, respons menyertakan field opsional usulan untuk ditinjau sebelum disimpan melalui /hitung-produksi dan /produksi.
       security:
         - session: []
         - botKey: []
@@ -924,6 +1002,32 @@ paths:
           description: Respons setelah fitur selesai
           content:
             application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, intent, status, jawaban, sumber, latensiMs]
+                    properties:
+                      id: { type: string }
+                      intent: { type: string, nullable: true }
+                      skor: { type: number, nullable: true }
+                      status: { type: string }
+                      jawaban: { type: string }
+                      sumber: { type: array, items: { type: string } }
+                      templateGuard: { type: boolean }
+                      pilihan: { type: array, items: { type: string } }
+                      usulan:
+                        type: object
+                        description: Field aditif opsional untuk usulan rencana produksi yang harus ditinjau dan dikonfirmasi pengguna.
+                        required: [jenis, produkId, jumlah, unit]
+                        properties:
+                          jenis: { type: string, enum: [hitung_produksi] }
+                          produkId: { type: string }
+                          jumlah: { type: number, exclusiveMinimum: true, minimum: 0 }
+                          unit: { type: string, enum: [pcs, kg] }
+                      latensiMs: { type: integer }
               example:
                 data:
                   id: …
@@ -936,11 +1040,77 @@ paths:
                   sumber:
                     - saran-produksi
                     - pengaturan
+                  usulan:
+                    jenis: hitung_produksi
+                    produkId: AL
+                    jumlah: 2500
+                    unit: pcs
                   latensiMs: 2140
         "400": *a1
         "401": *a1
         "429": *a1
         "501": *a2
+        "502": *a1
+        "503": *a1
+        "504": *a1
+  /api/v1/bot/ringkas:
+    get:
+      summary: Ringkasan pagi produksi untuk bot Telegram
+      security:
+        - session: []
+        - botKey: []
+      parameters:
+        - in: header
+          name: X-Telegram-Chat-Id
+          required: false
+          description: Wajib untuk autentikasi bot; ID chat Telegram berupa angka.
+          schema: { type: string, pattern: '^-?[0-9]{1,20}$' }
+      responses:
+        "200":
+          description: Ringkasan singkat kebutuhan produksi hari ini
+          content:
+            application/json:
+              example:
+                data:
+                  tanggal: 2026-12-20
+                  ringkasan: "Ringkasan 2026-12-20: 1 racikan perlu dibuat (Rempah Pagi 2500 (segera))."
+                  perluDibuat:
+                    - { produkId: AL, nama: Rempah Pagi, perlu: 2500, status: segera, mulaiDalamHari: 0 }
+        "401": *a1
+  /api/v1/bot/tanya:
+    post:
+      summary: Tanya AI lewat bot Telegram
+      security:
+        - session: []
+        - botKey: []
+      parameters:
+        - in: header
+          name: X-Telegram-Chat-Id
+          required: false
+          description: Wajib untuk autentikasi bot; ID chat Telegram berupa angka.
+          schema: { type: string, pattern: '^-?[0-9]{1,20}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pertanyaan]
+              properties:
+                pertanyaan: { type: string, minLength: 1, maxLength: 500 }
+                intent:
+                  type: string
+                  enum: [data_produksi, data_perkiraan, data_bisnis, cara_sop, data_resep, luar]
+            example:
+              pertanyaan: Berapa bahan produksi hari ini?
+      responses:
+        "200":
+          description: Jawaban Tanya AI; pelaku dicatat sebagai telegram:<chat_id> dan halaman telegram
+        "400": *a1
+        "401": *a1
+        "429": *a1
+        "502": *a1
+        "503": *a1
         "504": *a1
   /api/v1/ai/riwayat:
     get:
@@ -967,7 +1137,7 @@ paths:
         - session: []
       parameters:
         - { in: query, name: kirim, schema: { type: string } }
-        - { in: query, name: bayar, schema: { type: string } }
+        - { in: query, name: bayar, schema: { type: string, enum: [belum, sebagian, lunas, belum-lunas] } }
         - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
         - { in: query, name: dari, schema: { type: string, format: date } }
         - { in: query, name: sampai, schema: { type: string, format: date } }
@@ -985,6 +1155,8 @@ paths:
                     no: "031"
                     tanggal: "2026-12-15"
                     pemesan: { nama: Kafe Rimba, kode: "2081" }
+                    namaProduk: [Bubuk Kopi Rempah, Jahe Hangat, Kunyit Asam, Rempah Pagi]
+                    jumlahProduk: 4
                     ringkas: "Rempah Pagi 1.000, Jahe Hangat 500, Kunyit Asam 500 · Bubuk Kopi Rempah 3 kg"
                     totalSachet: 2000
                     totalKg: 3
@@ -1050,6 +1222,45 @@ paths:
                     - { produkId: SA, isi: 300, cukup: false, kurang: 200 }
         "400":
           $ref: "#/components/responses/Error"
+  /api/v1/pesanan/ringkasan:
+    get:
+      summary: Ringkasan global nota nonbatal
+      description: Tidak mengikuti saringan atau paginasi daftar. Bulan berjalan memakai Asia/Jakarta. Belum lunas dihitung dari total nota dikurangi pembayaran.
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Jumlah nota unik, tagihan tersisa, dan nilai pesanan bulan berjalan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [belumDikirim, belumLunas, bulanIni]
+                    properties:
+                      belumDikirim:
+                        type: object
+                        required: [jumlahNota]
+                        properties:
+                          jumlahNota: { type: integer, minimum: 0 }
+                      belumLunas:
+                        type: object
+                        required: [jumlahNota, nominal]
+                        properties:
+                          jumlahNota: { type: integer, minimum: 0 }
+                          nominal: { type: number, minimum: 0 }
+                      bulanIni:
+                        type: object
+                        required: [bulan, jumlahNota, nominal]
+                        properties:
+                          bulan: { type: string, pattern: '^\d{4}-\d{2}$' }
+                          jumlahNota: { type: integer, minimum: 0 }
+                          nominal: { type: number }
+        "401":
+          description: Belum masuk
   /api/v1/pesanan/{id}:
     get:
       summary: Detail nota
@@ -1140,7 +1351,11 @@ paths:
       security:
         - session: []
       parameters:
-        - { in: header, name: Idempotency-Key, required: true, schema: { type: string } }
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Kunci idempotensi untuk mencegah rencana produksi ganda saat retry. Kunci dan payload sama mengembalikan rencana awal; kunci sama dengan payload berbeda ditolak 409.
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -1170,6 +1385,37 @@ paths:
               example:
                 data: { id: "…", kode: PR-2612-3, selesai: "2026-12-24", status: direncanakan }
         "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+  /api/v1/produksi/kalender:
+    get:
+      summary: Kegiatan kalender dalam satu bulan
+      description: Produksi yang beririsan dengan bulan, pesanan nonbatal, prediksi pemesan, saran produksi, dan hari kerja atau libur. Tidak dibatasi paginasi daftar pesanan.
+      security:
+        - session: []
+      parameters:
+        - { in: query, name: bulan, required: true, schema: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        "200":
+          description: Kegiatan kalender
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    required: [bulan, tanggal, produksi, pesanan, prediksi, saran, hariKerja, libur]
+                    properties:
+                      bulan: { type: string }
+                      tanggal: { type: string, format: date }
+                      produksi: { type: array, items: { type: object } }
+                      pesanan: { type: array, items: { type: object } }
+                      prediksi: { type: array, items: { type: object } }
+                      saran: { type: array, items: { type: object } }
+                      hariKerja: { type: array, items: { type: integer } }
+                      libur: { type: array, items: { type: string, format: date } }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { description: Belum masuk }
   /api/v1/produksi/{id}:
     patch:
       summary: Ubah rencana produksi dengan alasan
@@ -1278,6 +1524,11 @@ paths:
         - session: []
       parameters:
         - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+        - in: header
+          name: Idempotency-Key
+          required: false
+          description: Kunci idempotensi opsional untuk mencegah pembayaran ganda saat permintaan diulang. Pengulangan dengan kunci dan payload sama mengembalikan hasil awal; payload berbeda ditolak 409.
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -1406,7 +1657,7 @@ paths:
         - { in: query, name: dari, schema: { type: string, format: date } }
         - { in: query, name: sampai, schema: { type: string, format: date } }
         - { in: query, name: kirim, schema: { type: string } }
-        - { in: query, name: bayar, schema: { type: string } }
+        - { in: query, name: bayar, schema: { type: string, enum: [belum, sebagian, lunas, belum-lunas] } }
         - { in: query, name: pemesanId, schema: { type: string, format: uuid } }
         - { in: query, name: urut, schema: { type: string } }
       responses:

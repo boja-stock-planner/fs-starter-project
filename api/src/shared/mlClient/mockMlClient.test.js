@@ -38,11 +38,36 @@ describe('mock scenarios', () => {
     expect(await createMockMlClient({ mlMockSkenario: 'resep' }).classifyQuestion('apa')).toMatchObject({ intent: 'data_resep', aksi: 'jawab', pilihan: [] });
   });
 
-  it('simulates quota exhaustion and service failure', async () => {
+  it('simulates quota exhaustion, AI failure, and service failure', async () => {
     const quota = createMockMlClient({ mlMockSkenario: 'kuota-habis', mlTimeoutMs: 100 });
     await expect(quota.askQuestion({ intent: 'data_produksi' })).rejects.toMatchObject({ status: 429, code: 'AI_QUOTA' });
+    const aiGagal = createMockMlClient({ mlMockSkenario: 'ai-gagal', mlTimeoutMs: 100 });
+    expect((await aiGagal.checkHealth()).isReady).toBe(true);
+    await expect(aiGagal.askQuestion({ intent: 'data_produksi' })).rejects.toMatchObject({ status: 502, code: 'AI_ERROR' });
     const mati = createMockMlClient({ mlMockSkenario: 'mati', mlTimeoutMs: 100 });
     await expect(mati.checkHealth()).rejects.toMatchObject({ status: 503, code: 'ML_UNAVAILABLE' });
+  });
+  it('returns templateGuard false on normal mock answers', async () => {
+    expect((await client.askQuestion({ intent: 'data_produksi' })).templateGuard).toBe(false);
+  });
+  it('explains forecasts deterministically and obeys failure scenarios', async () => {
+    const explanation = await client.explainForecast({ produkId: 'AL', nama: 'Rempah Pagi', perkiraan: 4500, tren: { arah: 'naik', persen: null, label: 'naik dari biasanya' } });
+    expect(explanation).toMatchObject({ status: 'template', templateGuard: false, sumber: ['perkiraan'] });
+    expect(explanation.penjelasan).toContain('Rempah Pagi');
+    expect(explanation.penjelasan).toContain('4500');
+    await expect(createMockMlClient({ mlMockSkenario: 'kuota-habis' }).explainForecast({ produkId: 'AL' })).rejects.toMatchObject({ status: 429, code: 'AI_QUOTA' });
+    await expect(createMockMlClient({ mlMockSkenario: 'ai-gagal' }).explainForecast({ produkId: 'AL' })).rejects.toMatchObject({ status: 502, code: 'AI_ERROR' });
+    await expect(createMockMlClient({ mlMockSkenario: 'mati' }).explainForecast({ produkId: 'AL' })).rejects.toMatchObject({ status: 503, code: 'ML_UNAVAILABLE' });
+  });
+  it('summarizes weekly insights deterministically and obeys failure scenarios', async () => {
+    const insight = await client.summarizeInsights({
+      mingguan: [{ minggu: '2026-12-07', produkId: 'AL', nama: 'Rempah Pagi', qty: 100 }],
+    });
+    expect(insight).toMatchObject({ status: 'template', templateGuard: false, sumber: ['pesanan'], temuan: [] });
+    expect(insight.ringkasan).toContain('1');
+    await expect(createMockMlClient({ mlMockSkenario: 'kuota-habis' }).summarizeInsights({ mingguan: [] })).rejects.toMatchObject({ status: 429, code: 'AI_QUOTA' });
+    await expect(createMockMlClient({ mlMockSkenario: 'ai-gagal' }).summarizeInsights({ mingguan: [] })).rejects.toMatchObject({ status: 502, code: 'AI_ERROR' });
+    await expect(createMockMlClient({ mlMockSkenario: 'mati' }).summarizeInsights({ mingguan: [] })).rejects.toMatchObject({ status: 503, code: 'ML_UNAVAILABLE' });
   });
   it('simulates a timeout without network access', async () => {
     vi.useFakeTimers();

@@ -1,0 +1,103 @@
+.cara-page {
+  display: grid;
+  gap: 20px;
+}
+.cara-page .hello {
+  margin-bottom: 0;
+}
+.cara-page .card h2 {
+  margin-bottom: 8px;
+}
+.cara-legend {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cara-ai-chip {
+  background: var(--ai);
+  border: 1px solid var(--ai-line);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cara-ai-chip svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brand-text);
+}
+.cara-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.cara-choices [aria-pressed='true'] {
+  background: var(--button-primary);
+  border-color: var(--button-primary);
+  color: var(--brand-ink);
+}
+.cara-tasks {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+.cara-task h3 {
+  font-size: 17px;
+  margin-bottom: 0;
+}
+.cara-task ol {
+  list-style: decimal;
+  padding-left: 22px;
+  margin: 10px 0;
+  display: grid;
+  gap: 4px;
+}
+.cara-task textarea {
+  min-height: 76px;
+  width: 100%;
+}
+.cara-assumption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.cara-assumption:first-of-type {
+  margin-top: 10px;
+}
+.cara-assumption .cara-choices {
+  margin: 0;
+}
+.cara-copy-actions {
+  margin-top: 12px;
+}
+.cara-terms {
+  margin: 10px 0 0;
+}
+.cara-terms > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cara-terms > div:last-child {
+  border-bottom: 0;
+}
+.cara-terms dt {
+  font-weight: 600;
+}
+.cara-terms dd {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .cara-terms > div {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

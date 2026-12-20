@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { validateLaporan } from './laporan.schema.js';
-import { readSummary, readPatterns, readTopProducts, readProductionRhythm } from './laporan.service.js';
+import { readSummary, readPatterns, readTopProducts, readProductionRhythm, readInsight } from './laporan.service.js';
 export function laporanRoutes(db) {
   const router = Router();
   router.get('/ringkasan', async (req, res) =>
@@ -12,5 +12,8 @@ export function laporanRoutes(db) {
     validateLaporan(req.query);
     res.json({ data: await readPatterns(db) });
   });
+  router.get('/insight', async (req, res) =>
+    res.json({ data: await readInsight(db, req.app.locals.mlClient, validateLaporan(req.query)) }),
+  );
   return router;
 }

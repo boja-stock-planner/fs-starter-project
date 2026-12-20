@@ -1,0 +1,29 @@
+{
+  "server": "http://127.0.0.1:5174",
+  "mode": "VITE_MOCK (data sintetis)",
+  "browser": "Playwright Chromium headless",
+  "locale": "id-ID",
+  "timezone": "Asia/Jakarta",
+  "viewportHeights": 812,
+  "widths": [
+    375,
+    1280
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "routes": [
+    "hitung",
+    "gudang",
+    "catatan",
+    "cara",
+    "masuk"
+  ],
+  "clock": "runtime; tanggal fixture tetap Desember 2026",
+  "limitations": [
+    "Fixture Hitung statis tidak mengikuti jumlah editor; gunakan tes fitur untuk pembuktian pembaruan API.",
+    "Tidak ada pixel-diff dataset identik dengan mockup.",
+    "Catatan memakai fixture read-only sintetis baru; tidak mengakses database nyata."
+  ]
+}

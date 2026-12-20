@@ -28,6 +28,6 @@ export function useSaveProduksi() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async ({ produksi, kunci }) => (await httpClient.post('/produksi', produksi, { headers: { 'Idempotency-Key': kunci } })).data.data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['produksi'] }),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['produksi'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]),
   });
 }

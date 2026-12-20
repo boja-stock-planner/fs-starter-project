@@ -1,0 +1,12 @@
+.gudang-count .tbl { min-width: 670px; }
+.gudang-count .r { text-align: right; }
+.gudang-count .qty { width: 120px; text-align: right; }
+.gudang-reason { display: grid; gap: 6px; margin-top: 14px; }
+.gudang-reason > span { color: var(--muted); font-size: 13px; }
+.gudang-reason textarea { min-height: 80px; resize: vertical; }
+.gudang-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
+.gudang-footer .btn { flex-shrink: 0; }
+.gudang-kiloan { margin-top: 20px; }
+@media (max-width: 560px) { .gudang-footer { align-items: stretch; flex-direction: column; } }
+@media (max-width: 767px) { .gudang-count .tbl-wrap::after { content: 'Geser tabel untuk melihat semua kolom'; display: block; color: var(--muted); font-size: 12px; margin-top: 6px; } }
+.gudang-kiloan { background: var(--slate-soft); border-color: transparent; }

@@ -164,3 +164,18 @@ describe('master', () => {
   });
 
 });
+
+it('formats display prices and missing master fields without changing edit values', async () => {
+  server.use(
+    http.get('/api/v1/produk', () => HttpResponse.json({ data: [{ id: 'AL', nama: 'Harga uji', jenis: 'sachet', harga: 15000 }, { id: 'Z0', nama: 'Nol uji', jenis: 'sachet', harga: 0 }, { id: 'NN', nama: 'Kosong uji', jenis: 'sachet', harga: null }] })),
+    http.get('/api/v1/pemesan', () => HttpResponse.json({ data: [{ id: 'p', nama: 'Area kosong', kode: 'P', area: null, tipe: 'mitra' }] })),
+  );
+  renderPanel(<DaftarPanel />);
+  expect(await screen.findByText('Rp 15.000')).toBeInTheDocument();
+  expect(screen.getByText('Rp 0')).toBeInTheDocument();
+  expect(screen.queryByText('null')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Pemesan dapat digeser' })).toHaveAttribute('tabindex', '0');
+  fireEvent.click(screen.getByRole('button', { name: 'Harga uji' }));
+  expect(screen.getByLabelText('Harga')).toHaveValue('15000');
+  expect(screen.getByRole('button', { name: 'Simpan perubahan' })).toHaveClass('button-primary');
+});

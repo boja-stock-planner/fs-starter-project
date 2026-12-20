@@ -5,7 +5,7 @@ export const MASTER_COPY = {
   resep: 'Resep racikan',
   alur: 'Alurnya',
   recipePrivacy:
-    'Resep hanya terlihat di akun admin. Tidak dikirim ke AI dan tidak tampil di halaman lain selain total bahan di Hitung produksi. Nama bahan boleh diganti kode (mis. A1). Resep di bawah hanya contoh.',
+    'Resep memerlukan akun yang sudah masuk. Resep tidak dikirim ke model bahasa; pertanyaan resep dijawab oleh server. Nama bahan boleh diganti kode (mis. A1).',
   recipeSteps: [
     'Bahan mentah digiling jadi bubuk kasar (ada susut).',
     'Bubuk masuk kantong teh.',

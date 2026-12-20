@@ -88,3 +88,26 @@ it.each([
   expect(await screen.findByText(message)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeInTheDocument();
 });
+it('opens a contextual question in the composer without sending it', async () => {
+  const { AiQuestionProvider, useAiQuestion } = await import('../../shared/ui/AiQuestionContext.jsx');
+  function ContextQuestion() {
+    const assistant = useAiQuestion();
+    return <button onClick={() => assistant.openQuestion('Kenapa Rempah Pagi perlu dibuat?')}>Tanya produk</button>;
+  }
+  render(<MemoryRouter><AppProviders><AiQuestionProvider><ContextQuestion /><TanyaAiPanel /></AiQuestionProvider></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya produk' }));
+  expect(await screen.findByRole('textbox', { name: 'Tanya AI' })).toHaveValue('Kenapa Rempah Pagi perlu dibuat?');
+  expect(screen.getByRole('textbox', { name: 'Tanya AI' })).toHaveFocus();
+});
+it('shows the submitted question while the answer is still loading', async () => {
+  let finish;
+  server.use(http.post('/api/v1/ai/tanya', () => new Promise((resolve) => { finish = () => resolve(HttpResponse.json({ data: { status: 'ok', jawaban: 'Siap.', sumber: [] } })); })));
+  render(<MemoryRouter><AppProviders><TanyaAiPanel /></AppProviders></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Tanya AI' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'Tanya AI' }), { target: { value: 'Ada apa hari ini?' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
+  expect(await screen.findByText('Ada apa hari ini?')).toBeInTheDocument();
+  expect(screen.getByText('Menulis…')).toBeInTheDocument();
+  finish();
+  expect(await screen.findByText('Siap.')).toBeInTheDocument();
+});

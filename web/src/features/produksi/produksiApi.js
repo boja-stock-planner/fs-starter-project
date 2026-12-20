@@ -10,10 +10,13 @@ export function useProduksi(bulan) {
 export function useChangeProduksi(id) {
   const client = useQueryClient();
   return useMutation({ mutationFn: async (body) => (await httpClient.patch(`/produksi/${id}`, body)).data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ['produksi'] }) });
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['produksi'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
 }
 export function useProductionAction(id) {
   const client = useQueryClient();
   return useMutation({ mutationFn: async ({ aksi, body }) => (await httpClient.post(`/produksi/${id}/${aksi}`, body)).data.data,
-    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['produksi'] }), client.invalidateQueries({ queryKey: ['gudang'] }), client.invalidateQueries({ queryKey: ['saran-produksi'] })]) });
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ['produksi'] }), client.invalidateQueries({ queryKey: ['gudang'] }), client.invalidateQueries({ queryKey: ['saran-produksi'] }), client.invalidateQueries({ queryKey: ['kalender-produksi'] })]) });
+}
+export function useKalenderProduksi(bulan) {
+  return useQuery({ queryKey: ['kalender-produksi', bulan], queryFn: async () => (await httpClient.get('/produksi/kalender', { params: { bulan } })).data.data });
 }

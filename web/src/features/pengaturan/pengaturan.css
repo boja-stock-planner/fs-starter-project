@@ -1,0 +1,115 @@
+.pengaturan-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pengaturan-tabs {
+  min-width: 0;
+}
+.pengaturan-page .tabs {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: rgba(8, 30, 18, 0.24);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.pengaturan-page .tabs button {
+  color: var(--band-ink);
+  min-height: 40px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pengaturan-page .tabs button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.pengaturan-page .tabs button[aria-selected='true'] {
+  background: var(--brand-ink);
+  color: var(--button-primary);
+}
+.pengaturan-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.pengaturan-content > .master-grid + section {
+  margin-top: 0;
+}
+.pengaturan-content .callout p {
+  margin: 0;
+}
+.pengaturan-content .recipe-privacy {
+  margin-bottom: 0;
+}
+.pengaturan-page .settings-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.pengaturan-page .set-item {
+  min-width: 0;
+  padding: 14px;
+}
+.pengaturan-page .settings-intro {
+  font-size: 13.5px;
+}
+.pengaturan-page .weekday-choice {
+  gap: 6px;
+}
+.pengaturan-page .weekday-choice button {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.pengaturan-page .weekday-choice button[aria-pressed='true'] {
+  background: var(--button-primary);
+  border-color: var(--button-primary);
+  color: var(--brand-ink);
+}
+.pengaturan-ongkir-field label {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.pengaturan-ongkir-field > div {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pengaturan-ongkir-field button {
+  justify-self: start;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.pengaturan-ongkir-field button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 1023px) {
+  .pengaturan-page .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .pengaturan-page .weekday-choice button,
+  .pengaturan-ongkir-field button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  .pengaturan-page .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}

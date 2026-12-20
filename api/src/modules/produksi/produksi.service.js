@@ -15,18 +15,38 @@ async function calculateSelesai(db, produksi) {
   validatePlan(request, inputs);
   return calculateRencana(request, inputs, produksi.mulai).jadwal.selesai;
 }
+function buildProduksiSnapshot(request) {
+  const baris = [...request.baris]
+    .map((row) => ({ produkId: row.produkId, rencana: row.rencana }))
+    .sort((first, second) => first.produkId.localeCompare(second.produkId));
+  return { mulai: request.mulai, baris };
+}
+function isSameBaris(first, second) {
+  if (!Array.isArray(first) || first.length !== second.length) return false;
+  return first.every((row, index) => row.produkId === second[index].produkId && row.rencana === second[index].rencana);
+}
+function isSameProduksiRequest(tersimpan, sekarang) {
+  if (!tersimpan || tersimpan.mulai !== sekarang.mulai) return false;
+  return isSameBaris(tersimpan.baris, sekarang.baris);
+}
+function replayProduksi(sebelumnya, snapshot) {
+  if (sebelumnya.endpoint !== '/produksi') throw conflict('Kunci permintaan sudah digunakan.');
+  if (!sebelumnya.respons?.permintaan) return sebelumnya.respons;
+  if (!isSameProduksiRequest(sebelumnya.respons.permintaan, snapshot)) {
+    throw conflict('Kunci permintaan sudah dipakai untuk rencana produksi berbeda.');
+  }
+  return sebelumnya.respons.respons;
+}
 export async function createProduksi(pool, request, identitas) {
   return withTransaction(pool, async (db) => {
+    const snapshot = buildProduksiSnapshot(request);
     const sebelumnya = await lockPermintaan(db, identitas.akunId, identitas.kunci);
-    if (sebelumnya) {
-      if (sebelumnya.endpoint !== '/produksi') throw conflict('Kunci permintaan sudah digunakan.');
-      return sebelumnya.respons;
-    }
+    if (sebelumnya) return replayProduksi(sebelumnya, snapshot);
     const selesai = await calculateSelesai(db, request);
     const kode = await nextKode(db, request.mulai);
     const id = await insertProduksi(db, { ...request, kode, selesai });
     const respons = { id, kode, selesai, status: 'direncanakan' };
-    await savePermintaan(db, { ...identitas, endpoint: '/produksi', respons });
+    await savePermintaan(db, { ...identitas, endpoint: '/produksi', respons: { permintaan: snapshot, respons } });
     return respons;
   });
 }

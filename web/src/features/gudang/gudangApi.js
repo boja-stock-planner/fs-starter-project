@@ -20,6 +20,14 @@ export function useSaveCount() {
   return useMutation({
     mutationFn: async (baris) =>
       (await httpClient.post("/gudang/hitung-rak", { baris })).data.data,
-    onSuccess: () => client.invalidateQueries({ queryKey: ["gudang"] }),
+    onSuccess: () => Promise.all([client.invalidateQueries({ queryKey: ["gudang"] }), client.invalidateQueries({ queryKey: ["saran-produksi"] }), client.invalidateQueries({ queryKey: ["hitung-sumber"] })]),
+  });
+}
+
+export function useSaranGudang() {
+  return useQuery({
+    queryKey: ['saran-produksi'],
+    queryFn: async () => (await httpClient.get('/saran-produksi')).data,
+    select: (envelope) => envelope.data.produk,
   });
 }

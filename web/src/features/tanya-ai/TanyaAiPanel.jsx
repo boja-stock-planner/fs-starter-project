@@ -1,152 +1,179 @@
-import { useState } from 'react';
+import './tanya-ai.css';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Drawer } from '../../shared/ui/Drawer.jsx';
+import { Icon } from '../../shared/ui/Icon.jsx';
+import { Dialog, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogClose } from '../../shared/ui/dialog.jsx';
+import { useAiQuestion } from '../../shared/ui/AiQuestionContext.jsx';
 import { TANYA_AI_COPY } from './tanya-ai.copy.js';
 import { useAiHistory, useTanyaAi } from './tanya-aiApi.js';
-const SUGGESTIONS = [
-  'Kenapa Original harus dibuat?',
-  'Racikan apa yang paling naik?',
-  'Resep rendang dong',
-];
-const INTENT_LABELS = { data_produksi: 'Saran produksi', data_perkiraan: 'Perkiraan pesanan', data_bisnis: 'Penjualan dan tagihan', cara_sop: 'Cara dan SOP', data_resep: 'Resep', luar: 'Di luar konteks' };
-function IntentTag({ intent }) {
-  return intent ? <span>Golongan: {INTENT_LABELS[intent] ?? intent}</span> : null;
+import { useAiSuggestions } from './aiSuggestions.js';
+import { AiChatMessages } from './AiChatMessages.jsx';
+import { AiHistoryPanel } from './AiHistoryPanel.jsx';
+import { AiQuestionForm, AiSuggestedQuestions } from './AiComposer.jsx';
+
+function canRestoreFocus(element) {
+  return Boolean(element?.isConnected && element !== document.body && element !== document.documentElement);
 }
-function ChatPanel({ messages, pending, ask }) {
+
+function returnFocusToOpener(openerRef, triggerRef) {
+  if (canRestoreFocus(openerRef.current)) {
+    openerRef.current.focus();
+    return;
+  }
+  if (canRestoreFocus(triggerRef.current)) {
+    triggerRef.current.focus();
+    return;
+  }
+  document.querySelector('#page')?.focus();
+}
+
+function AiDialogSurface({ open, isDocked, onOpenChange, refs, children }) {
+  const keepOpenWhenDocked = (event) => {
+    if (isDocked) event.preventDefault();
+  };
   return (
-    <div aria-live="polite">
-      {!messages.length && (
-        <p>
-          Halo. Saya bisa menjelaskan angka di aplikasi ini: kenapa racikan
-          perlu dibuat, perkiraan, bahan, atau pola pesanan. Saya tidak membuat
-          angka sendiri.
-        </p>
+    <Dialog open={open} modal={!isDocked} onOpenChange={onOpenChange}>
+      <DialogPortal>
+        {!isDocked && <DialogOverlay className="dialog-overlay" />}
+        <DialogContent
+          className={`tanya-ai-panel ${isDocked ? 'ai-dock' : 'ai-overlay'}`}
+          aria-describedby={undefined}
+          ref={refs.composer}
+          onInteractOutside={keepOpenWhenDocked}
+          onPointerDownOutside={keepOpenWhenDocked}
+          onFocusOutside={keepOpenWhenDocked}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            returnFocusToOpener(refs.opener, refs.trigger);
+          }}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            refs.composer.current?.querySelector('input')?.focus();
+          }}
+        >
+          {children}
+        </DialogContent>
+      </DialogPortal>
+    </Dialog>
+  );
+}
+
+function useDockedPanel() {
+  const [isDocked, setIsDocked] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia?.('(min-width: 1280px)');
+    if (!media) return undefined;
+    const update = () => setIsDocked(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return isDocked;
+}
+
+function useAskAi(halaman, setMessages, setQuestion) {
+  const mutation = useTanyaAi();
+  function ask(pertanyaan, intent) {
+    if (!pertanyaan.trim() || mutation.isPending) return;
+    const payload = intent ? { pertanyaan, halaman, intent } : { pertanyaan, halaman };
+    mutation.mutate(payload, {
+      onSuccess: (answer) => {
+        const draftKey = answer.id ?? crypto.randomUUID();
+        setMessages((previous) => [...previous, { pertanyaan, draftKey, ...answer }]);
+        setQuestion('');
+      },
+    });
+  }
+  return { mutation, ask };
+}
+
+function useAiPanelRefs() {
+  return { composer: useRef(null), opener: useRef(null), trigger: useRef(null) };
+}
+
+function AiTabs({ tab, setTab }) {
+  return (
+    <div className="ai-tabs">
+      <button type="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>
+        {TANYA_AI_COPY.chatTab}
+      </button>
+      <button type="button" aria-pressed={tab === 'riwayat'} onClick={() => setTab('riwayat')}>
+        {TANYA_AI_COPY.historyTab}
+      </button>
+    </div>
+  );
+}
+
+function AiPanelContent({ tab, setTab, chat, historyView }) {
+  return (
+    <>
+      <header className="ai-h">
+        <DialogTitle><Icon name="spark" />{TANYA_AI_COPY.title}</DialogTitle>
+        <DialogClose className="btn ghost ai-close" aria-label={TANYA_AI_COPY.close}><Icon name="x" /></DialogClose>
+      </header>
+      <p className="ai-src">{TANYA_AI_COPY.sourceNotice}</p>
+      <AiTabs tab={tab} setTab={setTab} />
+      <div className="ai-body">
+        {tab === 'riwayat'
+          ? <AiHistoryPanel history={historyView.history} page={historyView.page} setPage={historyView.setPage} />
+          : <AiChatMessages messages={chat.messages} mutation={chat.mutation} onAsk={chat.ask} onReviewProposal={chat.onReviewProposal} savedProposals={chat.savedProposals} />}
+      </div>
+      {tab === 'chat' && (
+        <>
+          <AiSuggestedQuestions suggestions={chat.suggestions} disabled={chat.mutation.isPending} onAsk={chat.ask} />
+          <AiQuestionForm question={chat.question} setQuestion={chat.setQuestion} onAsk={chat.ask} pending={chat.mutation.isPending} />
+        </>
       )}
-      {messages.map((message, index) => (
-        <div key={index}>
-          <p>{message.pertanyaan}</p>
-          <p>{message.jawaban}</p>
-          {message.status === 'tanya_balik' && message.pilihan?.map((pilihan) => (
-            <button type="button" key={pilihan} disabled={pending} onClick={() => INTENT_LABELS[pilihan] ? ask(message.pertanyaan, pilihan) : ask(`${message.pertanyaan} ${pilihan}`)}>
-              {INTENT_LABELS[pilihan] ?? pilihan}
-            </button>
-          ))}
-          <IntentTag intent={message.intent} />
-          <p>
-            Hasil AI, bisa saja keliru.{' '}
-            {message.sumber?.length > 0 &&
-              `Sumber: ${message.sumber.join(', ')}.`}
-          </p>
-        </div>
-      ))}
-      {pending && <p>Menulis…</p>}
-    </div>
+    </>
   );
 }
-function HistoryPanel({ history, page, setPage }) {
-  if (history.isPending) return <p>Memuat riwayat…</p>;
-  if (history.isError) return <p role="alert">Riwayat Tanya AI gagal dimuat.</p>;
-  if (!history.data.data.length) return <p>Belum ada riwayat Tanya AI.</p>;
-  return <><ChatPanel messages={history.data.data} pending={false} ask={() => {}} /><div><button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Sebelumnya</button><span>Halaman {page}</span><button type="button" disabled={page * history.data.meta.limit >= history.data.meta.total} onClick={() => setPage(page + 1)}>Berikutnya</button></div></>;
-}
-function SuggestedQuestions({ ask }) {
-  return (
-    <div>
-      {SUGGESTIONS.map((question) => (
-        <button type="button" key={question} onClick={() => ask(question)}>
-          {question}
-        </button>
-      ))}
-    </div>
-  );
-}
-function QuestionForm({ question, setQuestion, ask, pending }) {
-  return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        ask(question);
-      }}
-    >
-      <input
-        className="input"
-        aria-label="Tanya AI"
-        placeholder="Tanya soal stok, perkiraan, produksi…"
-        maxLength={500}
-        value={question}
-        onChange={(event) => setQuestion(event.target.value)}
-      />
-      <button type="submit" disabled={pending}>
-        Kirim
-      </button>
-    </form>
-  );
-}
-function AiErrorCard({ mutation, ask }) {
-  return (
-    <div role="alert">
-      <p>
-        {mutation.error.response?.data?.error?.message ?? TANYA_AI_COPY.error}
-      </p>
-      <button type="button" onClick={() => ask(mutation.variables.pertanyaan, mutation.variables.intent)}>
-        Coba lagi
-      </button>
-    </div>
-  );
-}
+
 export function TanyaAiPanel() {
   const [open, setOpen] = useState(false);
-  const [question, setQuestion] = useState('');
-  const [messages, setMessages] = useState([]);
   const [tab, setTab] = useState('chat');
   const [page, setPage] = useState(1);
+  const [question, setQuestion] = useState('');
+  const [messages, setMessages] = useState([]);
+  const isDocked = useDockedPanel();
+  const context = useAiQuestion();
+  const refs = useAiPanelRefs();
+  const halaman = useLocation().pathname.split('/')[1] || 'beranda';
+  const suggestions = useAiSuggestions(halaman);
   const history = useAiHistory(page, open && tab === 'riwayat');
-  const location = useLocation();
-  const mutation = useTanyaAi();
-  const ask = (pertanyaan, intent) => {
-    if (!pertanyaan.trim()) return;
-    const halaman = location.pathname.split('/')[1] || 'beranda';
-    mutation.mutate(
-      { pertanyaan, halaman, ...(intent && { intent }) },
-      {
-        onSuccess: (answer) => {
-          setMessages((previous) => [...previous, { pertanyaan, ...answer }]);
-          setQuestion('');
-        },
-      },
-    );
+  const { mutation, ask } = useAskAi(halaman, setMessages, setQuestion);
+
+  useEffect(() => {
+    if (!context?.question) return;
+    refs.opener.current = document.activeElement;
+    setOpen(true);
+    setTab('chat');
+    setQuestion(context.question.text);
+  }, [context?.question, refs.opener]);
+
+  const handleOpenChange = (isOpen) => {
+    setOpen(isOpen);
+    if (!isOpen) context?.clearQuestion();
   };
+
   return (
     <>
       <button
-        className="button-primary"
+        ref={refs.trigger}
+        className="ai-trigger"
         type="button"
-        onClick={() => setOpen(true)}
+        aria-label={TANYA_AI_COPY.title}
+        onClick={(event) => { refs.opener.current = event.currentTarget; setOpen(true); }}
       >
-        {TANYA_AI_COPY.title}
+        <Icon name="spark" /><span>{TANYA_AI_COPY.title}</span>
       </button>
-      <Drawer
-        open={open}
-        title={TANYA_AI_COPY.title}
-        onClose={() => setOpen(false)}
-      >
-        <p>
-          Membaca: perkiraan, isi gudang, riwayat pesanan, dan hitungan produksi
-          di aplikasi ini. Pertanyaan resep dijawab langsung oleh aplikasi.
-        </p>
-        <div><button type="button" aria-pressed={tab === 'chat'} onClick={() => setTab('chat')}>Percakapan</button><button type="button" aria-pressed={tab === 'riwayat'} onClick={() => setTab('riwayat')}>Riwayat</button></div>
-        {tab === 'riwayat' ? <HistoryPanel history={history} page={page} setPage={setPage} /> : <>
-          <ChatPanel messages={messages} pending={mutation.isPending} ask={ask} />
-          {mutation.isError && <AiErrorCard mutation={mutation} ask={ask} />}
-          <SuggestedQuestions ask={ask} />
-          <QuestionForm
-          question={question}
-          setQuestion={setQuestion}
-          ask={ask}
-          pending={mutation.isPending}
-          />
-        </>}
-      </Drawer>
+      <AiDialogSurface open={open} isDocked={isDocked} onOpenChange={handleOpenChange} refs={refs}>
+        <AiPanelContent
+          tab={tab}
+          setTab={setTab}
+          chat={{ messages, mutation, ask, suggestions, question, setQuestion, onReviewProposal: context?.reviewProposal, savedProposals: context?.savedProposals }}
+          historyView={{ history, page, setPage }}
+        />
+      </AiDialogSurface>
     </>
   );
 }

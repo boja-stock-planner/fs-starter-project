@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from './button.jsx';
 import {
   Dialog,
@@ -12,8 +12,11 @@ import {
 
 export function ReasonDialog({ open, title, description, onConfirm, onCancel, pending = false }) {
   const [alasan, setAlasan] = useState('');
+  const opener = useRef(null);
   useEffect(() => {
-    if (open) setAlasan('');
+    if (!open) return;
+    opener.current = document.activeElement;
+    setAlasan('');
   }, [open]);
   return (
     <Dialog
@@ -24,17 +27,24 @@ export function ReasonDialog({ open, title, description, onConfirm, onCancel, pe
     >
       <DialogPortal>
         <DialogOverlay className="dialog-overlay reason-dialog-overlay" />
-        <DialogContent className="dialog-content reason-dialog-content">
+        <DialogContent
+          className="dialog-content reason-dialog-content"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            opener.current?.focus();
+          }}
+        >
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
           <form
+            className="drawer-form"
             onSubmit={(event) => {
               event.preventDefault();
               if (alasan.trim()) onConfirm(alasan.trim());
             }}
           >
             <label>
-              Alasan <span>(wajib)</span>
+              <span>Alasan <span className="muted">(wajib)</span></span>
               <textarea
                 className="input"
                 value={alasan}

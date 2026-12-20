@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import './login.css';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toApiError } from '../../shared/api/apiError.js';
 import { useLogin } from './authApi.js';
@@ -44,7 +45,8 @@ export function LoginPage() {
 function LoginForm({ username, password, setUsername, setPassword, problem, login, submitLogin }) {
   return (
       <form className="card login-form" onSubmit={submitLogin}>
-        <h1>Masuk</h1>
+        <img className="login-logo" src="/boja.png" alt="Boja Bhumi" />
+        <div><h1>Masuk</h1><p className="muted small">Stock Planner Boja Factory</p></div>
         <label>
           Nama pengguna
           <input

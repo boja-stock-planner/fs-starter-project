@@ -15,6 +15,6 @@ export default defineConfig({
     },
   }],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { proxy: { '/api': 'http://localhost:3000' } },
+  server: { proxy: { '/api': process.env.VITE_API_PROXY || 'http://localhost:3000' } },
   test: { environment: 'jsdom', setupFiles: ['./src/test/setup.js'] },
 });

@@ -55,3 +55,16 @@ it.each([401, 429])('keeps manual shipping available when the mock provider repo
   fireEvent.click(screen.getByRole('button', { name: 'Simpan pesanan' }));
   await waitFor(() => expect(submitted.ongkir).toBe(30000));
 });
+
+it('hides a failed quote when the order changes', async () => {
+  server.use(
+    http.post('/api/v1/ongkir/berat', () => HttpResponse.json({ data: { beratGram: 12000 } })),
+    http.get('/api/v1/ongkir', () => HttpResponse.json({ error: { message: 'Kota tujuan belum diatur.' } }, { status: 409 })),
+  );
+  renderOrder();
+  await fillOrder();
+  fireEvent.click(screen.getByRole('button', { name: 'Cek ongkir' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Kota tujuan belum diatur.');
+  fireEvent.change(screen.getByLabelText('Jumlah Rempah'), { target: { value: '500' } });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});

@@ -6,12 +6,13 @@ import { findProduksiBulan } from './produksi.repo.js';
 import { changeProduksi, createProduksi, startProduksi, completeProduksi, cancelProduksi, addCatatanProduksi } from './produksi.service.js';
 
 const CREATED_STATUS = 201;
-export function produksiRoutes(db) {
+export function produksiRoutes(db, readKalender) {
   const router = Router();
   router.get('/', async (req, res) => res.json({ data: await findProduksiBulan(db, validateBulan(req.query).bulan) }));
+  router.get('/kalender', async (req, res) => res.json({ data: await readKalender(db, validateBulan(req.query).bulan) }));
   router.post('/', async (req, res) => {
-    const kunci = req.get('Idempotency-Key');
-    if (!kunci?.trim()) throw validationError({ 'Idempotency-Key': 'Wajib diisi.' });
+    const kunci = req.get('Idempotency-Key')?.trim();
+    if (!kunci) throw validationError({ 'Idempotency-Key': 'Wajib diisi.' });
     res.status(CREATED_STATUS).json({ data: await createProduksi(db, validateProduksi(req.body), { akunId: req.user.sub, kunci }) });
   });
   router.post('/:id/mulai', async (req, res) => { validateEmptyBody(req.body); res.json({ data: await startProduksi(db, req.params.id) }); });

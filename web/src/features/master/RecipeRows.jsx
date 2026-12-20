@@ -1,6 +1,6 @@
 function RecipeRow({ entry, pilihan, onChange, onRemove }) {
   return (
-    <div className="master-recipe-row">
+    <tr className="recipe-table-row"><td>
       <input
         className="input"
         aria-label="Nama bahan"
@@ -13,7 +13,7 @@ function RecipeRow({ entry, pilihan, onChange, onRemove }) {
           onChange({ nama, bahanId: bahanLama?.id, cara: bahanLama?.cara || entry.cara, isAmbiguous: cocok.length > 1 });
         }}
       />
-      <input
+      </td><td><input
         className="input"
         aria-label="Takaran"
         type="number"
@@ -21,7 +21,7 @@ function RecipeRow({ entry, pilihan, onChange, onRemove }) {
         value={entry.jumlah}
         onChange={(event) => onChange({ jumlah: event.target.value })}
       />
-      <select
+      </td><td><select
         className="input"
         aria-label="Masuk ke"
         value={entry.cara}
@@ -31,10 +31,10 @@ function RecipeRow({ entry, pilihan, onChange, onRemove }) {
         <option value="luar">Luar kantong</option>
         <option value="kemasan">Kemasan</option>
       </select>
-      <button className="button" type="button" aria-label="Hapus baris" onClick={onRemove}>
+      </td><td><button className="button" type="button" aria-label="Hapus baris" onClick={onRemove}>
         Hapus
       </button>
-    </div>
+    </td></tr>
   );
 }
 export function RecipeRows({ bahan, setBahan, pilihan }) {
@@ -53,6 +53,7 @@ export function RecipeRows({ bahan, setBahan, pilihan }) {
           <option key={baris.id} value={baris.nama} />
         ))}
       </datalist>
+<div className="tbl-wrap" tabIndex={0} role="region" aria-label="Resep bahan dapat digeser"><table className="tbl recipe-table"><thead><tr><th>Bahan / kode</th><th className="r">Takaran</th><th>Masuk ke</th><th>Aksi</th></tr></thead><tbody>
       {bahan.map((entry, index) => (
         <RecipeRow
           key={index}
@@ -61,7 +62,7 @@ export function RecipeRows({ bahan, setBahan, pilihan }) {
           onChange={(perubahan) => changeBahan(index, perubahan)}
           onRemove={() => removeBahan(index)}
         />
-      ))}
+      ))}</tbody></table></div>
     </>
   );
 }
